@@ -244,11 +244,11 @@ header.site nav a { white-space: nowrap; }
 .moon-dark { fill: #3b4a6b; }
 .moon-lit { fill: #f1f3f5; }
 .crater { fill: #ced4da; opacity: 0.35; }
-.cloud { animation: drift linear infinite; }
+.cloud { --slow: 1; animation: drift linear infinite; animation-duration: calc(var(--dur) * var(--slow)); animation-delay: calc(var(--dur) * var(--slow) * var(--p) * -1); }
 .cloud ellipse { fill: #fff; opacity: 0.85; }
 [data-phase='night'] .cloud ellipse { fill: #8a94b8; opacity: 0.35; }
 [data-phase='dusk'] .cloud ellipse { fill: #ffd8c2; opacity: 0.8; }
-@keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(1460px); } }
+@keyframes drift { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
 .bird { animation: fly 28s linear infinite; }
 .bird path { fill: none; stroke: #343a40; stroke-width: 2.5; stroke-linecap: round; }
 .wings { animation: flap 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
@@ -258,8 +258,9 @@ header.site nav a { white-space: nowrap; }
 .fireflies circle { fill: #ffec99; filter: drop-shadow(0 0 4px #ffd43b); animation: glow ease-in-out infinite alternate; }
 @keyframes glow { from { opacity: 0.1; transform: translate(0, 0); } to { opacity: 1; transform: translate(6px, -10px); } }
 /* wind */
-.blade { fill: none; stroke: var(--grass); stroke-width: 2.4; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite; }
-@keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+.tuft { fill: var(--grass); transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite; }
+.tuft.back { fill: color-mix(in srgb, var(--grass) 75%, #1b4d0e); }
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) skewX(-3deg); } }
 .canopy { transform-box: fill-box; transform-origin: 50% 100%; animation: breeze 6s ease-in-out infinite; }
 .canopy:nth-of-type(2n) { animation-duration: 7.5s; animation-delay: -2s; }
 @keyframes breeze { 0%, 100% { transform: rotate(-0.6deg); } 50% { transform: rotate(0.8deg) translateX(2px); } }
@@ -270,7 +271,7 @@ header.site nav a { white-space: nowrap; }
   85% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(540deg); }
 }
-[data-phase='night'] .canopy, [data-phase='night'] .wood, [data-phase='night'] .blade, [data-phase='night'] .grass-band { filter: brightness(0.7) saturate(0.85); }
+[data-phase='night'] .canopy, [data-phase='night'] .wood, [data-phase='night'] .tuft, [data-phase='night'] .grass-band { filter: brightness(0.7) saturate(0.85); }
 .tree-tip {
   position: fixed; z-index: 50; pointer-events: none; max-width: 280px; padding: 8px 12px; border-radius: 10px;
   background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
@@ -279,7 +280,10 @@ header.site nav a { white-space: nowrap; }
 .tree-tip[hidden] { display: none; }
 .tree-tip span { font-size: 12px; opacity: 0.8; }
 .tree-tip .tip-done { color: #8ce99a; } .tree-tip .tip-review { color: #ffd43b; } .tree-tip .tip-temp { color: #faa2c1; }
+/* When the system asks for less motion: keep the slow ambient drift and sway, drop the busy parts. */
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .bird, .wings, .rays, .blade, .canopy, .falling-leaves ellipse, .fireflies circle, .stars circle { animation: none !important; }
-  .falling-leaves { display: none; }
+  .cloud { --slow: 2.5; }
+  .tuft, .canopy { animation-duration: 8s !important; }
+  .bird, .wings, .rays, .falling-leaves ellipse, .fireflies circle, .stars circle { animation: none !important; }
+  .falling-leaves, .birds { display: none; }
 }

@@ -62,7 +62,14 @@ const t = ui[lang];
 // Grass blades along the ground and a few leaves that fall from the canopies.
 let seed = 3;
 const r = () => ((seed = (seed * 16807) % 2147483647) % 10000) / 10000;
-const blades = Array.from({ length: 150 }, (_, i) => ({ x: i * 8 + r() * 6, h: 14 + r() * 16, lean: r() * 6 - 3, d: r() * 3 }));
+// Grass: tufts of 3–5 filled blades in two greens, like a flat illustration.
+const blade = (x: number, w: number, h: number, lean: number) =>
+  `M${(x - w / 2).toFixed(1)} 0 Q${(x - w / 4 + lean * 0.3).toFixed(1)} ${(-h * 0.55).toFixed(1)} ${(x + lean).toFixed(1)} ${(-h).toFixed(1)} Q${(x + w / 4 + lean * 0.2).toFixed(1)} ${(-h * 0.45).toFixed(1)} ${(x + w / 2).toFixed(1)} 0Z`;
+const tufts = Array.from({ length: 64 }, (_, i) => {
+  const x = 10 + i * 19 + r() * 8, n = 3 + Math.floor(r() * 3), back = i % 2 === 0;
+  const parts = Array.from({ length: n }, (_, k) => blade(x + (k - (n - 1) / 2) * 5, 7, (back ? 22 : 16) + r() * 14, (k - (n - 1) / 2) * 5 + (r() - 0.5) * 4));
+  return { x, d: parts.join(''), back, delay: r() * 3 };
+}).sort((a, b) => Number(b.back) - Number(a.back));
 const falling = crowns.slice(2).map((c, i) => ({ x: c.x + (r() - 0.5) * c.R, y: c.y + c.R * 0.4, dx: (r() - 0.3) * 160, dy: VIEW.ground - c.y - c.R * 0.4 - 4, dur: 11 + r() * 8, delay: -r() * 18, fill: c.base }));
 const pill = (text: string) => text.length * 9.2 + 26;
 ---
@@ -85,7 +92,7 @@ const pill = (text: string) => text.length * 9.2 + 26;
     ))}
 
     <path class="grass-band" d={`M0 ${VIEW.ground - 6} H${VIEW.w} V${VIEW.ground + 8} H0 Z`} />
-    <g class="blades">{blades.map((b) => <path class="blade" d={`M${b.x.toFixed(1)} ${VIEW.ground - 2} q${(b.lean / 2).toFixed(1)} ${(-b.h / 2).toFixed(1)} ${b.lean.toFixed(1)} ${(-b.h).toFixed(1)}`} style={`animation-delay:-${b.d.toFixed(2)}s`} />)}</g>
+    <g class="tufts" transform={`translate(0 ${VIEW.ground - 2})`}>{tufts.map((t) => <path class:list={['tuft', { back: t.back }]} d={t.d} style={`animation-delay:-${t.delay.toFixed(2)}s`} />)}</g>
 
     {BRANCHES.map(([c, a, b]) => <path class="wood" d={taper(c, a, b)} />)}
     <path class="wood trunk" d={trunk} />
