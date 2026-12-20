@@ -51,7 +51,7 @@
        "en": "Partial derivatives and the gradient",
        "vi": "Đạo hàm riêng và gradient",
        "core": true,
-       "status": "todo",
+       "status": "done",
        "hasNote": false,
        "temp": false
       },
