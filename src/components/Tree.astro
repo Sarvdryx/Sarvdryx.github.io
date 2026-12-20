@@ -1,6 +1,6 @@
 ---
 import { sections, shown, stats, allLessons, type Section } from '../data/tree';
-import { VIEW, NODES, WOOD, SHORT } from '../data/layout';
+import { VIEW, NODES, WOOD, SHORT, taper } from '../data/layout';
 import type { Lang } from '../i18n';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
 const { lang, interactive = true, link } = Astro.props;
@@ -9,36 +9,72 @@ const GOLD = Math.PI * (3 - Math.sqrt(5));
 const SPACING = 16;
 const order = { done: 0, review: 1, temp: 2, todo: 3 } as const;
 
-// One leaf per lesson, laid out on a sunflower spiral; learned leaves fill the canopy from the centre out.
+// Small deterministic random numbers, so the canopy shape is the same on every build.
+const rng = (seed: string) => {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 1000) / 1000;
+};
+
 const canopy = (s: Section) => {
   const { x, y } = NODES[s.id];
   const ls = allLessons([s]).map((l) => ({ l, v: shown(l) })).sort((a, b) => order[a.v] - order[b.v]);
+  // One leaf per lesson on a sunflower spiral; learned leaves fill the canopy from the centre out.
   const leaves = ls.map(({ l, v }, i) => {
     const r = SPACING * Math.sqrt(i + 0.6);
     const a = i * GOLD;
     return { l, v, x: x + r * Math.cos(a), y: y + r * Math.sin(a), rot: (a * 180) / Math.PI + 45 };
   });
-  const radius = SPACING * Math.sqrt(ls.length + 0.6) + 8;
-  return { s, x, y, leaves, radius, st: stats(allLessons([s])) };
+  const R = SPACING * Math.sqrt(ls.length + 0.6) + 6;
+  // Foliage: a ring of overlapping puffs around a centre puff, like a cloud.
+  const rand = rng(s.id);
+  const n = 9;
+  const puffs = [{ cx: x, cy: y, r: R * 0.78 }];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rand() * 0.5;
+    const d = R * (0.5 + rand() * 0.12);
+    puffs.push({ cx: x + d * Math.cos(a), cy: y + d * Math.sin(a), r: R * (0.5 + rand() * 0.14) });
+  }
+  return { s, x, y, R, leaves, puffs, st: stats(allLessons([s])) };
 };
 const canopies = sections.filter((s) => NODES[s.id]).map(canopy);
+const grass = Array.from({ length: 38 }, (_, i) => 60 + i * 34 + ((i * 37) % 13));
 const Tag = link ? 'a' : 'div';
 ---
 <Tag class:list={['tree-wrap', { interactive }]} href={link}>
   <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="Skill tree">
-    <rect class="soil" x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} />
-    <line class="ground" x1="40" x2={VIEW.w - 40} y1={VIEW.ground} y2={VIEW.ground} />
-    {WOOD.map((w) => <path d={w.d} class:list={['wood', { root: w.root }]} stroke-width={w.w} />)}
-    {canopies.map(({ s, x, y, leaves, radius, st }) => (
-      <g class="canopy" data-section={s.id} data-track={s.track} tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={`${s[lang]} ${st.done}/${st.total}`}>
-        <circle class="halo" cx={x} cy={y} r={radius} style={`--c: var(--${s.track})`} />
+    <defs>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" />
+      </linearGradient>
+      <linearGradient id="earth" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" class="earth-top" /><stop offset="1" class="earth-bottom" />
+      </linearGradient>
+      <linearGradient id="bark" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" class="bark-dark" /><stop offset="0.45" class="bark-light" /><stop offset="1" class="bark-dark" />
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width={VIEW.w} height={VIEW.ground} fill="url(#sky)" />
+    <rect x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} fill="url(#earth)" />
+    {WOOD.filter((w) => w.root).map((w) => <path class="wood root" d={taper(w.p, w.w[0], w.w[1])} />)}
+    <path class="ground-line" d={`M0 ${VIEW.ground} H${VIEW.w}`} />
+    {grass.map((gx) => <path class="grass" d={`M${gx} ${VIEW.ground + 2} q2 -10 -3 -16 M${gx + 4} ${VIEW.ground + 2} q1 -12 5 -18 M${gx + 8} ${VIEW.ground + 2} q-1 -7 2 -11`} />)}
+    {/* trunk last, so it covers where the branches start */}
+    {WOOD.filter((w) => !w.root).slice(1).concat(WOOD.slice(0, 1)).map((w) => <path class="wood" d={taper(w.p, w.w[0], w.w[1])} />)}
+    {canopies.map(({ s, x, y, R, leaves, puffs, st }) => (
+      <g class:list={['canopy', { underground: s.track === 'core' }]} data-section={s.id} data-track={s.track} style={`--c: var(--${s.track})`}
+        tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={`${s[lang]} ${st.done}/${st.total}`}>
+        <g class="shade" transform="translate(5 8)">{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
+        <g class="rim">{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
+        <g class="foliage">{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
+        <circle class="shine" cx={x - R * 0.35} cy={y - R * 0.4} r={R * 0.35} />
         {leaves.map(({ l, v, x: lx, y: ly, rot }) => (
           <ellipse class={`leaf ${v}`} cx={lx.toFixed(1)} cy={ly.toFixed(1)} rx={l.core ? 8.5 : 7} ry={l.core ? 4.8 : 4}
             transform={`rotate(${rot.toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})`}>
             <title>{l[lang]}{l.core ? ' ★' : ''}</title>
           </ellipse>
         ))}
-        <g class="label" transform={`translate(${x} ${y + radius + 26})`}>
+        <g class="label" transform={`translate(${x} ${y + R * 1.12 + 24})`}>
           <text class="name" text-anchor="middle">{SHORT[s.id][lang]}</text>
           <text class="count" text-anchor="middle" y="22">{st.done}/{st.total}</text>
         </g>

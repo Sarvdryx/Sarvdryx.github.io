@@ -16,22 +16,46 @@ export const NODES: Record<string, { x: number; y: number }> = {
   deployment: { x: 930, y: 260 },
 };
 
-// Wood is drawn under the canopies, so each branch can simply end at its canopy's centre.
-export const WOOD: { d: string; w: number; root?: boolean }[] = [
-  { d: 'M700 860 L700 640', w: 34 },
-  { d: 'M700 730 C610 690 520 640 430 590', w: 20 },
-  { d: 'M430 590 C360 500 280 410 190 330', w: 12 },
-  { d: 'M700 710 C800 680 900 640 990 600', w: 20 },
-  { d: 'M990 600 C1080 520 1150 430 1220 350', w: 12 },
-  { d: 'M700 650 C690 560 690 470 700 400', w: 17 },
-  { d: 'M700 400 C620 340 520 290 440 250', w: 9 },
-  { d: 'M700 400 C660 310 620 220 600 150', w: 9 },
-  { d: 'M700 400 C720 310 745 220 760 150', w: 9 },
-  { d: 'M700 400 C780 350 860 300 930 260', w: 9 },
-  { d: 'M700 860 L700 980', w: 24, root: true },
-  { d: 'M700 880 C610 960 520 1040 430 1110', w: 15, root: true },
-  { d: 'M700 880 C790 970 880 1060 970 1150', w: 15, root: true },
+// Wood is drawn under the canopies. Each piece is a cubic Bézier [start, control 1, control 2, end]
+// with a width at the start and at the end, so branches taper like real wood.
+type P = [number, number];
+export const WOOD: { p: [P, P, P, P]; w: [number, number]; root?: boolean }[] = [
+  { p: [[700, 880], [700, 800], [700, 720], [700, 640]], w: [58, 36] },
+  { p: [[700, 740], [610, 700], [520, 640], [430, 590]], w: [30, 16] },
+  { p: [[430, 590], [360, 500], [280, 410], [190, 330]], w: [17, 8] },
+  { p: [[700, 715], [800, 685], [900, 645], [990, 600]], w: [30, 16] },
+  { p: [[990, 600], [1080, 520], [1150, 430], [1220, 350]], w: [16, 7] },
+  { p: [[700, 660], [688, 570], [688, 470], [700, 400]], w: [30, 16] },
+  { p: [[700, 405], [620, 345], [520, 290], [440, 250]], w: [13, 6] },
+  { p: [[700, 405], [660, 315], [620, 220], [600, 150]], w: [12, 5] },
+  { p: [[700, 405], [720, 315], [745, 220], [760, 150]], w: [12, 5] },
+  { p: [[700, 405], [780, 355], [860, 305], [930, 260]], w: [13, 6] },
+  { p: [[700, 860], [700, 900], [700, 940], [700, 980]], w: [34, 16], root: true },
+  { p: [[690, 870], [610, 960], [520, 1040], [430, 1110]], w: [24, 8], root: true },
+  { p: [[710, 870], [790, 970], [880, 1060], [970, 1150]], w: [24, 8], root: true },
+  { p: [[670, 865], [600, 900], [540, 905], [480, 930]], w: [10, 2], root: true },
+  { p: [[730, 865], [800, 895], [860, 900], [920, 940]], w: [10, 2], root: true },
 ];
+
+/** Outline of a Bézier stroke whose width changes linearly from w0 to w1, with round ends. */
+export const taper = (p: [P, P, P, P], w0: number, w1: number, steps = 28) => {
+  const L: P[] = [], R: P[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, u = 1 - t;
+    const x = u ** 3 * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t ** 3 * p[3][0];
+    const y = u ** 3 * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t ** 3 * p[3][1];
+    let dx = 3 * u * u * (p[1][0] - p[0][0]) + 6 * u * t * (p[2][0] - p[1][0]) + 3 * t * t * (p[3][0] - p[2][0]);
+    let dy = 3 * u * u * (p[1][1] - p[0][1]) + 6 * u * t * (p[2][1] - p[1][1]) + 3 * t * t * (p[3][1] - p[2][1]);
+    const n = Math.hypot(dx, dy) || 1;
+    dx /= n; dy /= n;
+    const h = (w0 + (w1 - w0) * t) / 2;
+    L.push([x - dy * h, y + dx * h]);
+    R.push([x + dy * h, y - dx * h]);
+  }
+  const f = (q: P) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  const r1 = w1 / 2, r0 = w0 / 2;
+  return `M${L.map(f).join('L')}A${r1} ${r1} 0 0 0 ${f(R[R.length - 1])}L${R.reverse().map(f).join('L')}A${r0} ${r0} 0 0 0 ${f(L[0])}Z`;
+};
 
 // Short labels drawn under each canopy.
 export const SHORT: Record<string, { en: string; vi: string }> = {
