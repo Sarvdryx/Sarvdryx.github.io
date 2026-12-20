@@ -163,47 +163,44 @@ ol.next .where { color: var(--muted); font-size: 13px; display: block; }
 
 /* ---------- tree ---------- */
 :root {
-  --sky-top: #eef4f6; --sky-bottom: #fbfaf5; --earth-top: #e7dcc6; --earth-bottom: #d8c8aa;
-  --bark-dark: #6f4f33; --bark-light: #9c7451; --root: #a88a68; --grass: #8fae6b;
-  --leaf-todo: rgba(255, 255, 255, 0.85);
+  --soil: #c9a77c; --soil-deep: #b8946a; --root: #7a4f2a; --wood: #8b5a2b; --wood-shade: #6f4520;
+  --grass: #6fae3a; --fruit: #e03131; --fruit-ring: #ffd8a8; --bud: rgba(255, 255, 255, 0.55); --nod-todo: #e9d8bf;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --sky-top: #182024; --sky-bottom: #1c1d1b; --earth-top: #2a241c; --earth-bottom: #201c16;
-    --bark-dark: #5a4129; --bark-light: #8a6646; --root: #6e5a43; --grass: #5f7a45;
-    --leaf-todo: rgba(255, 255, 255, 0.22);
+    --soil: #4a3a28; --soil-deep: #3d3021; --root: #8b6340; --wood: #7d522a; --wood-shade: #5e3c1d;
+    --grass: #4f8a2a; --fruit: #ff6b6b; --bud: rgba(255, 255, 255, 0.35); --nod-todo: #6b5a45;
   }
-  .canopy .shine { opacity: 0.06; }
 }
 .tree-card { padding: 0; overflow: hidden; margin: 12px 0 20px; }
 .tree-wrap { display: block; }
 .tree-wrap svg { width: 100%; height: auto; display: block; }
-.sky-top { stop-color: var(--sky-top); } .sky-bottom { stop-color: var(--sky-bottom); }
-.earth-top { stop-color: var(--earth-top); } .earth-bottom { stop-color: var(--earth-bottom); }
-.bark-dark { stop-color: var(--bark-dark); } .bark-light { stop-color: var(--bark-light); }
-.wood { fill: url(#bark); }
-.wood.root { fill: var(--root); }
-.ground-line { stroke: color-mix(in srgb, var(--grass) 70%, black); stroke-width: 3; }
-.grass { fill: none; stroke: var(--grass); stroke-width: 2.5; stroke-linecap: round; }
-.canopy .shade circle { fill: color-mix(in srgb, var(--c) 30%, black); opacity: 0.12; }
-.canopy .rim circle { fill: none; stroke: color-mix(in srgb, var(--c) 45%, var(--surface)); stroke-width: 7; }
-.canopy .foliage circle { fill: color-mix(in srgb, var(--c) 20%, var(--surface)); }
-.canopy.underground .foliage circle { fill: color-mix(in srgb, var(--bark-light) 22%, var(--surface)); }
-.canopy.underground .rim circle { stroke: color-mix(in srgb, var(--bark-light) 55%, var(--surface)); }
-.canopy .shine { fill: white; opacity: 0.18; pointer-events: none; }
-.leaf { stroke-width: 1; }
-.leaf.done { fill: var(--done); stroke: color-mix(in srgb, var(--done) 65%, black); }
-.leaf.review { fill: var(--review); stroke: color-mix(in srgb, var(--review) 65%, black); }
-.leaf.temp { fill: var(--surface); stroke: var(--temp); stroke-width: 1.6; stroke-dasharray: 2 1.5; }
-.leaf.todo { fill: var(--leaf-todo); stroke: color-mix(in srgb, var(--c, var(--muted)) 25%, transparent); }
-.canopy .label text { paint-order: stroke; stroke: var(--sky-bottom); stroke-width: 6px; stroke-linejoin: round; }
-.canopy.underground .label text { stroke: var(--earth-top); }
-.canopy .label .name { font-size: 20px; font-weight: 650; fill: var(--ink); }
-.canopy .label .count { font-size: 16px; fill: var(--muted); font-family: var(--mono); }
-.tree-wrap.interactive .canopy { cursor: pointer; outline: none; }
-.canopy .foliage circle, .canopy .rim circle { transition: fill 0.15s, stroke 0.15s; }
-.tree-wrap.interactive .canopy:hover .foliage circle, .canopy:focus-visible .foliage circle { fill: color-mix(in srgb, var(--c) 32%, var(--surface)); }
-.canopy.active .rim circle { stroke: var(--c); stroke-width: 10; }
+.soil { fill: var(--soil); }
+.soil-deep { fill: var(--soil-deep); }
+.root { fill: var(--root); }
+.root.hair { opacity: 0.7; }
+.root.hit { fill: transparent; }
+.grass-band, .grass { fill: var(--grass); }
+.wood { fill: var(--wood); }
+.wood-shade { fill: var(--wood-shade); opacity: 0.6; }
+.canopy .rim circle { fill: none; stroke: transparent; stroke-width: 12; }
+/* lessons: red fruit = learned, yellow = to review, dashed = temporary note, pale bud = not started */
+.dot { stroke-width: 1.5; }
+.dot.done { fill: var(--fruit); stroke: color-mix(in srgb, var(--fruit) 60%, black); }
+.dot.review { fill: #fab005; stroke: #c17d00; }
+.dot.temp { fill: rgba(255, 255, 255, 0.85); stroke: #c2255c; stroke-dasharray: 2.5 2; stroke-width: 2; }
+.dot.todo { fill: var(--bud); stroke: none; }
+.branch-root .dot.todo { fill: var(--nod-todo); stroke: color-mix(in srgb, var(--root) 50%, transparent); }
+.pill rect { fill: var(--surface); opacity: 0.92; stroke: var(--line); }
+.pill text { font-size: 17px; font-weight: 650; fill: var(--ink); }
+.pill .count { font-size: 14px; font-weight: 500; fill: var(--muted); font-family: var(--mono); }
+.labels { pointer-events: none; }
+.tree-wrap.interactive .canopy, .tree-wrap.interactive .branch-root { cursor: pointer; outline: none; }
+.tree-wrap.interactive .canopy:hover, .canopy:focus-visible { filter: brightness(1.08); }
+.tree-wrap.interactive .branch-root:hover .root, .branch-root:focus-visible .root { filter: brightness(1.2); }
+.canopy.active .rim circle { stroke: var(--surface); }
+.branch-root.active .root:not(.hit) { filter: brightness(1.3); }
+.pill.active rect { stroke: var(--ink); stroke-width: 2; opacity: 1; }
 .mini-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 24px 0 8px; font-size: 15px; color: var(--muted); }
 .mini-stats b { color: var(--ink); font-size: 18px; }
 .mini-stats .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
@@ -224,10 +221,7 @@ section.detail header + .bar { margin: 12px 0 20px; }
 @media (max-width: 760px) { .legend .hint { margin-left: 0; width: 100%; } .twigs { grid-template-columns: 1fr; } }
 header.site nav a { white-space: nowrap; }
 @media (max-width: 760px) {
-  .canopy .label .name { font-size: 26px; }
-  .canopy .label .count { font-size: 20px; }
-  .canopy .label .count { transform: translateY(4px); }
   header.site nav { gap: 12px; }
   header.site .brand { font-size: 15px; }
 }
-.legend .leaf.todo, .twig .leaf.todo { fill: var(--line); stroke: var(--todo); }
+.legend .dot.todo, .twig .dot.todo { fill: var(--line); stroke: var(--todo); }
