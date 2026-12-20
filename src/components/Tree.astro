@@ -1,7 +1,8 @@
 ---
 import { sections, shown, stats, allLessons, type Section } from '../data/tree';
 import { VIEW, CANOPIES, GREENS, BRANCHES, ROOTS, HAIR_ROOTS, SHORT, taper, rootlets, spread } from '../data/layout';
-import type { Lang } from '../i18n';
+import { ui, type Lang } from '../i18n';
+import Sky from './Sky.astro';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
 const { lang, interactive = true, link } = Astro.props;
 
@@ -55,12 +56,19 @@ const roots = ROOTS.map(({ id, c, w, label }, ri) => {
 });
 
 const trunk = `M528 ${VIEW.ground + 4} C560 700 572 640 576 560 L586 520 L614 520 L624 560 C628 640 640 700 672 ${VIEW.ground + 4} Z`;
-const grass = Array.from({ length: 30 }, (_, i) => 40 + i * 38 + ((i * 29) % 17));
 const Tag = link ? 'a' : 'div';
+const TOP = 150;
+const t = ui[lang];
+// Grass blades along the ground and a few leaves that fall from the canopies.
+let seed = 3;
+const r = () => ((seed = (seed * 16807) % 2147483647) % 10000) / 10000;
+const blades = Array.from({ length: 150 }, (_, i) => ({ x: i * 8 + r() * 6, h: 14 + r() * 16, lean: r() * 6 - 3, d: r() * 3 }));
+const falling = crowns.slice(2).map((c, i) => ({ x: c.x + (r() - 0.5) * c.R, y: c.y + c.R * 0.4, dx: (r() - 0.3) * 160, dy: VIEW.ground - c.y - c.R * 0.4 - 4, dur: 11 + r() * 8, delay: -r() * 18, fill: c.base }));
 const pill = (text: string) => text.length * 9.2 + 26;
 ---
 <Tag class:list={['tree-wrap', { interactive }]} href={link}>
-  <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="Skill tree">
+  <svg viewBox={`0 ${-TOP} ${VIEW.w} ${VIEW.h + TOP}`} role="img" aria-label="Skill tree" data-phase="day" data-status={JSON.stringify(t.status)}>
+    <Sky top={TOP} />
     <rect class="soil" x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} rx="0" />
     <rect class="soil-deep" x="0" y={VIEW.ground + 260} width={VIEW.w} height={VIEW.h - VIEW.ground - 260} />
 
@@ -71,13 +79,13 @@ const pill = (text: string) => text.length * 9.2 + 26;
         {side.map(([sc, a, b]) => <path class="root" d={taper(sc, a, b)} />)}
         <path class="root" d={taper(c, w[0], w[1])} />
         {nodules.map(({ l, v, x, y }) => (
-          <circle class={`dot ${v}`} cx={x.toFixed(1)} cy={y.toFixed(1)} r={l.core ? 6.5 : 5}><title>{l[lang]}{l.core ? ' ★' : ''}</title></circle>
+          <circle class={`dot ${v}`} cx={x.toFixed(1)} cy={y.toFixed(1)} r={l.core ? 6.5 : 5} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} aria-label={l[lang]} />
         ))}
       </g>
     ))}
 
     <path class="grass-band" d={`M0 ${VIEW.ground - 6} H${VIEW.w} V${VIEW.ground + 8} H0 Z`} />
-    {grass.map((gx) => <path class="grass" d={`M${gx - 9} ${VIEW.ground - 4} Q${gx} ${VIEW.ground - 26} ${gx + 9} ${VIEW.ground - 4} Z`} />)}
+    <g class="blades">{blades.map((b) => <path class="blade" d={`M${b.x.toFixed(1)} ${VIEW.ground - 2} q${(b.lean / 2).toFixed(1)} ${(-b.h / 2).toFixed(1)} ${b.lean.toFixed(1)} ${(-b.h).toFixed(1)}`} style={`animation-delay:-${b.d.toFixed(2)}s`} />)}</g>
 
     {BRANCHES.map(([c, a, b]) => <path class="wood" d={taper(c, a, b)} />)}
     <path class="wood trunk" d={trunk} />
@@ -90,10 +98,12 @@ const pill = (text: string) => text.length * 9.2 + 26;
         <g fill={base}>{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
         <g fill={mix(base.slice(1), 'ffffff', 0.16)}>{light.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
         {dots.map(({ l, v, x: dx, y: dy }) => (
-          <circle class={`dot ${v}`} cx={dx.toFixed(1)} cy={dy.toFixed(1)} r={l.core ? 6.5 : 5}><title>{l[lang]}{l.core ? ' ★' : ''}</title></circle>
+          <circle class={`dot ${v}`} cx={dx.toFixed(1)} cy={dy.toFixed(1)} r={l.core ? 6.5 : 5} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} aria-label={l[lang]} />
         ))}
       </g>
     ))}
+
+    <g class="falling-leaves">{falling.map((f) => <ellipse cx={f.x.toFixed(0)} cy={f.y.toFixed(0)} rx="7" ry="4" fill={f.fill} style={`--dx:${f.dx.toFixed(0)}px; --dy:${f.dy.toFixed(0)}px; animation-duration:${f.dur.toFixed(1)}s; animation-delay:${f.delay.toFixed(1)}s`} />)}</g>
 
     <g class="labels">
       {crowns.map(({ s, x, y, R, st }) => {
@@ -119,3 +129,56 @@ const pill = (text: string) => text.length * 9.2 + 26;
     </g>
   </svg>
 </Tag>
+<div class="tree-tip" hidden></div>
+
+<script>
+  // Sky by the viewer's real local time: phase colours, sun or moon on an arc, today's moon phase.
+  const svg = document.querySelector<SVGSVGElement>('.tree-wrap svg');
+  const arc = (t: number) => [60 + t * 1080, 540 - Math.sin(Math.PI * t) * 640];
+  const moonPath = (p: number, r = 34) => {
+    const rx = (r * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1);
+    const waxing = p < 0.5;
+    const outer = `M0 ${-r} A${r} ${r} 0 0 ${waxing ? 1 : 0} 0 ${r}`;
+    const crescent = waxing ? p < 0.25 : p > 0.75;
+    const sweep = waxing ? (crescent ? 0 : 1) : crescent ? 1 : 0;
+    return `${outer} A${rx} ${r} 0 0 ${sweep} 0 ${-r} Z`;
+  };
+  const update = () => {
+    if (!svg) return;
+    const now = new Date();
+    const h = now.getHours() + now.getMinutes() / 60;
+    svg.dataset.phase = h < 5 || h >= 19.5 ? 'night' : h < 7 ? 'dawn' : h < 17 ? 'day' : 'dusk';
+    const sun = svg.querySelector('#sun')!, moon = svg.querySelector('#moon')!;
+    if (h >= 6 && h < 18) {
+      const [x, y] = arc((h - 6) / 12);
+      sun.setAttribute('transform', `translate(${x} ${y})`);
+      moon.setAttribute('transform', 'translate(-300 -300)');
+    } else {
+      const [x, y] = arc((h >= 18 ? h - 18 : h + 6) / 12);
+      moon.setAttribute('transform', `translate(${x} ${y})`);
+      sun.setAttribute('transform', 'translate(-300 -300)');
+      // Age of the moon in synodic months since a known new moon (6 Jan 2000, 18:14 UTC).
+      const p = (((now.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1 + 1) % 1;
+      svg.querySelector('#moon-lit')!.setAttribute('d', moonPath(p));
+    }
+  };
+  update();
+  setInterval(update, 60000);
+
+  // Tooltip for each lesson dot.
+  const tip = document.querySelector<HTMLDivElement>('.tree-tip')!;
+  const labels = JSON.parse(svg?.dataset.status ?? '{}');
+  svg?.addEventListener('mousemove', (e) => {
+    const dot = (e.target as Element).closest<SVGCircleElement>('.dot');
+    if (!dot) { tip.hidden = true; return; }
+    tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = dot.dataset.label ?? '';
+    const s = document.createElement('span'); s.textContent = labels[dot.dataset.s ?? ''] ?? ''; s.className = `tip-${dot.dataset.s}`;
+    tip.append(b, s);
+    tip.hidden = false;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${e.clientY + 16}px`;
+  });
+  svg?.addEventListener('mouseleave', () => (tip.hidden = true));
+</script>

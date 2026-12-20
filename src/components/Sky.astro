@@ -1,0 +1,60 @@
+---
+// Living background for the tree: sky colour, sun or moon by the viewer's real local time,
+// stars, drifting clouds, birds by day and fireflies by night. Positions are set by the script in Tree.astro.
+import { VIEW } from '../data/layout';
+interface Props { top: number }
+const { top } = Astro.props;
+const W = VIEW.w, G = VIEW.ground;
+let h = 7;
+const rand = () => ((h = (h * 16807) % 2147483647) % 10000) / 10000;
+const stars = Array.from({ length: 70 }, () => ({ x: rand() * W, y: -top + rand() * (G + top - 120), r: 0.8 + rand() * 1.8, d: rand() * 4 }));
+const clouds = [
+  { y: -70, s: 1.1, dur: 150, delay: -20 },
+  { y: 30, s: 0.8, dur: 110, delay: -70 },
+  { y: 160, s: 1.3, dur: 190, delay: -130 },
+  { y: 300, s: 0.7, dur: 95, delay: -40 },
+  { y: -20, s: 0.9, dur: 130, delay: -100 },
+];
+const flies = Array.from({ length: 16 }, () => ({ x: 80 + rand() * (W - 160), y: G - 30 - rand() * 380, d: rand() * 5, dur: 3 + rand() * 4 }));
+---
+<defs>
+  <linearGradient id="sky-grad" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" class="sky-a" /><stop offset="0.65" class="sky-b" /><stop offset="1" class="sky-c" />
+  </linearGradient>
+  <radialGradient id="sun-glow"><stop offset="0" stop-color="#fff3bf" stop-opacity="0.9" /><stop offset="1" stop-color="#ffd43b" stop-opacity="0" /></radialGradient>
+  <radialGradient id="moon-glow"><stop offset="0" stop-color="#e7f5ff" stop-opacity="0.45" /><stop offset="1" stop-color="#e7f5ff" stop-opacity="0" /></radialGradient>
+</defs>
+<rect class="sky" x="0" y={-top} width={W} height={G + top} fill="url(#sky-grad)" />
+<g class="stars">{stars.map((s) => <circle cx={s.x.toFixed(0)} cy={s.y.toFixed(0)} r={s.r.toFixed(1)} style={`animation-delay:-${s.d.toFixed(1)}s`} />)}</g>
+
+<g id="sun" class="sun" transform="translate(-200 -200)">
+  <circle r="110" fill="url(#sun-glow)" />
+  <g class="rays">{Array.from({ length: 12 }, (_, i) => <rect x="-3" y="-78" width="6" height="18" rx="3" transform={`rotate(${i * 30})`} />)}</g>
+  <circle r="44" class="sun-disc" />
+</g>
+<g id="moon" class="moon" transform="translate(-200 -200)">
+  <circle r="90" fill="url(#moon-glow)" />
+  <circle r="34" class="moon-dark" />
+  <path id="moon-lit" class="moon-lit" d="" />
+  <circle cx="-10" cy="-8" r="5" class="crater" /><circle cx="9" cy="10" r="3.5" class="crater" /><circle cx="12" cy="-12" r="2.5" class="crater" />
+</g>
+
+<g class="clouds">
+  {clouds.map((c) => (
+    <g class="cloud" style={`animation-duration:${c.dur}s; animation-delay:${c.delay}s`}>
+      <g transform={`translate(0 ${c.y}) scale(${c.s})`}>
+        <ellipse cx="0" cy="0" rx="70" ry="26" /><ellipse cx="-38" cy="6" rx="42" ry="22" /><ellipse cx="40" cy="8" rx="46" ry="20" />
+        <ellipse cx="-5" cy="-20" rx="40" ry="28" /><ellipse cx="28" cy="-12" rx="30" ry="22" />
+      </g>
+    </g>
+  ))}
+</g>
+
+<g class="birds">
+  {[0, 1, 2].map((i) => (
+    <g class="bird" style={`animation-delay:-${i * 9 + 3}s; --by:${[40, 90, 10][i]}px`}>
+      <g class="wings" style={`animation-delay:-${i * 0.2}s`}><path d="M-14 0 Q-7 -8 0 0 Q7 -8 14 0" /></g>
+    </g>
+  ))}
+</g>
+<g class="fireflies">{flies.map((f) => <circle cx={f.x.toFixed(0)} cy={f.y.toFixed(0)} r="3" style={`animation-delay:-${f.d.toFixed(1)}s; animation-duration:${f.dur.toFixed(1)}s`} />)}</g>

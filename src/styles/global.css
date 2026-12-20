@@ -225,3 +225,61 @@ header.site nav a { white-space: nowrap; }
   header.site .brand { font-size: 15px; }
 }
 .legend .dot.todo, .twig .dot.todo { fill: var(--line); stroke: var(--todo); }
+
+/* ---------- living sky ---------- */
+.tree-wrap svg { --sky-a: #7cc0f5; --sky-b: #c8e7fb; --sky-c: #eef8ff; }
+.tree-wrap svg[data-phase='dawn'] { --sky-a: #7a8fd6; --sky-b: #f7b7a3; --sky-c: #ffe3b3; }
+.tree-wrap svg[data-phase='dusk'] { --sky-a: #3f3d82; --sky-b: #e2797a; --sky-c: #ffc27a; }
+.tree-wrap svg[data-phase='night'] { --sky-a: #0b1430; --sky-b: #1c2b55; --sky-c: #2e3f6e; }
+.sky-a { stop-color: var(--sky-a); transition: stop-color 2s; } .sky-b { stop-color: var(--sky-b); } .sky-c { stop-color: var(--sky-c); }
+.stars circle { fill: #fff; opacity: 0; animation: twinkle 3.5s ease-in-out infinite; }
+[data-phase='night'] .stars circle { opacity: 0.85; }
+[data-phase='dawn'] .stars circle, [data-phase='dusk'] .stars circle { opacity: 0.25; }
+@keyframes twinkle { 50% { opacity: 0.2; } }
+[data-phase='day'] .stars, [data-phase='day'] .fireflies, [data-phase='dawn'] .fireflies { display: none; }
+.sun-disc { fill: #ffd43b; }
+.rays rect { fill: #ffe066; }
+.rays { animation: spin 60s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.moon-dark { fill: #3b4a6b; }
+.moon-lit { fill: #f1f3f5; }
+.crater { fill: #ced4da; opacity: 0.35; }
+.cloud { animation: drift linear infinite; }
+.cloud ellipse { fill: #fff; opacity: 0.85; }
+[data-phase='night'] .cloud ellipse { fill: #8a94b8; opacity: 0.35; }
+[data-phase='dusk'] .cloud ellipse { fill: #ffd8c2; opacity: 0.8; }
+@keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(1460px); } }
+.bird { animation: fly 28s linear infinite; }
+.bird path { fill: none; stroke: #343a40; stroke-width: 2.5; stroke-linecap: round; }
+.wings { animation: flap 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes fly { from { transform: translate(-80px, calc(var(--by) - 60px)); } to { transform: translate(1300px, calc(var(--by) - 110px)); } }
+@keyframes flap { to { transform: scaleY(-0.6); } }
+[data-phase='night'] .birds { display: none; }
+.fireflies circle { fill: #ffec99; filter: drop-shadow(0 0 4px #ffd43b); animation: glow ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: 0.1; transform: translate(0, 0); } to { opacity: 1; transform: translate(6px, -10px); } }
+/* wind */
+.blade { fill: none; stroke: var(--grass); stroke-width: 2.4; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+.canopy { transform-box: fill-box; transform-origin: 50% 100%; animation: breeze 6s ease-in-out infinite; }
+.canopy:nth-of-type(2n) { animation-duration: 7.5s; animation-delay: -2s; }
+@keyframes breeze { 0%, 100% { transform: rotate(-0.6deg); } 50% { transform: rotate(0.8deg) translateX(2px); } }
+.falling-leaves ellipse { opacity: 0; animation: fall linear infinite; transform-box: fill-box; }
+@keyframes fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(540deg); }
+}
+[data-phase='night'] .canopy, [data-phase='night'] .wood, [data-phase='night'] .blade, [data-phase='night'] .grass-band { filter: brightness(0.7) saturate(0.85); }
+.tree-tip {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 280px; padding: 8px 12px; border-radius: 10px;
+  background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tree-tip[hidden] { display: none; }
+.tree-tip span { font-size: 12px; opacity: 0.8; }
+.tree-tip .tip-done { color: #8ce99a; } .tree-tip .tip-review { color: #ffd43b; } .tree-tip .tip-temp { color: #faa2c1; }
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .bird, .wings, .rays, .blade, .canopy, .falling-leaves ellipse, .fireflies circle, .stars circle { animation: none !important; }
+  .falling-leaves { display: none; }
+}
