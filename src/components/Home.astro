@@ -1,6 +1,7 @@
 ---
 import { ui, href, NAME, type Lang } from '../i18n';
 import { sections, stats, allLessons, tracks } from '../data/tree';
+import Tree from './Tree.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -16,6 +17,7 @@ const next = sections
   <h1>{t.heroTitle}</h1>
   <p class="lead">{t.heroText}</p>
 </div>
+<div class="card tree-card home-tree"><Tree lang={lang} interactive={false} link={href(lang, '/roadmap/')} /></div>
 <div class="home-grid">
   <div class="card panel">
     <h2>{t.progress}</h2>

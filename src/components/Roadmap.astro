@@ -1,155 +1,93 @@
 ---
 import { ui, type Lang, type Status } from '../i18n';
-import Node from './Node.astro';
+import Tree from './Tree.astro';
 import { sections, shown, stats, allLessons, tracks } from '../data/tree';
+import { SHORT } from '../data/layout';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const all = allLessons();
 const total = stats(all);
 const core = stats(all.filter((l) => l.core));
-const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
 const statuses: Status[] = ['done', 'review', 'temp', 'todo'];
+const first = sections[0].id;
 ---
 <h1>{t.roadmapTitle}</h1>
-<p class="lead">{t.roadmapIntro}</p>
+<p class="lead">{t.treeIntro}</p>
 
-<div class="stats main">
-  <div class="card stat">
-    <div class="label">{t.progress}</div>
-    <div class="big num">{total.done}<small>/{total.total} · {total.pct}%</small></div>
-    <div class="bar" style="margin-top:10px"><span style={`width:${total.pct}%`}></span></div>
-  </div>
-  <div class="card stat">
-    <div class="label">{t.coreDone}</div>
-    <div class="big num">{core.done}<small>/{core.total} · {core.pct}%</small></div>
-    <div class="bar" style="margin-top:10px"><span style={`width:${core.pct}%`}></span></div>
-  </div>
-</div>
-<div class="stats tracks">
+<div class="mini-stats">
+  <div><b class="num">{total.done}</b><span class="num">/{total.total}</span> {t.lessonsDone}</div>
+  <div><b class="num">{core.done}</b><span class="num">/{core.total}</span> {t.coreShort}</div>
   {tracks.map((tr) => {
     const st = stats(allLessons(sections.filter((s) => s.track === tr)));
+    return <div style={`--c: var(--${tr})`}><i class="dot"></i>{t.tracks[tr]} <b class="num">{st.done}</b><span class="num">/{st.total}</span></div>;
+  })}
+</div>
+
+<div class="legend">
+  {statuses.map((s) => <span><svg width="18" height="12" viewBox="0 0 18 12"><ellipse class={`leaf ${s}`} cx="9" cy="6" rx="7" ry="4" transform="rotate(-30 9 6)" /></svg><b>{t.status[s]}</b></span>)}
+  <span class="hint">{t.treeHint}</span>
+</div>
+
+<div class="card tree-card"><Tree lang={lang} /></div>
+
+<nav class="branch-tabs" aria-label={t.roadmap}>
+  {sections.map((s) => (
+    <button class="chip" data-show={s.id} aria-pressed={String(s.id === first)} style={`--c: var(--${s.track})`}><span class="sw"></span>{SHORT[s.id][lang]}</button>
+  ))}
+</nav>
+
+<div id="detail">
+  {sections.map((s) => {
+    const st = stats(allLessons([s]));
     return (
-      <div class="card stat" style={`--c: var(--${tr})`}>
-        <div class="label"><span class="dot"></span>{t.tracks[tr]}</div>
-        <div class="big num">{st.done}<small>/{st.total}</small></div>
-        <div class="bar" style="margin-top:10px"><span style={`width:${st.pct}%; background: var(--c)`}></span></div>
-      </div>
+      <section class:list={['card', 'detail', { hidden: s.id !== first }]} data-detail={s.id} style={`--c: var(--${s.track})`}>
+        <header>
+          <span class="track-tag">{t.tracks[s.track]}</span>
+          <h2>{s[lang]}</h2>
+          <span class="meta num">{st.done}/{st.total} · {st.pct}%</span>
+        </header>
+        <div class="bar"><span style={`width:${st.pct}%; background: var(--c)`}></span></div>
+        <div class="twigs">
+          {s.groups.map((g) => {
+            const gs = stats(g.lessons);
+            return (
+              <div class="twig">
+                <div class="twig-head"><span>{g[lang]}</span><span class="num">{gs.done}/{gs.total}</span></div>
+                <ul>
+                  {g.lessons.map((l) => {
+                    const v = shown(l);
+                    return (
+                      <li class={v} title={t.status[v]}>
+                        <svg width="16" height="12" viewBox="0 0 18 12" aria-label={t.status[v]}><ellipse class={`leaf ${v}`} cx="9" cy="6" rx="7" ry="4" transform="rotate(-30 9 6)" /></svg>
+                        <span>{l[lang]}{l.core && <span class="star">★</span>}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     );
   })}
 </div>
 
-<div class="card path">
-  <h2>{t.path}</h2>
-  <p class="note">{t.pathNote}</p>
-  <div class="path-row">
-    <Node s={byId['tier-0']} lang={lang} /><span class="arrow">→</span>
-    <Node s={byId['tier-1']} lang={lang} /><span class="arrow">→</span>
-    <Node s={byId['tier-2']} lang={lang} />
-  </div>
-  <div class="down">↓</div>
-  <div class="split">
-    <div class="col" style="--c: var(--cv)">
-      <div class="col-label">{t.tracks.cv}</div>
-      <Node s={byId['cv-architectures']} lang={lang} />
-      <div class="down">↓</div>
-      <Node s={byId['cv-tasks']} lang={lang} />
-    </div>
-    <div class="col" style="--c: var(--nlp)">
-      <div class="col-label">{t.tracks.nlp}</div>
-      <Node s={byId['nlp']} lang={lang} />
-      <div class="down">↓</div>
-      <Node s={byId['rag']} lang={lang} />
-    </div>
-  </div>
-  <div class="cross">← Transformer → ViT</div>
-  <div class="down">↓</div>
-  <div class="col-label" style="--c: var(--systems); margin-bottom:8px">{t.tracks.systems}</div>
-  <div class="systems">
-    {['compression', 'gpu', 'formats', 'deployment'].map((id) => <Node s={byId[id]} lang={lang} />)}
-  </div>
-</div>
-
-<div class="legend">
-  {statuses.map((s) => <span><i class={`st ${s}`}></i><b>{t.status[s]}</b> {t.statusHelp[s]}</span>)}
-</div>
-
-<div class="filters" id="filters">
-    <button class="chip" data-status="all" aria-pressed="true">{t.all}</button>
-  {statuses.map((s) => <button class="chip" data-status={s} aria-pressed="false"><i class={`st ${s}`} style="width:12px;height:12px;margin:0"></i>{t.status[s]}</button>)}
-  <button class="chip" data-core aria-pressed="false">{t.coreOnly}</button>
-  <span class="sep"></span>
-  {tracks.map((tr) => <button class="chip" data-track={tr} aria-pressed="false" style={`--c: var(--${tr})`}><span class="sw"></span>{t.tracks[tr]}</button>)}
-  <span class="count">{t.showing} <b class="num" id="shown">{total.total}</b> {t.of} {total.total} {t.lessons}</span>
-</div>
-
-{sections.map((s) => {
-  const st = stats(allLessons([s]));
-  return (
-    <section class="card tree" id={s.id} data-track={s.track} style={`--c: var(--${s.track})`}>
-      <header>
-        <span class="track-tag">{t.tracks[s.track]}</span>
-        <h2>{s[lang]}</h2>
-        <span class="meta num">{st.done}/{st.total}</span>
-      </header>
-      <div class="bar"><span style={`width:${st.pct}%`}></span></div>
-      {s.groups.map((g) => (
-        <div class="group">
-          {(s.groups.length > 1 || g.en !== s.en.replace(/^.*?: /, '')) && <h3>{g[lang]}</h3>}
-          <ul class="lessons">
-            {g.lessons.map((l) => {
-              const v = shown(l);
-              return (
-                <li data-status={v} data-core={l.core ? '1' : '0'} title={t.status[v]}>
-                  <i class={`st ${v}`} aria-label={t.status[v]}></i>
-                  <span>{l[lang]}{l.core && <span class="star" aria-label="core">★</span>}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </section>
-  );
-})}
-
 <script>
-  const bar = document.getElementById('filters')!;
-  const state = { status: 'all', tracks: new Set<string>(), core: false };
-  const apply = () => {
-    let n = 0;
-    document.querySelectorAll<HTMLElement>('section.tree').forEach((sec) => {
-      const trackOk = state.tracks.size === 0 || state.tracks.has(sec.dataset.track!);
-      let secCount = 0;
-      sec.querySelectorAll<HTMLElement>('.group').forEach((g) => {
-        let gc = 0;
-        g.querySelectorAll<HTMLElement>('li').forEach((li) => {
-          const ok = trackOk && (state.status === 'all' || li.dataset.status === state.status) && (!state.core || li.dataset.core === '1');
-          li.classList.toggle('hidden', !ok);
-          if (ok) gc++;
-        });
-        g.classList.toggle('hidden', gc === 0);
-        secCount += gc;
-      });
-      sec.classList.toggle('hidden', secCount === 0);
-      n += secCount;
-    });
-    document.getElementById('shown')!.textContent = String(n);
+  const show = (id: string, scroll: boolean) => {
+    document.querySelectorAll<HTMLElement>('[data-detail]').forEach((d) => d.classList.toggle('hidden', d.dataset.detail !== id));
+    document.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === id)));
+    document.querySelectorAll<SVGGElement>('.canopy').forEach((c) => c.classList.toggle('active', c.dataset.section === id));
+    if (scroll) document.querySelector('.branch-tabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${id}`);
   };
-  bar.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest('button');
-    if (!b) return;
-    if (b.dataset.status) {
-      state.status = b.dataset.status;
-      bar.querySelectorAll<HTMLElement>('[data-status]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    } else if (b.dataset.track) {
-      const tr = b.dataset.track;
-      state.tracks.has(tr) ? state.tracks.delete(tr) : state.tracks.add(tr);
-      b.setAttribute('aria-pressed', String(state.tracks.has(tr)));
-    } else if (b.hasAttribute('data-core')) {
-      state.core = !state.core;
-      b.setAttribute('aria-pressed', String(state.core));
-    }
-    apply();
+  document.querySelectorAll<SVGGElement>('.canopy').forEach((c) => {
+    const go = () => show(c.dataset.section!, true);
+    c.addEventListener('click', go);
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
+  document.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.addEventListener('click', () => show(b.dataset.show!, false)));
+  const start = location.hash.slice(1);
+  show(document.querySelector(`[data-detail="${start}"]`) ? start : document.querySelector<HTMLElement>('[data-detail]')!.dataset.detail!, false);
 </script>

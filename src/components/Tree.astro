@@ -1,0 +1,48 @@
+---
+import { sections, shown, stats, allLessons, type Section } from '../data/tree';
+import { VIEW, NODES, WOOD, SHORT } from '../data/layout';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; interactive?: boolean; link?: string }
+const { lang, interactive = true, link } = Astro.props;
+
+const GOLD = Math.PI * (3 - Math.sqrt(5));
+const SPACING = 16;
+const order = { done: 0, review: 1, temp: 2, todo: 3 } as const;
+
+// One leaf per lesson, laid out on a sunflower spiral; learned leaves fill the canopy from the centre out.
+const canopy = (s: Section) => {
+  const { x, y } = NODES[s.id];
+  const ls = allLessons([s]).map((l) => ({ l, v: shown(l) })).sort((a, b) => order[a.v] - order[b.v]);
+  const leaves = ls.map(({ l, v }, i) => {
+    const r = SPACING * Math.sqrt(i + 0.6);
+    const a = i * GOLD;
+    return { l, v, x: x + r * Math.cos(a), y: y + r * Math.sin(a), rot: (a * 180) / Math.PI + 45 };
+  });
+  const radius = SPACING * Math.sqrt(ls.length + 0.6) + 8;
+  return { s, x, y, leaves, radius, st: stats(allLessons([s])) };
+};
+const canopies = sections.filter((s) => NODES[s.id]).map(canopy);
+const Tag = link ? 'a' : 'div';
+---
+<Tag class:list={['tree-wrap', { interactive }]} href={link}>
+  <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="Skill tree">
+    <rect class="soil" x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} />
+    <line class="ground" x1="40" x2={VIEW.w - 40} y1={VIEW.ground} y2={VIEW.ground} />
+    {WOOD.map((w) => <path d={w.d} class:list={['wood', { root: w.root }]} stroke-width={w.w} />)}
+    {canopies.map(({ s, x, y, leaves, radius, st }) => (
+      <g class="canopy" data-section={s.id} data-track={s.track} tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={`${s[lang]} ${st.done}/${st.total}`}>
+        <circle class="halo" cx={x} cy={y} r={radius} style={`--c: var(--${s.track})`} />
+        {leaves.map(({ l, v, x: lx, y: ly, rot }) => (
+          <ellipse class={`leaf ${v}`} cx={lx.toFixed(1)} cy={ly.toFixed(1)} rx={l.core ? 8.5 : 7} ry={l.core ? 4.8 : 4}
+            transform={`rotate(${rot.toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})`}>
+            <title>{l[lang]}{l.core ? ' ★' : ''}</title>
+          </ellipse>
+        ))}
+        <g class="label" transform={`translate(${x} ${y + radius + 26})`}>
+          <text class="name" text-anchor="middle">{SHORT[s.id][lang]}</text>
+          <text class="count" text-anchor="middle" y="22">{st.done}/{st.total}</text>
+        </g>
+      </g>
+    ))}
+  </svg>
+</Tag>

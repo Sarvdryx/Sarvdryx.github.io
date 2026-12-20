@@ -22,6 +22,10 @@ export const ui = {
       'Every lesson I plan to learn, ordered by what it builds on. There are no dates: I pick any lesson whose earlier lessons are done. A lesson counts as learned when I can explain it without notes, write its core, and answer “why not X instead of Y”.',
     path: 'How the branches connect',
     pathNote: 'Tiers 0–2 are shared. CV and NLP then run in parallel; ViT needs the Transformer from NLP. Systems can be learned any time after Tier 2.',
+    treeIntro:
+      'Roots are the foundations, the branches are Computer Vision, NLP and systems. Every leaf is one lesson; a green leaf is one I can explain without notes. There are no dates: I pick any lesson whose earlier lessons are done.',
+    treeHint: 'Click a cluster of leaves to see its lessons.',
+    coreShort: 'core ★',
     filters: 'Filter',
     all: 'All',
     coreOnly: '★ core only',
@@ -56,6 +60,10 @@ export const ui = {
       'Mọi bài tôi định học, xếp theo bài nào xây trên bài nào. Không có lịch: tôi chọn bất kỳ bài nào mà các bài trước nó đã xong. Một bài được tính là đã nắm khi tôi giải thích được mà không nhìn note, viết được phần lõi và trả lời được câu “vì sao không dùng X thay vì Y”.',
     path: 'Các nhánh nối với nhau thế nào',
     pathNote: 'Tầng 0–2 là phần chung. Sau đó CV và NLP chạy song song; ViT cần Transformer của nhánh NLP. Nhánh hệ thống học được bất cứ lúc nào sau Tầng 2.',
+    treeIntro:
+      'Rễ là phần nền tảng, các cành là Computer Vision, NLP và hệ thống. Mỗi chiếc lá là một bài; lá xanh là bài tôi đã giải thích được mà không cần nhìn note. Không có lịch: tôi chọn bất kỳ bài nào mà các bài trước nó đã xong.',
+    treeHint: 'Bấm vào một tán lá để xem các bài bên trong.',
+    coreShort: 'bài ★',
     filters: 'Lọc',
     all: 'Tất cả',
     coreOnly: 'Chỉ bài ★',
