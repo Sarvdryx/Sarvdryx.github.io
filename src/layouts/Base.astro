@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import { ui, href, NAME, GITHUB, type Lang } from '../i18n';
+interface Props { lang: Lang; title: string; path: string; description?: string }
+const { lang, title, path, description } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'vi' : 'en';
+const built = new Date().toISOString().slice(0, 10);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description ?? t.heroText} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href={new URL(href('en', path), Astro.site)} />
+    <link rel="alternate" hreflang="vi" href={new URL(href('vi', path), Astro.site)} />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href={href(lang, '/')}>{NAME}</a>
+        <nav>
+          <a href={href(lang, '/')} aria-current={path === '/' ? 'page' : undefined}>{t.home}</a>
+          <a href={href(lang, '/roadmap/')} aria-current={path === '/roadmap/' ? 'page' : undefined}>{t.roadmap}</a>
+        </nav>
+        <a class="lang" href={href(other, path)} hreflang={other}>{t.switchTo}</a>
+      </div>
+    </header>
+    <main><div class="wrap"><slot /></div></main>
+    <footer class="site">
+      <div class="wrap">{t.built} {built} · {t.source} · <a href={GITHUB}>GitHub</a></div>
+    </footer>
+  </body>
+</html>

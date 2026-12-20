@@ -1,0 +1,12 @@
+---
+import { stats, allLessons, type Section } from '../data/tree';
+import type { Lang } from '../i18n';
+interface Props { s: Section; lang: Lang }
+const { s, lang } = Astro.props;
+const st = stats(allLessons([s]));
+---
+<a class="node" href={`#${s.id}`} style={`--c: var(--${s.track})`}>
+  <div class="t">{s[lang]}</div>
+  <div class="s num">{st.done}/{st.total}</div>
+  <div class="bar"><span style={`width:${st.pct}%`}></span></div>
+</a>

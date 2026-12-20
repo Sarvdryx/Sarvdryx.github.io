@@ -1,0 +1,44 @@
+---
+import { ui, href, NAME, type Lang } from '../i18n';
+import { sections, stats, allLessons, tracks } from '../data/tree';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const total = stats(allLessons());
+// First unfinished core lesson of each section, in tree order.
+const next = sections
+  .map((s) => ({ s, l: s.groups.flatMap((g) => g.lessons).find((l) => l.core && l.status !== 'done') }))
+  .filter((x) => x.l)
+  .slice(0, 7);
+---
+<div class="hero">
+  <p class="track-tag" style="--c: var(--accent)">{NAME}</p>
+  <h1>{t.heroTitle}</h1>
+  <p class="lead">{t.heroText}</p>
+</div>
+<div class="home-grid">
+  <div class="card panel">
+    <h2>{t.progress}</h2>
+    <div class="big-pct num">{total.pct}%</div>
+    <div style="color: var(--muted); margin-top: 6px" class="num">{total.done}/{total.total} {t.lessonsDone}</div>
+    <div class="track-rows">
+      {tracks.map((tr) => {
+        const st = stats(allLessons(sections.filter((s) => s.track === tr)));
+        return (
+          <div class="track-row" style={`--c: var(--${tr})`}>
+            <span>{t.tracks[tr]}</span>
+            <div class="bar"><span style={`width:${st.pct}%; background: var(--c)`}></span></div>
+            <span class="n num">{st.done}/{st.total}</span>
+          </div>
+        );
+      })}
+    </div>
+    <a class="btn" href={href(lang, '/roadmap/')}>{t.openRoadmap} →</a>
+  </div>
+  <div class="card panel">
+    <h2>{t.nextUp}</h2>
+    <ol class="next">
+      {next.map(({ l, s }) => <li>{l![lang]}<span class="where">{s[lang]}</span></li>)}
+    </ol>
+  </div>
+</div>
