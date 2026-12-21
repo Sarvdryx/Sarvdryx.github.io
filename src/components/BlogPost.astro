@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import { ui, href, type Lang } from '../i18n';
+import { sections, shown } from '../data/tree';
+import { readMinutes, fmtDate, type Post } from '../lib/blog';
+interface Props { lang: Lang; entry: Post }
+const { lang, entry } = Astro.props;
+const t = ui[lang];
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth <= 3);
+// Lessons of the skill tree that this post covers, with the section they live in (for the link).
+const covered = entry.data.lessons.flatMap((id) => {
+  for (const s of sections) for (const g of s.groups) for (const l of g.lessons) if (l.id === id) return [{ l, s }];
+  return [];
+});
+---
+<article class="post">
+  <div class="post-layout">
+    <div class="post-main">
+    <a class="back" href={href(lang, '/blog/')}>← {t.allPosts}</a>
+    <header class="post-head">
+      <h1>{entry.data.title}</h1>
+      <div class="post-meta">
+        <time class="num" datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time>
+        <span class="num">{readMinutes(entry.body)} {t.minRead}</span>
+        {entry.data.tags.map((x) => <span class="tag">{x}</span>)}
+      </div>
+      {lang === 'en' && entry.data.lang === 'vi' && <p class="lang-note">{t.viOnly}</p>}
+    </header>
+      {toc.length > 1 && (
+        <details class="toc-mobile">
+          <summary>{t.onThisPage}</summary>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details>
+      )}
+      <div class="prose"><Content /></div>
+
+      {covered.length > 0 && (
+        <aside class="covered card">
+          <h3>{t.lessonsIn}</h3>
+          <ul>
+            {covered.map(({ l, s }) => (
+              <li style={`--c: var(--${s.track})`}>
+                <a href={`${href(lang, '/roadmap/')}#${s.id}`}>
+                  <i class={`st ${shown(l)}`}></i>{l[lang]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    {toc.length > 1 && (
+      <nav class="toc" aria-label={t.onThisPage}>
+        <h3>{t.onThisPage}</h3>
+        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+  </div>
+</article>
+
+<script>
+  // Highlight the heading that is currently on screen in the side table of contents.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.toc a[data-toc]').forEach((a) => links.set(a.dataset.toc!, a));
+  const heads = [...document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]')];
+  if (links.size && heads.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((a) => a.removeAttribute('aria-current'));
+            links.get(e.target.id)?.setAttribute('aria-current', 'true');
+          }
+        }
+      },
+      { rootMargin: '-80px 0px -70% 0px' },
+    );
+    heads.forEach((h) => io.observe(h));
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+import { ui, type Lang } from '../i18n';
+import { posts } from '../lib/blog';
+import PostCard from './PostCard.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const list = await posts();
+---
+<div class="hero">
+  <h1>{t.blogTitle}</h1>
+  <p class="lead">{t.blogIntro}</p>
+  {lang === 'en' && list.length > 0 && <p class="lang-note">{t.viOnly}</p>}
+</div>
+<div class="post-list">
+  {list.length === 0 ? <p class="lead">{t.noPosts}</p> : list.map((p) => <PostCard lang={lang} post={p} />)}
+</div>

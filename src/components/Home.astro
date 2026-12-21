@@ -2,10 +2,13 @@
 import { ui, href, NAME, type Lang } from '../i18n';
 import { sections, stats, allLessons, tracks } from '../data/tree';
 import Tree from './Tree.astro';
+import PostCard from './PostCard.astro';
+import { posts } from '../lib/blog';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const total = stats(allLessons());
+const latest = (await posts()).slice(0, 3);
 // First unfinished core lesson of each section, in tree order.
 const next = sections
   .map((s) => ({ s, l: s.groups.flatMap((g) => g.lessons).find((l) => l.core && l.status !== 'done') }))
@@ -45,3 +48,12 @@ const next = sections
     </ol>
   </div>
 </div>
+{latest.length > 0 && (
+  <section class="home-posts">
+    <div class="section-head">
+      <h2>{t.latestPosts}</h2>
+      <a href={href(lang, '/blog/')}>{t.allPosts} →</a>
+    </div>
+    <div class="post-list">{latest.map((p) => <PostCard lang={lang} post={p} />)}</div>
+  </section>
+)}

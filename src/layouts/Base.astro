@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import { ui, href, NAME, GITHUB, type Lang } from '../i18n';
-interface Props { lang: Lang; title: string; path: string; description?: string }
-const { lang, title, path, description } = Astro.props;
+interface Props { lang: Lang; title: string; path: string; description?: string; katex?: boolean }
+const { lang, title, path, description, katex = false } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'en' ? 'vi' : 'en';
 const built = new Date().toISOString().slice(0, 10);
@@ -14,6 +14,7 @@ const built = new Date().toISOString().slice(0, 10);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description ?? t.heroText} />
+    {katex && <link rel="stylesheet" href="/katex/katex.min.css" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" hreflang="en" href={new URL(href('en', path), Astro.site)} />
     <link rel="alternate" hreflang="vi" href={new URL(href('vi', path), Astro.site)} />
@@ -25,6 +26,7 @@ const built = new Date().toISOString().slice(0, 10);
         <nav>
           <a href={href(lang, '/')} aria-current={path === '/' ? 'page' : undefined}>{t.home}</a>
           <a href={href(lang, '/roadmap/')} aria-current={path === '/roadmap/' ? 'page' : undefined}>{t.roadmap}</a>
+          <a href={href(lang, '/blog/')} aria-current={path.startsWith('/blog/') ? 'page' : undefined}>{t.blog}</a>
         </nav>
         <a class="lang" href={href(other, path)} hreflang={other}>{t.switchTo}</a>
       </div>

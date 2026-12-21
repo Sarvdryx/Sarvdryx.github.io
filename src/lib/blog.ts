@@ -1,0 +1,20 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n';
+
+export type Post = CollectionEntry<'blog'>;
+
+export const slugOf = (p: Post) => p.id.replace(/\/index$/, '');
+
+export async function posts(): Promise<Post[]> {
+  const all = await getCollection('blog');
+  return all.sort((a, b) => +b.data.date - +a.data.date);
+}
+
+/** Rough reading time: about 200 words a minute, ignoring code and display formulas. */
+export const readMinutes = (body = '') => {
+  const text = body.replace(/```[\s\S]*?```/g, '').replace(/\$\$[\s\S]*?\$\$/g, '');
+  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 200));
+};
+
+export const fmtDate = (d: Date, lang: Lang) =>
+  d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

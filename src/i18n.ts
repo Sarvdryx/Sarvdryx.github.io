@@ -8,6 +8,16 @@ export const ui = {
   en: {
     home: 'Home',
     roadmap: 'Roadmap',
+    blog: 'Blog',
+    blogTitle: 'Blog',
+    blogIntro: 'Notes from relearning deep learning from scratch: I write to learn, to review and to share.',
+    latestPosts: 'Latest posts',
+    allPosts: 'All posts',
+    minRead: 'min read',
+    lessonsIn: 'Skill-tree lessons in this post',
+    onThisPage: 'On this page',
+    noPosts: 'No posts yet.',
+    viOnly: 'This post is written in Vietnamese.',
     switchTo: 'VI',
     heroTitle: 'A tracker for my AI learning path',
     heroText:
@@ -48,6 +58,16 @@ export const ui = {
   vi: {
     home: 'Trang chủ',
     roadmap: 'Lộ trình',
+    blog: 'Blog',
+    blogTitle: 'Blog',
+    blogIntro: 'Ghi chú khi mình học lại Deep Learning từ đầu: viết để học, để ôn tập và để chia sẻ.',
+    latestPosts: 'Bài viết mới',
+    allPosts: 'Tất cả bài viết',
+    minRead: 'phút đọc',
+    lessonsIn: 'Các bài trong cây kĩ năng',
+    onThisPage: 'Trong bài này',
+    noPosts: 'Chưa có bài viết nào.',
+    viOnly: '',
     switchTo: 'EN',
     heroTitle: 'Web theo dõi lộ trình học AI',
     heroText:

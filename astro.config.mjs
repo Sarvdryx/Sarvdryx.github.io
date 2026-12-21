@@ -1,4 +1,28 @@
 import { defineConfig } from 'astro/config';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+// Wrap a lone image in <figure> and use its alt text as the caption.
+function figureImages() {
+  return (tree) => {
+    const walk = (node) => {
+      if (!node.children) return;
+      node.children = node.children.map((child) => {
+        walk(child);
+        const only = child.type === 'element' && child.tagName === 'p' && child.children.length === 1 ? child.children[0] : null;
+        if (only && only.type === 'element' && only.tagName === 'img') {
+          const alt = only.properties?.alt ?? '';
+          const caption = alt
+            ? [{ type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: String(alt) }] }]
+            : [];
+          return { type: 'element', tagName: 'figure', properties: {}, children: [only, ...caption] };
+        }
+        return child;
+      });
+    };
+    walk(tree);
+  };
+}
 
 export default defineConfig({
   site: 'https://sarvdryx.github.io',
@@ -8,5 +32,10 @@ export default defineConfig({
     // for a few minutes, so after a deploy a cached page could point to a CSS file that no longer
     // exists and show up unstyled. With the CSS inlined, a page always carries its own styles.
     inlineStylesheets: 'always',
+  },
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [[rehypeKatex, { strict: false }], figureImages],
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
   },
 });
