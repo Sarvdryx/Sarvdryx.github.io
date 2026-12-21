@@ -50,15 +50,21 @@ Tiếp đến là định nghĩa đạo hàm riêng, công thức dưới này l
 
 **Định nghĩa.** Giả sử $(a, b)$ là tâm của một đĩa nằm trong tập xác định của hàm hai biến $(x, y) \mapsto f(x, y)$. Đạo hàm riêng theo biến thứ nhất của $f$ tại $(a, b)$ là giới hạn (nếu tồn tại)
 
-$$\frac{\partial f}{\partial x}(a, b) = f_x(a, b) = D_x f(a, b) = \lim_{x \to a} \frac{f(x, b) - f(a, b)}{x - a}.$$
+$$
+\frac{\partial f}{\partial x}(a, b) = f_x(a, b) = D_x f(a, b) = \lim_{x \to a} \frac{f(x, b) - f(a, b)}{x - a}.
+$$
 
 Tương tự, đạo hàm riêng theo biến thứ hai:
 
-$$\frac{\partial f}{\partial y}(a, b) = f_y(a, b) = D_y f(a, b) = \lim_{y \to b} \frac{f(a, y) - f(a, b)}{y - b}.$$
+$$
+\frac{\partial f}{\partial y}(a, b) = f_y(a, b) = D_y f(a, b) = \lim_{y \to b} \frac{f(a, y) - f(a, b)}{y - b}.
+$$
 
 Với hàm $n$ biến $f(x_1, \dots, x_n)$, đạo hàm riêng theo $x_i$ tại $\mathbf{a}$ là
 
-$$\frac{\partial f}{\partial x_i}(\mathbf{a}) = \lim_{h \to 0} \frac{f(\mathbf{a} + h\,\mathbf{e}_i) - f(\mathbf{a})}{h},$$
+$$
+\frac{\partial f}{\partial x_i}(\mathbf{a}) = \lim_{h \to 0} \frac{f(\mathbf{a} + h\,\mathbf{e}_i) - f(\mathbf{a})}{h},
+$$
 
 trong đó $\mathbf{e}_i$ là vector đơn vị của trục thứ $i$.
 
@@ -66,13 +72,17 @@ trong đó $\mathbf{e}_i$ là vector đơn vị của trục thứ $i$.
 
 **Định lý.** Nếu hàm $n$ biến $f : D \subset \mathbb{R}^n \to \mathbb{R}$ có tất cả các đạo hàm riêng cấp hai tồn tại trong một lân cận của điểm $\mathbf{a}$ và liên tục tại $\mathbf{a}$, thì với mọi $i, k = 1, \dots, n$
 
-$$\frac{\partial^2 f}{\partial x_i \, \partial x_k}(\mathbf{a}) = \frac{\partial^2 f}{\partial x_k \, \partial x_i}(\mathbf{a}).$$
+$$
+\frac{\partial^2 f}{\partial x_i \, \partial x_k}(\mathbf{a}) = \frac{\partial^2 f}{\partial x_k \, \partial x_i}(\mathbf{a}).
+$$
 
 ## Điểm dừng
 
 **Định nghĩa.** Cho $f$ khả vi trên một tập mở $U \subset \mathbb{R}^n$. Điểm $\mathbf{a} \in U$ là một **điểm dừng** của $f$ nếu mọi đạo hàm riêng cấp một của $f$ đều bằng $0$ tại $\mathbf{a}$:
 
-$$\frac{\partial f}{\partial x_1}(\mathbf{a}) = \dots = \frac{\partial f}{\partial x_n}(\mathbf{a}) = 0, \quad \text{tức là} \quad \nabla f(\mathbf{a}) = \mathbf{0}.$$
+$$
+\frac{\partial f}{\partial x_1}(\mathbf{a}) = \dots = \frac{\partial f}{\partial x_n}(\mathbf{a}) = 0, \quad \text{tức là} \quad \nabla f(\mathbf{a}) = \mathbf{0}.
+$$
 
 ## Vector gradient
 
@@ -80,7 +90,9 @@ Với vector gradient thì chỉ đơn giản là đạo hàm riêng tất cả 
 
 **Định nghĩa.** Vector gradient của hàm $n$ biến $f$ trơn đến cấp 1 (hoặc khả vi) là vector gồm $n$ thành phần tọa độ là các đạo hàm riêng của $f$:
 
-$$\nabla f = \left\langle \frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \dots, \frac{\partial f}{\partial x_n} \right\rangle.$$
+$$
+\nabla f = \left\langle \frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \dots, \frac{\partial f}{\partial x_n} \right\rangle.
+$$
 
 Vector này còn gọi là **đạo hàm của hàm nhiều biến** $f$. Ký hiệu $\nabla$ đọc là *nabla*.
 
@@ -88,7 +100,9 @@ Vector này còn gọi là **đạo hàm của hàm nhiều biến** $f$. Ký hi
 
 **Định nghĩa.** Ánh xạ $\mathbf{f} : U \subset \mathbb{R}^n \to \mathbb{R}^m$ là hàm vector $m$ chiều có $n$ biến, $\mathbf{f} = \langle f_1, \dots, f_m \rangle$, với các thành phần $f_1, \dots, f_m$ là hàm số $n$ biến. Nếu các hàm thành phần trơn đến cấp 1 (hoặc khả vi) trên tập mở $U$, đạo hàm của $\mathbf{f}$ là **ma trận Jacobi**
 
-$$J_{\mathbf{f}} = \frac{\partial (f_1, \dots, f_m)}{\partial (x_1, \dots, x_n)} = \left( \frac{\partial f_i}{\partial x_j} \right)_{\substack{1 \le i \le m \\ 1 \le j \le n}} = \begin{pmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n} \\ \vdots & & \vdots \\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{pmatrix} = \begin{pmatrix} \nabla f_1 \\ \vdots \\ \nabla f_m \end{pmatrix}.$$
+$$
+J_{\mathbf{f}} = \frac{\partial (f_1, \dots, f_m)}{\partial (x_1, \dots, x_n)} = \left( \frac{\partial f_i}{\partial x_j} \right)_{\substack{1 \le i \le m \\ 1 \le j \le n}} = \begin{pmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n} \\ \vdots & & \vdots \\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{pmatrix} = \begin{pmatrix} \nabla f_1 \\ \vdots \\ \nabla f_m \end{pmatrix}.
+$$
 
 Ma trận Jacobi có $m$ hàng và $n$ cột. Mỗi hàng chính là gradient của một hàm thành phần của $\mathbf{f}$. Khi $m = 1$, Jacobi chính là gradient (viết thành một hàng).
 
@@ -98,7 +112,9 @@ Ma trận Jacobi có $m$ hàng và $n$ cột. Mỗi hàng chính là gradient c�
 
 Nếu $y = f(u)$ và $u = g(x)$ cùng khả vi thì $y = f(g(x))$ khả vi và
 
-$$\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}, \quad \text{tức là} \quad (f \circ g)'(x) = f'(g(x))\, g'(x).$$
+$$
+\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}, \quad \text{tức là} \quad (f \circ g)'(x) = f'(g(x))\, g'(x).
+$$
 
 ### Quy tắc móc xích nhiều biến
 
@@ -106,7 +122,9 @@ $$\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}, \quad \text{tức là} \qua
 
 **Định lý.** Giả sử $f : U \to \mathbb{R}$ là hàm số trơn đến cấp 1 (hoặc khả vi) trên tập mở $U \subset \mathbb{R}^n$. Giả sử $x_1, \dots, x_n$ là giá trị của $n$ hàm một biến $t$, khả vi trên khoảng mở $(a, b)$, sao cho điểm $\mathbf{x} = (x_1, \dots, x_n) \in U$ với mọi $t \in (a, b)$. Khi đó hàm một biến $t \mapsto f(\mathbf{x}(t))$ khả vi và
 
-$$\frac{df}{dt} = \frac{\partial f}{\partial x_1}\frac{dx_1}{dt} + \frac{\partial f}{\partial x_2}\frac{dx_2}{dt} + \dots + \frac{\partial f}{\partial x_n}\frac{dx_n}{dt} = \nabla f(\mathbf{x}(t)) \cdot \mathbf{x}'(t).$$
+$$
+\frac{df}{dt} = \frac{\partial f}{\partial x_1}\frac{dx_1}{dt} + \frac{\partial f}{\partial x_2}\frac{dx_2}{dt} + \dots + \frac{\partial f}{\partial x_n}\frac{dx_n}{dt} = \nabla f(\mathbf{x}(t)) \cdot \mathbf{x}'(t).
+$$
 
 (Ký hiệu $f$ ở hai vế mang bản chất khác nhau: vế trái là hàm của $t$, vế phải là hàm của $\mathbf{x}$.)
 
