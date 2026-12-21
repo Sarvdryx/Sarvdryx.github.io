@@ -7,8 +7,8 @@
    "vi": "Tầng 0: Toán và công cụ",
    "groups": [
     {
-     "en": "Math",
-     "vi": "Toán",
+     "en": "Linear algebra",
+     "vi": "Đại số tuyến tính",
      "lessons": [
       {
        "id": "matrices",
@@ -45,14 +45,20 @@
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Calculus",
+     "vi": "Vi tích phân",
+     "lessons": [
       {
        "id": "gradient",
        "en": "Partial derivatives and the gradient",
        "vi": "Đạo hàm riêng và gradient",
        "core": true,
        "status": "done",
-       "hasNote": false,
+       "hasNote": true,
        "temp": false
       },
       {
@@ -60,8 +66,8 @@
        "en": "Chain rule",
        "vi": "Chain rule",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "done",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -69,10 +75,25 @@
        "en": "Jacobians and matrix derivatives",
        "vi": "Jacobian và đạo hàm theo ma trận",
        "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "convexity",
+       "en": "Convexity, saddle points, loss landscapes",
+       "vi": "Hàm lồi, điểm yên ngựa, mặt loss của mạng sâu",
+       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Probability and statistics",
+     "vi": "Xác suất thống kê",
+     "lessons": [
       {
        "id": "distributions",
        "en": "Probability distributions: Bernoulli, categorical, Gaussian",
@@ -108,21 +129,12 @@
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "convexity",
-       "en": "Convexity, saddle points, loss landscapes",
-       "vi": "Hàm lồi, điểm yên ngựa, mặt loss của mạng sâu",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     },
     {
-     "en": "Tools",
-     "vi": "Công cụ",
+     "en": "Other (tools)",
+     "vi": "Khác (công cụ)",
      "lessons": [
       {
        "id": "python-syntax",
