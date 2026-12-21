@@ -2,9 +2,9 @@
 
 Personal site of Nguyen Nhut Huy, built with [Astro](https://astro.build) and hosted on GitHub Pages.
 
-- `/` and `/vi/`: home page (English, Vietnamese)
-- `/roadmap/` and `/vi/roadmap/`: AI skill tree with learning progress
-- `/blog/` and `/vi/blog/`: blog posts (written in Vietnamese), with formulas rendered by KaTeX
+- `/`: home page
+- `/roadmap/`: AI skill tree with learning progress
+- `/blog/`: blog posts with formulas rendered by KaTeX, search and tag filter (old `/vi/...` links redirect here)
 
 ## Where the data comes from
 
@@ -36,13 +36,13 @@ python scripts/build.py --export ../Sarvdryx.github.io/src/data/skill-tree.json
 src/
 ├── data/skill-tree.json   generated, do not edit
 ├── data/tree.ts           types and progress helpers
-├── i18n.ts                all interface text in English and Vietnamese
-├── layouts/Base.astro     header, footer, language switch
+├── i18n.ts                all interface text (Vietnamese only)
+├── layouts/Base.astro     header, footer, light/dark toggle
 ├── content/blog/          generated blog posts, do not edit
 ├── content.config.ts      schema of the blog posts
 ├── lib/blog.ts            list posts, reading time, dates
 ├── components/            Home, Roadmap, Tree, Sky, BlogIndex, BlogPost, PostCard
-└── pages/                 English pages; pages/vi/ holds the Vietnamese ones
+└── pages/                 pages (Vietnamese)
 ```
 
-New portfolio pages go in `src/pages/` (English) and `src/pages/vi/` (Vietnamese), with their text in `src/i18n.ts`, and a link in the header in `src/layouts/Base.astro`.
+New portfolio pages go in `src/pages/`, with their text in `src/i18n.ts`, and a link in the header in `src/layouts/Base.astro`.

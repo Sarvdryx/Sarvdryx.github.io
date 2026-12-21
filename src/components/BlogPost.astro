@@ -23,9 +23,8 @@ const covered = entry.data.lessons.flatMap((id) => {
       <div class="post-meta">
         <time class="num" datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time>
         <span class="num">{readMinutes(entry.body)} {t.minRead}</span>
-        {entry.data.tags.map((x) => <span class="tag">{x}</span>)}
+        {entry.data.tags.map((x) => <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(x)}`}>{x}</a>)}
       </div>
-      {lang === 'en' && entry.data.lang === 'vi' && <p class="lang-note">{t.viOnly}</p>}
     </header>
       {toc.length > 1 && (
         <details class="toc-mobile">

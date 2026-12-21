@@ -74,7 +74,7 @@ const falling = crowns.slice(2).map((c, i) => ({ x: c.x + (r() - 0.5) * c.R, y: 
 const pill = (text: string) => text.length * 9.2 + 26;
 ---
 <Tag class:list={['tree-wrap', { interactive }]} href={link}>
-  <svg viewBox={`0 ${-TOP} ${VIEW.w} ${VIEW.h + TOP}`} role="img" aria-label="Skill tree" data-phase="day" data-status={JSON.stringify(t.status)}>
+  <svg viewBox={`0 ${-TOP} ${VIEW.w} ${VIEW.h + TOP}`} role="img" aria-label="Cây kĩ năng" data-phase="day" data-status={JSON.stringify(t.status)}>
     <Sky top={TOP} />
     <rect class="soil" x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} rx="0" />
     <rect class="soil-deep" x="0" y={VIEW.ground + 260} width={VIEW.w} height={VIEW.h - VIEW.ground - 260} />

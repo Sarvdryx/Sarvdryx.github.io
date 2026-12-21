@@ -8,4 +8,4 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 ---
-<Base lang="en" title={`${entry.data.title} · ${NAME}`} path={`/blog/${Astro.params.slug}/`} description={entry.data.summary} katex><BlogPost lang="en" entry={entry} /></Base>
+<Base lang="vi" title={`${entry.data.title} · ${NAME}`} path={`/blog/${Astro.params.slug}/`} description={entry.data.summary} katex><BlogPost lang="vi" entry={entry} /></Base>

@@ -27,6 +27,13 @@ function figureImages() {
 export default defineConfig({
   site: 'https://sarvdryx.github.io',
   trailingSlash: 'always',
+  // The site used to have English pages and Vietnamese ones under /vi/. Keep old links working.
+  redirects: {
+    '/vi': '/',
+    '/vi/roadmap': '/roadmap/',
+    '/vi/blog': '/blog/',
+    '/vi/blog/[slug]': '/blog/[slug]',
+  },
   build: {
     // Put the CSS inside each HTML page instead of a separate hashed file. GitHub Pages caches HTML
     // for a few minutes, so after a deploy a cached page could point to a CSS file that no longer
