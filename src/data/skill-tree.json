@@ -802,7 +802,7 @@
        "vi": "Biến đổi Fourier và lọc miền tần số",
        "core": false,
        "status": "done",
-       "hasNote": false,
+       "hasNote": true,
        "temp": false
       },
       {
