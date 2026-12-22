@@ -1,184 +1,75 @@
 ---
-title: 'Phép biến đổi Fourier: từ bộ lọc tần số âm thanh đến công cụ xử lý ảnh'
+title: 'Phép biến đổi Fourier: từ bộ lọc tần số âm thanh cho đến công cụ xử lý ảnh'
 date: '2026-12-22'
-summary: Bài hôm nay mình sẽ cùng mọi người làm rõ từng ngõ ngách của phép biến đổi Fourier. Làm sao mà từ xử lý tín hiệu âm thanh lại mang qua ảnh được? Tác dụng của phép biến đổi này là gì? Các bạn hãy cùng…
+summary: 'Bài hôm nay mình sẽ cùng mọi người tìm hiểu phép biến đổi Fourier theo hướng dễ hình dung nhất: công thức chỉ nói sơ, còn lại là xem nó làm được gì trên ảnh. Làm sao mà từ xử lý tín hiệu tần số âm…'
 lessons:
 - fourier
 tags:
 - xử lý ảnh
 - fourier
 - tần số
+- opencv
 lang: vi
 ---
 
-Bài hôm nay mình sẽ cùng mọi người làm rõ từng ngõ ngách của phép biến đổi Fourier. Làm sao mà từ xử lý tín hiệu âm thanh lại mang qua ảnh được? Tác dụng của phép biến đổi này là gì? Các bạn hãy cùng mình tìm hiểu qua bài đọc sau nhé!
+Bài hôm nay mình sẽ cùng mọi người tìm hiểu phép biến đổi Fourier theo hướng dễ hình dung nhất: công thức chỉ nói sơ, còn lại là xem nó làm được gì trên ảnh. Làm sao mà từ xử lý tín hiệu tần số âm thanh mà mang qua ảnh được? Tác dụng của phép biến đổi này là gì? Các bạn hãy cùng mình khám phá qua bài đọc sau nhé!
 
-## 1. Âm thanh là tổng của các sóng
+## 1. Sơ lược về miền tần số trong xử lý tín hiệu âm thanh và ảnh
 
-Fourier nói rằng bất kỳ tín hiệu tuần hoàn nào (chu kỳ $L$) cũng là tổng của các sóng sin và cos:
+Trong tín hiệu âm thanh, đôi khi chúng ta gặp phải những tạp âm và cần loại bỏ nó. Một hướng tiếp cận cho vấn đề này đó chính là chuyển âm thanh sang **miền tần số** bằng phép biến đổi Fourier. Một đoạn âm thanh phức tạp thật ra là tổng của nhiều sóng đơn giản, mỗi sóng có tần số riêng. Khi đã tách được các sóng đó ra, muốn bỏ tạp âm thì ta chỉ cần bỏ những tần số của nó rồi cộng phần còn lại.
 
-$$
-f(x)=\frac{a_0}{2}+\sum_{n\ge1}\Big[a_n\cos\theta_n+b_n\sin\theta_n\Big],\qquad \theta_n=\frac{2\pi nx}{L}
-$$
+![Hình 1: tín hiệu bên trái là tổng của ba sóng ở giữa. Biểu đồ bên phải ghi lại mỗi sóng có tần số bao nhiêu và mạnh cỡ nào, đó chính là miền tần số.](figures/fourier-1d-tach-song.png)
 
-$n$ là số chu kỳ sóng lặp lại trong đoạn dài $L$. Mỗi sóng có tần số ($n$), biên độ (mạnh hay yếu) và pha (dịch bao nhiêu). Hai hệ số $a_n, b_n$ cùng nhau mã hóa biên độ và pha.
+Tương tự như vậy, ta có thể áp dụng ý tưởng này lên ảnh. Âm thanh thay đổi theo thời gian, còn ảnh thay đổi theo vị trí: đi ngang qua bức ảnh, độ sáng lúc tăng lúc giảm, cũng giống như một con sóng. Vì ảnh có hai chiều nên "sóng" của ảnh là các **vân** sáng tối:
 
-![Hình 1: tín hiệu f(x) bên trái là tổng của ba sóng cos ở giữa (n = 1, 3, 7). Gióng biên độ của từng sóng lên trục tần số ta được phổ bên phải.](figures/fourier-1d-tach-song.png)
+![Hình 2: sáu vân cơ bản ứng với sáu cặp (u, v).](figures/fourier-van-2d.png)
 
-**Hệ số được tính thế nào?**
+Mỗi vân được xác định bởi một cặp số $(u,v)$:
 
-$$
-a_n=\frac{2}{L}\int_0^L f(x)\cos\theta_n\,dx,\qquad b_n=\frac{2}{L}\int_0^L f(x)\sin\theta_n\,dx
-$$
+- $u$ là số lần vân lặp lại theo chiều ngang của ảnh, $v$ là số lần lặp lại theo chiều dọc.
+- $(0,0)$ không lặp lại lần nào nên chỉ là một mảng phẳng, ứng với độ sáng nền.
+- $(1,0)$ và $(4,0)$ chỉ đổi theo chiều ngang nên ra vân đứng. $u$ càng lớn thì vân càng dày.
+- $(0,3)$ chỉ đổi theo chiều dọc nên ra vân ngang.
+- $(2,2)$ và $(3,5)$ đổi theo cả hai chiều nên ra vân nghiêng.
 
-Nhìn qua thì giống vòng lặp: $f$ viết bằng $a_n$, rồi $a_n$ lại tính từ $f$. Nhưng $f$ là thứ ta **đã có** (đoạn âm thanh thu được), còn $a_n$ là ẩn cần tìm. Công thức này lấy $f$ có sẵn, nhân với $\cos\theta_n$ rồi tích phân là ra ngay một con số.
+Mọi bức ảnh xám đều có thể ghép lại từ các vân như vậy, mỗi vân có độ đậm nhạt và vị trí lệch khác nhau. Biến đổi Fourier trả lời câu hỏi: **trong ảnh này, mỗi vân góp bao nhiêu?** Câu trả lời được ghi thành một tấm bản đồ gọi là **phổ**, mỗi điểm $(u,v)$ trên phổ ứng với một vân.
 
-Nó đến từ tính **trực giao**: hai sóng khác tần số nhân với nhau rồi tích phân trên một chu kỳ thì bằng 0, vì $\cos\theta_n\cos\theta_m=\frac12[\cos\theta_{n-m}+\cos\theta_{n+m}]$ là các sóng chạy đủ chu kỳ, phần dương và âm bù nhau. Chỉ khi $n=m$ thì $\cos\theta_0=1$ không dao động, tích phân bằng $\frac L2$. Nhân hai vế của chuỗi Fourier với $\cos\theta_m$ rồi tích phân, cả tổng vô hạn co lại còn đúng một số hạng:
+![Hình 3: cùng một bức ảnh ở hai miền. Bên phải, điểm càng sáng thì vân tương ứng góp càng nhiều.](figures/fourier-cv-pho.png)
 
-$$
-\int_0^L f\cos\theta_m\,dx=a_m\cdot\frac L2
-$$
+Cách đọc phổ:
 
-Giống tìm tọa độ của vector $\vec v=x\,\vec e_1+y\,\vec e_2$: lấy tích vô hướng với $\vec e_1$ thì $\vec e_2$ biến mất, còn lại $x$. Ở đây các sóng là các trục, tích phân là tích vô hướng.
+- **Gần tâm là tần số thấp**: vân thưa, độ sáng đổi từ từ, ứng với nền trời, mảng áo khoác.
+- **Xa tâm là tần số cao**: vân dày, độ sáng đổi đột ngột, ứng với cạnh, chi tiết nhỏ như cỏ, và nhiễu.
+- Các vệt sáng xiên đến từ các cạnh thẳng dài trong ảnh như chân máy. Vệt trên phổ vuông góc với cạnh tạo ra nó.
 
-Đây là ý quan trọng nhất của cả bài: **muốn biết tín hiệu chứa bao nhiêu sóng $n$, ta nhân với sóng mẫu $n$ rồi cộng lại.**
+Nhờ vậy, những việc như làm mờ hay lấy cạnh trở thành chuyện giữ vùng nào, bỏ vùng nào trên phổ.
 
-## 2. Viết gọn bằng số phức
-
-Công thức Euler: $e^{i\theta}=\cos\theta+i\sin\theta$ và $e^{-i\theta}=\cos\theta-i\sin\theta$. Cộng và trừ hai vế:
+## 2. Công thức của phép biến đổi
 
 $$
-\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2},\qquad \sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}
+F(u,v)=\frac{1}{MN}\sum_{x=0}^{M-1}\sum_{y=0}^{N-1}f(x,y)\,e^{-i2\pi\left(\frac{ux}{M}+\frac{vy}{N}\right)}
 $$
 
-$e^{i\theta}$ là điểm $(\cos\theta,\sin\theta)$ trên vòng tròn đơn vị, $e^{-i\theta}$ là điểm đối xứng với nó qua trục ngang. Cộng hai điểm thì phần dọc triệt tiêu, chỉ còn $2\cos\theta$ trên trục thực:
+| Đại lượng | Là gì |
+|---|---|
+| $f(x,y)$ | độ sáng của pixel ở cột $x$, hàng $y$ |
+| $M, N$ | chiều rộng và chiều cao của ảnh, tính bằng pixel |
+| $(u,v)$ | vân đang xét |
+| $e^{-i2\pi(\dots)}$ | vân mẫu $(u,v)$. Vì $e^{-i\theta}=\cos\theta-i\sin\theta$ nên đây là cách viết gọn một vân cos và một vân sin cùng lúc |
+| $\sum\sum$ và $\frac{1}{MN}$ | cộng trên mọi pixel rồi chia cho số pixel, tức là lấy trung bình |
+| $F(u,v)$ | một số phức cho biết vân $(u,v)$ góp vào ảnh thế nào |
 
-![Hình 2: e^{iθ} và e^{−iθ} quay ngược chiều nhau trên vòng tròn đơn vị. Tổng của chúng nằm trên trục thực và bằng 2cosθ.](figures/fourier-euler.png)
+**Ý nghĩa:** đem ảnh nhân với vân mẫu tại từng pixel rồi lấy trung bình. Nếu ảnh có chứa vân đó, các tích cùng chiều cộng dồn thành số lớn. Nếu không, phần dương và phần âm bù nhau, kết quả gần 0. Làm lần lượt với mọi cặp $(u,v)$ thì được cả tấm phổ.
 
-Thay vào chuỗi Fourier rồi gom số hạng:
+Số phức $F(u,v)$ chứa hai thông tin: **biên độ** $|F|$ cho biết vân đậm hay nhạt (thứ ta vẽ ở Hình 3), và **pha** (góc của số phức) cho biết vân nằm lệch đi bao nhiêu. Riêng $F(0,0)$ là độ sáng trung bình của ảnh.
 
-$$
-a_n\cos\theta_n+b_n\sin\theta_n=\underbrace{\frac{a_n-ib_n}{2}}_{c_n}e^{i\theta_n}+\underbrace{\frac{a_n+ib_n}{2}}_{c_{-n}}e^{-i\theta_n}
-$$
-
-Mỗi cos/sin bị tách thành hai thành phần quay ngược chiều nhau, nên chỉ số chạy cả phần âm:
-
-$$
-f(x)=\sum_{n=-\infty}^{\infty}c_n\,e^{i2\pi nx/L},\qquad c_n=\frac1L\int_0^L f(x)\,e^{-i2\pi nx/L}\,dx
-$$
-
-Công thức của $c_n$ vẫn là "nhân với sóng mẫu rồi cộng", chỉ là đo cos và sin cùng lúc. $|c_n|$ là biên độ, góc của $c_n$ là pha.
-
-## 3. Lên ảnh 2D: sóng vân
-
-Ảnh là hàm hai biến $f(x,y)$. Thành phần cơ bản là tích của một sóng ngang và một sóng dọc:
+Chiều ngược lại, cộng tất cả các vân theo đúng phần đóng góp của chúng thì ra lại ảnh ban đầu:
 
 $$
-e^{i2\pi(ux+vy)/L}=e^{i2\pi ux/L}\cdot e^{i2\pi vy/L}
+f(x,y)=\sum_{u=0}^{M-1}\sum_{v=0}^{N-1}F(u,v)\,e^{+i2\pi\left(\frac{ux}{M}+\frac{vy}{N}\right)}
 $$
 
-Giá trị chỉ phụ thuộc vào $ux+vy$, nên trên mỗi đường thẳng $ux+vy=\text{const}$ độ sáng không đổi. Các đường này song song, tạo ra **sóng vân**: các vạch sáng tối song song, vuông góc với hướng $(u,v)$.
-
-- $u$: số lần vân lặp qua chiều rộng ảnh; $v$: qua chiều cao ảnh.
-- $v=0$ là vân đứng, $u=0$ là vân ngang, cả hai khác 0 là vân nghiêng.
-
-![Hình 3: sóng vân cos(2π(ux + vy)/L) với vài cặp (u, v). (0, 0) là ảnh phẳng, (u, 0) là vân đứng, (0, v) là vân ngang, còn lại là vân nghiêng vuông góc với hướng (u, v).](figures/fourier-van-2d.png)
-
-Mỗi cặp $(u,v)$ là một kiểu vân, nên trục tần số của ảnh là một **lưới**. Hệ số được tính y như 1D, chỉ khác là cộng trên toàn bộ ảnh:
-
-$$
-c_{uv}=\frac{1}{L^2}\iint f(x,y)\,e^{-i2\pi(ux+vy)/L}\,dx\,dy
-$$
-
-## 4. Từ liên tục sang rời rạc
-
-Ảnh số chỉ có $M$ pixel theo mỗi chiều: máy ảnh đo độ sáng tại các điểm cách đều nhau, gọi là **lấy mẫu**:
-
-$$
-x=k\Delta,\qquad \Delta=\frac LM,\qquad k=0,\dots,M-1
-$$
-
-Thay vào công thức $c_n$: tích phân thành tổng ($dx\to\Delta$), và $e^{-i2\pi n(k\Delta)/L}=e^{-i2\pi nk/M}$:
-
-$$
-c_n\approx\frac1L\sum_k f[k]\,e^{-i2\pi nk/M}\,\Delta=\frac1M\sum_{k=0}^{M-1}f[k]\,e^{-i2\pi nk/M}
-$$
-
-Làm cho cả hai chiều và đổi ký hiệu, ta được **DFT**:
-
-$$
-F(u,v)=\frac{1}{MN}\sum_{x=0}^{M-1}\sum_{y=0}^{N-1}f(x,y)\,e^{-i2\pi\left(\frac{ux}{M}+\frac{vy}{N}\right)},\qquad f(x,y)=\sum_{u}\sum_{v}F(u,v)\,e^{+i2\pi\left(\frac{ux}{M}+\frac{vy}{N}\right)}
-$$
-
-Hệ số $\frac1{MN}$ chính là $\frac1{L^2}$ sau khi rời rạc hóa, tức là **lấy trung bình** trên các pixel. Vì vậy $F(0,0)$ bằng độ sáng trung bình của ảnh.
-
-> Công thức tích phân trên toàn mặt phẳng trong slide là bản cho tín hiệu không tuần hoàn ($L\to\infty$). Ảnh có kích thước hữu hạn nên ta đi thẳng từ chuỗi Fourier sang DFT như trên.
-
-## 5. Lấy mẫu làm phổ tuần hoàn
-
-Vì $x$ là số nguyên nên $e^{-i2\pi x}=1$, suy ra:
-
-$$
-e^{-i2\pi(u+M)x/M}=e^{-i2\pi ux/M}\quad\Rightarrow\quad F(u+M,v)=F(u,v)
-$$
-
-Tại các pixel, vân $u$ và vân $u+M$ giống hệt nhau. Ý nghĩa:
-
-- Ảnh $M$ pixel chỉ có $M$ tần số phân biệt. Tần số cao nhất là $u=M/2$: $e^{-i\pi x}=(-1)^x$, sáng tối xen kẽ từng pixel.
-- Chi tiết dày hơn mức đó sẽ "đội lốt" vân thưa (**aliasing**), ví dụ vân moiré khi chụp áo sọc hoặc thu nhỏ ảnh.
-
-![Hình 4: với M = 8 pixel, sóng u = 7 (đỏ) dao động nhanh hơn hẳn sóng u = 1 (xanh), nhưng tại 8 pixel (chấm đen) hai sóng cho cùng giá trị.](figures/fourier-lay-mau.png)
-
-**Vì sao tần số thấp nằm ở góc?** Vì tuần hoàn, dãy $0,1,\dots,M-1$ thực chất là $0,1,2,\dots,-2,-1$. Tần số thấp nằm ở hai đầu dãy, trong 2D thành bốn góc.
-
-Nhân ảnh với $(-1)^{x+y}=e^{i2\pi(\frac{M}{2}\frac xM+\frac N2\frac yN)}$ trước khi biến đổi sẽ dịch phổ đi nửa bảng:
-
-$$
-\text{DFT}\{f(x,y)(-1)^{x+y}\}=F\big(u-\tfrac M2,\ v-\tfrac N2\big)
-$$
-
-Đây là **fftshift**: đưa tần số thấp về tâm. Vì vậy các bộ lọc đo khoảng cách tới tâm bằng $D(u,v)=\sqrt{(u-\frac M2)^2+(v-\frac N2)^2}$.
-
-![Hình 5: ảnh thử và phổ biên độ (thang log). Chưa dịch thì năng lượng lớn nằm ở bốn góc; sau fftshift thì dồn về tâm. Hai chấm sáng hai bên tâm đến từ mảng vân sọc.](figures/fourier-pho-dich-tam.png)
-
-## 6. Đối xứng của phổ ảnh thực
-
-Ảnh là số thực nên $\overline{f}=f$. Lấy liên hợp của $F$:
-
-$$
-\overline{F(u,v)}=\frac1{MN}\sum\sum f(x,y)\,e^{+i2\pi\left(\frac{ux}M+\frac{vy}N\right)}=F(-u,-v)
-$$
-
-Ghép cặp này lại trong công thức ngược, với $F=|F|e^{i\varphi}$:
-
-$$
-F e^{i\theta}+\overline{F}e^{-i\theta}=2|F|\cos(\theta+\varphi)
-$$
-
-Phần ảo triệt tiêu, chỉ còn một vân cos thực. Vì vậy **mỗi vân thật trên ảnh hiện thành một cặp điểm đối xứng qua tâm** trên phổ, có cùng biên độ.
-
-Ví dụ ($M=8$): $f(x)=\cos\frac{2\pi\cdot2x}{8}$ cho $F(2)=F(6)=\frac12$, các hệ số khác bằng 0.
-
-![Hình 6: một vân cos duy nhất với (u, v) = (6, 3). Phổ chỉ có đúng hai điểm sáng tại (6, 3) và (−6, −3), đối xứng qua tâm.](figures/fourier-doi-xung.png)
-
-## 7. Tần số thấp, tần số cao và cạnh
-
-So sánh một vân tại hai pixel cạnh nhau:
-
-$$
-\big|e^{i2\pi u(x+1)/M}-e^{i2\pi ux/M}\big|=2\left|\sin\frac{\pi u}M\right|
-$$
-
-- $u$ nhỏ: chênh lệch gần 0, vân **mượt** (nền, mảng màu lớn).
-- $u=M/2$: chênh lệch lớn nhất, vân **đổi đột ngột** (cạnh, chi tiết, nhiễu).
-
-Phép tìm cạnh bằng hiệu pixel $f(x+1)-f(x)$ thực chất là nhân phổ với $e^{i2\pi u/M}-1$, có độ lớn đúng bằng $2|\sin\frac{\pi u}M|$. Nó xóa tần số thấp và giữ tần số cao: **phát hiện cạnh chính là lọc thông cao**.
-
-Tương tự, Laplacian $f(x+1)-2f(x)+f(x-1)$ ứng với nhân phổ với $-4\sin^2\frac{\pi u}M\approx-\left(\frac{2\pi u}{M}\right)^2$, chính là dạng $-4\pi^2(u^2+v^2)$ trên slide.
-
-![Hình 7: phổ của cạnh sắc (đỏ) giảm chậm, vẫn còn năng lượng ở tần số cao; phổ của cạnh mờ (xanh) tụt nhanh hơn. Đường nét đứt là |H| của phép lấy hiệu pixel: gần 0 ở tần số thấp, lớn ở tần số cao.](figures/fourier-canh.png)
-
-## 8. Định lý chập
+## 3. Định lý chập
 
 - **Nhân** ($\cdot$): nhân giá trị tại cùng vị trí, không trượt, không cộng dồn.
 - **Chập** ($*$): trượt kernel qua ảnh, tại mỗi vị trí nhân các cặp giá trị rồi cộng lại. Làm mờ, làm sắc, tìm cạnh đều là chập.
@@ -186,6 +77,8 @@ Tương tự, Laplacian $f(x+1)-2f(x)+f(x-1)$ ứng với nhân phổ với $-4\
 $$
 \mathcal F\{f*h\}=F\cdot H\qquad\qquad \mathcal F\{f\cdot h\}=F*H
 $$
+
+Nói cách khác, **chập ở miền không gian chính là nhân ở miền tần số**.
 
 Lý do: dịch ảnh chỉ làm xoay pha phổ, $f(x-m)\leftrightarrow F(u)e^{-i2\pi um/M}$. Chập là cộng các bản dịch có trọng số, nên trong tần số nó thành $F(u)$ nhân với một tổng chính là $H(u)$ (sai khác một hằng số tùy cách chuẩn hóa).
 
@@ -196,18 +89,26 @@ Lý do: dịch ảnh chỉ làm xoay pha phổ, $f(x-m)\leftrightarrow F(u)e^{-i
 
 Với ảnh $512\times512$, mỗi pixel tốn $K^2$ so với khoảng $37$. Kernel $3\times3$ hay $5\times5$ thì chập trực tiếp nhanh hơn; kernel $31\times31$ thì tần số nhanh hơn khoảng 25 lần.
 
-**Quy trình lọc:**
+## 4. Quy trình lọc
 
-1. $F=\text{FFT}(f)$
-2. Đệm kernel cho bằng kích thước ảnh, $H=\text{FFT}(h)$ (hoặc thiết kế thẳng $H$ như mục 9)
-3. $G=H\cdot F$
-4. $g=\text{IFFT}(G)$
+1. $F=\text{FFT}(f)$: đưa ảnh sang miền tần số.
+2. Chuẩn bị bộ lọc $H$: đệm kernel cho bằng kích thước ảnh rồi lấy $H=\text{FFT}(h)$, hoặc thiết kế thẳng $H$ như mục 5.
+3. $G=H\cdot F$: nhân từng điểm, vân nào muốn bỏ thì nhân với 0.
+4. $g=\text{IFFT}(G)$: đưa kết quả về lại thành ảnh.
 
-Vì phổ tuần hoàn, phép nhân này cho ra chập vòng. Muốn có chập thông thường thì đệm ảnh lên $2M\times2N$ trước.
+Trong đó:
 
-## 9. Các bộ lọc
+- **FFT** (Fast Fourier Transform) là thuật toán tính đúng công thức ở mục 2 nhưng nhanh hơn nhiều: với ảnh $n$ pixel, độ phức tạp giảm từ $O(n^2)$ còn $O(n\log n)$.
+- **IFFT** là phép biến đổi Fourier ngược, giúp khôi phục ảnh sau khi được xử lý qua nhân lọc trong miền tần số.
 
-Bộ lọc $H(u,v)$ là một mặt nạ trên phổ đã dịch tâm: $H\approx1$ thì giữ vân, $H\approx0$ thì bỏ. Kết hợp với mục 7: gần tâm là vùng mượt, xa tâm là cạnh và nhiễu. Ký hiệu $D$ là khoảng cách tới tâm, $D_0$ là bán kính cắt.
+Hai điều cần nhớ khi code:
+
+- FFT trả về phổ có tần số thấp ở **bốn góc**. Ta dùng `fftshift` để dời về tâm cho dễ thiết kế $H$, và `ifftshift` để trả lại chỗ cũ trước khi IFFT.
+- Phép nhân này cho ra **chập vòng**: mép trái ảnh bị trộn với mép phải, mép trên trộn với mép dưới. Muốn có chập thông thường thì đệm ảnh lên $2M\times2N$ trước.
+
+## 5. Các bộ lọc
+
+Bộ lọc $H(u,v)$ là một mặt nạ trên phổ đã dịch tâm: $H\approx1$ thì giữ vân, $H\approx0$ thì bỏ. Như đã thấy ở mục 1, gần tâm là vùng mượt, xa tâm là cạnh và nhiễu. Ký hiệu $D$ là khoảng cách tới tâm, $D_0$ là bán kính cắt.
 
 **Thông thấp (làm mượt, giảm nhiễu):** giữ vùng gần tâm.
 
@@ -217,9 +118,9 @@ Bộ lọc $H(u,v)$ là một mặt nạ trên phổ đã dịch tâm: $H\approx
 | Butterworth | $\frac{1}{1+(D/D_0)^{2n}}$ | mượt hơn, $n$ lớn thì gần Ideal |
 | Gaussian | $e^{-D^2/2D_0^2}$ | êm nhất, không ringing |
 
-Vì sao Ideal gây ringing? Một mặt nạ cắt vuông vức là "cạnh sắc" trong miền tần số, nên theo mục 7, kernel tương ứng trong không gian dao động lan rộng. Chập với ảnh, các dao động này in thành vân quanh cạnh. Gaussian biến đổi Fourier vẫn ra Gaussian, không dao động, nên không có ringing.
+Vì sao Ideal gây ringing? Mặt nạ của nó bị cắt vuông vức, nên kernel tương ứng trong không gian dao động lan rộng. Chập với ảnh, các dao động này in thành vân quanh cạnh. Gaussian biến đổi Fourier vẫn ra Gaussian, không dao động, nên không có ringing.
 
-![Hình 8: trên là dạng H theo khoảng cách D của ba bộ lọc thông thấp. Dưới là kết quả trên ảnh thử: Ideal để lại vân gợn quanh hình vuông và hình tròn, Gaussian thì mượt, còn thông cao Gaussian chỉ giữ lại đường viền.](figures/fourier-bo-loc.png)
+![Hình 4: trên là dạng H theo khoảng cách D của ba bộ lọc thông thấp. Dưới là kết quả trên ảnh thử: Ideal để lại vân gợn quanh hình vuông và hình tròn, Gaussian thì mượt, còn thông cao Gaussian chỉ giữ lại đường viền.](figures/fourier-bo-loc.png)
 
 **Thông cao (giữ cạnh, chi tiết):** $H_{\text{cao}}=1-H_{\text{thấp}}$, mỗi loại giữ đặc điểm của bản thông thấp tương ứng.
 
@@ -229,245 +130,254 @@ $$
 g=f-c\,\nabla^2f\quad\leftrightarrow\quad G=\big(1+4\pi^2c\,(u^2+v^2)\big)F,\qquad c>0
 $$
 
-## Code vẽ hình
+## 6. Code với OpenCV
 
-Các hình trong bài được vẽ bằng `matplotlib`. File gốc là `figures/fourier_figures.py`; chạy `python fourier_figures.py` trong thư mục `figures/` để vẽ lại.
+Giờ mình làm đúng bốn bước ở mục 4 trên ảnh thật. OpenCV có sẵn `cv2.dft` và `cv2.idft`, bên trong dùng thuật toán FFT.
 
-<details><summary><b>fourier_figures.py</b></summary>
+### Bước 1: đưa ảnh sang miền tần số
 
 ```python
-"""Hình minh họa cho fourier.md. Chạy: python fourier_figures.py (ghi PNG cạnh file này)."""
-from pathlib import Path
+import cv2
+import numpy as np
 
+def fft(img):
+    """Ảnh xám -> phổ F (2 kênh: phần thực, phần ảo), tần số thấp nằm ở tâm."""
+    F = cv2.dft(np.float32(img), flags=cv2.DFT_COMPLEX_OUTPUT)
+    return np.fft.fftshift(F, axes=(0, 1))
+```
+
+- `np.float32(img)`: `cv2.dft` chỉ nhận số thực, còn ảnh đọc vào là số nguyên 0–255 nên phải đổi kiểu.
+- `DFT_COMPLEX_OUTPUT`: mỗi $F(u,v)$ là một số phức, nên kết quả là mảng 2 kênh, kênh 0 là phần thực, kênh 1 là phần ảo.
+- `fftshift`: dời tần số thấp từ bốn góc về tâm. `axes=(0, 1)` để chỉ dời theo hàng và cột, không đụng tới 2 kênh.
+
+### Bước 2: tạo bộ lọc H
+
+```python
+def make_filters(shape, D0=30, n=2, c=0.3):
+    rows, cols = shape
+    v, u = np.mgrid[0:rows, 0:cols].astype(np.float32)
+    u -= cols // 2
+    v -= rows // 2
+    D = np.sqrt(u**2 + v**2)  # khoảng cách tới tâm phổ
+
+    gauss = np.exp(-(D**2) / (2 * D0**2))
+    return {
+        "Ideal": np.float32(D <= D0),
+        "Butterworth": 1 / (1 + (D / D0) ** (2 * n)),
+        "Gaussian": gauss,
+        "Thông cao Gaussian": 1 - gauss,
+        # u, v chia cho kích thước ảnh để ra đơn vị "chu kỳ / pixel"
+        "Làm sắc Laplacian": 1 + 4 * np.pi**2 * c * ((u / cols) ** 2 + (v / rows) ** 2),
+    }
+```
+
+- `np.mgrid` tạo hai bảng ghi số hàng và số cột của từng điểm. Trừ đi nửa kích thước ảnh thì điểm ở tâm có tọa độ $(0,0)$.
+- `D` là khoảng cách từ mỗi điểm tới tâm, cùng kích thước với ảnh.
+- Mỗi bộ lọc chỉ là một công thức ở mục 5 áp lên cả bảng `D`, nên $H$ cũng là một "bức ảnh" có giá trị tại từng điểm $(u,v)$. Riêng Laplacian dùng thẳng $u, v$.
+- `D0` là bán kính cắt: càng nhỏ thì thông thấp giữ càng ít vân, ảnh càng mờ.
+
+### Bước 3: nhân phổ với bộ lọc
+
+```python
+def apply_filter(img, H):
+    G = fft(img) * H[..., None]  # H nhân vào cả phần thực lẫn phần ảo
+    return ifft(G), G
+```
+
+$F$ có 2 kênh còn $H$ chỉ có 1. `H[..., None]` thêm một chiều cho $H$ để NumPy nhân cùng một giá trị vào cả phần thực lẫn phần ảo. Nhờ vậy biên độ của vân thay đổi còn pha giữ nguyên, tức là các vân đậm nhạt khác đi nhưng không bị xê dịch.
+
+### Bước 4: đưa kết quả về lại thành ảnh
+
+Hàm `ifft` được gọi ở bước 3 làm ngược lại đúng những gì bước 1 đã làm:
+
+```python
+def ifft(F):
+    """Phổ F (tần số thấp ở tâm) -> ảnh."""
+    F = np.fft.ifftshift(F, axes=(0, 1))
+    return cv2.idft(F, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
+```
+
+- `ifftshift`: trả tần số thấp về bốn góc, vì `cv2.idft` cần đúng thứ tự gốc.
+- `DFT_REAL_OUTPUT`: chỉ lấy phần thực, vì ảnh là số thực.
+- `DFT_SCALE`: chia cho $MN$. OpenCV không chia ở chiều đi như công thức mục 2 mà chia ở chiều về. Quên cờ này thì ảnh kết quả bị trắng xóa.
+
+### Chạy thử
+
+```python
+img = cv2.imread("fourier-anh-goc.png", cv2.IMREAD_GRAYSCALE)
+H = make_filters(img.shape)["Gaussian"]
+g, G = apply_filter(img, H)
+cv2.imwrite("ket-qua.png", np.uint8(np.clip(g, 0, 255)))
+```
+
+$g$ là số thực và có thể vượt ra ngoài 0–255 một chút, nên cần `np.clip` trước khi đổi về `uint8` để lưu. Đổi `"Gaussian"` thành tên khác trong `make_filters` để thử các bộ lọc còn lại. Riêng thông cao cho ra cả số âm, nên hãy lấy `np.abs(g)` trước khi lưu.
+
+### Kết quả: thông thấp
+
+![Hình 5: ba bộ lọc thông thấp với D₀ = 30. Hàng trên là bộ lọc H, hàng giữa là phổ sau khi nhân, hàng dưới là ảnh kết quả.](figures/fourier-cv-thong-thap.png)
+
+Đọc từng cột từ trên xuống: $H$ che phần xa tâm, phổ mất các vân dày, ảnh mất chi tiết nhỏ nên mờ đi. Ba ảnh mờ gần như nhau, nhưng cột Ideal có vân gợn lan khắp nền trời và quanh người, còn Gaussian thì êm.
+
+### Kết quả: thông cao và làm sắc
+
+![Hình 6: thông cao Gaussian (D₀ = 30) và làm sắc bằng Laplacian (c = 0,3). Ảnh thông cao đã lấy trị tuyệt đối và tăng sáng 3 lần cho dễ nhìn.](figures/fourier-cv-thong-cao.png)
+
+- **Thông cao**: tâm phổ bị xóa nên nền trời và mảng áo chuyển thành đen, chỉ còn đường viền và chi tiết của cỏ.
+- **Làm sắc**: tâm phổ giữ nguyên ($H=1$), càng ra xa càng được khuếch đại. Ảnh vẫn đủ nền nhưng cạnh và cỏ gắt hơn. Nhiễu cũng ở tần số cao nên sẽ bị khuếch đại theo, vì vậy đừng chọn $c$ quá lớn.
+
+### Kiểm tra định lý chập
+
+Ở trên mình thiết kế thẳng $H$. Cách còn lại là lấy một nhân lọc $h$ quen thuộc ở miền không gian, đưa nó qua FFT rồi nhân. Theo định lý chập, kết quả phải giống hệt khi trượt $h$ trên ảnh:
+
+```python
+def conv_fft(img, h):
+    """Chập ảnh với kernel lẻ h qua miền tần số, ngoài biên coi như bằng 0."""
+    rows, cols = img.shape
+    k = h.shape[0]
+    size = (rows + k - 1, cols + k - 1)  # đệm đủ chỗ để không bị chập vòng
+    f_pad, h_pad = np.zeros(size, np.float32), np.zeros(size, np.float32)
+    f_pad[:rows, :cols] = img
+    h_pad[:k, :k] = h
+
+    F = cv2.dft(f_pad, flags=cv2.DFT_COMPLEX_OUTPUT)
+    H = cv2.dft(h_pad, flags=cv2.DFT_COMPLEX_OUTPUT)
+    G = cv2.mulSpectrums(F, H, 0)  # nhân hai số phức tại từng vị trí
+    g = cv2.idft(G, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
+    r = k // 2
+    return g[r : r + rows, r : r + cols], H
+```
+
+`cv2.mulSpectrums` nhân hai số phức tại từng vị trí. Trước đó cả ảnh lẫn kernel được đệm số 0 để tránh chập vòng; chỉ cần đệm thêm $K-1$ pixel mỗi chiều là đủ, không nhất thiết phải gấp đôi.
+
+![Hình 7: từ trái sang: kernel Gaussian 31×31, phổ của nó, kết quả nhân ở miền tần số, và kết quả chập trực tiếp bằng cv2.filter2D.](figures/fourier-cv-kernel.png)
+
+Hai ảnh bên phải lệch nhau nhiều nhất khoảng 0,0003 trên thang 0–255, tức chỉ là sai số làm tròn. Cũng để ý rằng phổ của kernel làm mờ là một đốm sáng ở tâm: **làm mờ bằng Gaussian chính là một bộ lọc thông thấp.**
+
+<details><summary><b>Toàn bộ code, gồm cả phần vẽ hình (fourier_opencv.py)</b></summary>
+
+```python
+"""Lọc ảnh trong miền tần số bằng OpenCV (code của fourier.md). Chạy: python fourier_opencv.py trong thư mục figures/."""
+import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT = Path(__file__).parent
-plt.rcParams.update({"font.size": 11, "axes.titlesize": 12})
+# --- Bước 1: ảnh -> phổ ---
+def fft(img):
+    """Ảnh xám -> phổ F (2 kênh: phần thực, phần ảo), tần số thấp nằm ở tâm."""
+    F = cv2.dft(np.float32(img), flags=cv2.DFT_COMPLEX_OUTPUT)
+    return np.fft.fftshift(F, axes=(0, 1))
 
+def ifft(F):
+    """Phổ F (tần số thấp ở tâm) -> ảnh."""
+    F = np.fft.ifftshift(F, axes=(0, 1))
+    return cv2.idft(F, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
+
+def log_magnitude(F):
+    """Biên độ |F| ở thang log để mắt nhìn được."""
+    return np.log1p(cv2.magnitude(F[..., 0], F[..., 1]))
+
+# --- Bước 2: các bộ lọc H, cùng kích thước với ảnh ---
+def make_filters(shape, D0=30, n=2, c=0.3):
+    rows, cols = shape
+    v, u = np.mgrid[0:rows, 0:cols].astype(np.float32)
+    u -= cols // 2
+    v -= rows // 2
+    D = np.sqrt(u**2 + v**2)  # khoảng cách tới tâm phổ
+
+    gauss = np.exp(-(D**2) / (2 * D0**2))
+    return {
+        "Ideal": np.float32(D <= D0),
+        "Butterworth": 1 / (1 + (D / D0) ** (2 * n)),
+        "Gaussian": gauss,
+        "Thông cao Gaussian": 1 - gauss,
+        # u, v chia cho kích thước ảnh để ra đơn vị "chu kỳ / pixel"
+        "Làm sắc Laplacian": 1 + 4 * np.pi**2 * c * ((u / cols) ** 2 + (v / rows) ** 2),
+    }
+
+# --- Bước 3 và 4: nhân phổ với H rồi biến đổi ngược ---
+def apply_filter(img, H):
+    G = fft(img) * H[..., None]  # H nhân vào cả phần thực lẫn phần ảo
+    return ifft(G), G
+
+# --- Vẽ hình ---
 def save(fig, name):
+    for a in fig.axes:
+        a.set_xticks([])
+        a.set_yticks([])
     fig.tight_layout()
-    fig.savefig(OUT / name, dpi=130)
+    fig.savefig(name, dpi=130)
     plt.close(fig)
 
-def test_image(n=256, noise=0.08, seed=0):
-    """Ảnh thử: nền tối, một hình chữ nhật, một hình tròn, một mảng vân sọc và chút nhiễu."""
-    y, x = np.mgrid[0:n, 0:n]
-    img = np.full((n, n), 0.2)
-    img[60:140, 40:120] = 0.9
-    img[(x - 180) ** 2 + (y - 90) ** 2 < 40**2] = 0.6
-    stripes = (y > 170) & (y < 230) & (x > 120) & (x < 230)
-    img[stripes] = 0.5 + 0.35 * np.cos(2 * np.pi * 16 * x[stripes] / n)
-    img += noise * np.random.default_rng(seed).standard_normal((n, n))
-    return img
+def show_spectrum(img, name):
+    fig, ax = plt.subplots(1, 2, figsize=(9, 4.8))
+    ax[0].imshow(img, cmap="gray", vmin=0, vmax=255)
+    ax[0].set_title("Miền không gian: ảnh f")
+    ax[1].imshow(log_magnitude(fft(img)), cmap="magma")
+    ax[1].set_title("Miền tần số: log|F|")
+    save(fig, name)
 
-def log_spectrum(img, shift=True):
-    F = np.fft.fft2(img)
-    if shift:
-        F = np.fft.fftshift(F)
-    return np.log1p(np.abs(F))
+def show_filters(img, filters, name):
+    vmax = log_magnitude(fft(img)).max()
+    fig, ax = plt.subplots(3, len(filters), figsize=(4.2 * len(filters), 13), squeeze=False)
+    for j, (title, H) in enumerate(filters.items()):
+        g, G = apply_filter(img, H)
+        if "Thông cao" in title:
+            g = np.abs(g) * 3  # kết quả có cả số âm và khá tối: lấy trị tuyệt đối, tăng sáng để nhìn
+        ax[0, j].imshow(H, cmap="gray", vmin=0)
+        ax[0, j].set_title(f"{title}\nbộ lọc H")
+        ax[1, j].imshow(log_magnitude(G), cmap="magma", vmin=0, vmax=vmax)
+        ax[1, j].set_title("G = H · F")
+        ax[2, j].imshow(np.clip(g, 0, 255), cmap="gray", vmin=0, vmax=255)
+        ax[2, j].set_title("ảnh kết quả g")
+    save(fig, name)
 
-def fig_1d():
-    """Hình 1: một tín hiệu = tổng ba sóng; gióng biên độ lên trục tần số."""
-    L = 1.0
-    x = np.linspace(0, L, 600)
-    parts = [(1, 1.0, 0.0), (3, 0.6, 0.8), (7, 0.3, 2.0)]  # (n, biên độ, pha)
-    waves = [A * np.cos(2 * np.pi * n * x / L - p) for n, A, p in parts]
-    f = sum(waves)
+# --- Kiểm tra định lý chập: nhân phổ với FFT của kernel = chập trực tiếp ---
+def conv_fft(img, h):
+    """Chập ảnh với kernel lẻ h qua miền tần số, ngoài biên coi như bằng 0."""
+    rows, cols = img.shape
+    k = h.shape[0]
+    size = (rows + k - 1, cols + k - 1)  # đệm đủ chỗ để không bị chập vòng
+    f_pad, h_pad = np.zeros(size, np.float32), np.zeros(size, np.float32)
+    f_pad[:rows, :cols] = img
+    h_pad[:k, :k] = h
 
-    fig, ax = plt.subplots(1, 3, figsize=(12, 3.4))
-    ax[0].plot(x, f, color="black")
-    ax[0].set_title("Tín hiệu f(x)")
-    for i, ((n, A, _), w) in enumerate(zip(parts, waves)):
-        ax[1].plot(x, w - 2.2 * i)
-        ax[1].text(1.04, -2.2 * i, f"n = {n}", va="center")
-    ax[1].set_xlim(0, 1.22)
-    ax[1].set_title("Tách thành ba sóng cos")
-    ax[1].set_yticks([])
-    ax[2].stem([n for n, _, _ in parts], [A for _, A, _ in parts], basefmt=" ")
-    ax[2].set_xlim(0, 9)
-    ax[2].set_ylim(0, 1.2)
-    ax[2].set_xlabel("tần số n")
-    ax[2].set_ylabel("biên độ")
-    ax[2].set_title("Phổ tần số")
-    for a in ax[:2]:
-        a.set_xlabel("x")
-    save(fig, "fourier-1d-tach-song.png")
+    F = cv2.dft(f_pad, flags=cv2.DFT_COMPLEX_OUTPUT)
+    H = cv2.dft(h_pad, flags=cv2.DFT_COMPLEX_OUTPUT)
+    G = cv2.mulSpectrums(F, H, 0)  # nhân hai số phức tại từng vị trí
+    g = cv2.idft(G, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
+    r = k // 2
+    return g[r : r + rows, r : r + cols], H
 
-def fig_euler():
-    """Hình 2: e^{iθ} và e^{-iθ} quay ngược chiều; tổng nằm trên trục thực, bằng 2cosθ."""
-    t = np.linspace(0, 2 * np.pi, 300)
-    th = 0.9
-    p, q = np.exp(1j * th), np.exp(-1j * th)
-    fig, ax = plt.subplots(figsize=(5.2, 5))
-    ax.plot(np.cos(t), np.sin(t), color="lightgray")
-    ax.axhline(0, color="gray", lw=0.8)
-    ax.axvline(0, color="gray", lw=0.8)
-    kw = dict(angles="xy", scale_units="xy", scale=1, width=0.012)
-    ax.quiver(0, 0, p.real, p.imag, color="crimson", **kw)
-    ax.quiver(0, 0, q.real, q.imag, color="royalblue", **kw)
-    ax.plot([p.real, p.real], [p.imag, q.imag], ":", color="gray")
-    ax.plot([2 * np.cos(th)], [0], "o", color="black")
-    ax.annotate("", xy=(2 * np.cos(th), 0), xytext=(0, 0),
-                arrowprops=dict(arrowstyle="->", lw=2, color="black"))
-    ax.text(p.real + 0.05, p.imag + 0.05, r"$e^{i\theta}$", color="crimson", fontsize=15)
-    ax.text(q.real + 0.05, q.imag - 0.18, r"$e^{-i\theta}$", color="royalblue", fontsize=15)
-    ax.text(2 * np.cos(th) - 0.35, 0.12, r"$2\cos\theta$", fontsize=14)
-    ax.text(1.3, -0.15, "thực", color="gray")
-    ax.text(0.03, 1.12, "ảo", color="gray")
-    ax.set_xlim(-1.3, 1.6)
-    ax.set_ylim(-1.3, 1.3)
-    ax.set_aspect("equal")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.set_title("Hai điểm quay ngược chiều: phần ảo triệt tiêu")
-    save(fig, "fourier-euler.png")
+def show_kernel(img, name, k=31, sigma=5):
+    g1 = cv2.getGaussianKernel(k, sigma)
+    h = np.float32(g1 @ g1.T)
+    by_fft, H = conv_fft(img, h)
+    direct = cv2.filter2D(np.float32(img), -1, h, borderType=cv2.BORDER_CONSTANT)
+    print(f"Sai khác lớn nhất: {np.abs(by_fft - direct).max():.5f} (thang 0-255)")
 
-def fig_van():
-    """Hình 3: các sóng vân cos(2π(ux + vy)/L) với vài cặp (u, v)."""
-    n = 200
-    y, x = np.mgrid[0:n, 0:n] / n
-    pairs = [(0, 0), (1, 0), (4, 0), (0, 3), (2, 2), (3, 5)]
-    fig, ax = plt.subplots(1, len(pairs), figsize=(13, 2.7))
-    for a, (u, v) in zip(ax, pairs):
-        a.imshow(np.cos(2 * np.pi * (u * x + v * y)), cmap="gray", vmin=-1, vmax=1)
-        a.set_title(f"(u, v) = ({u}, {v})")
-        a.set_xticks([])
-        a.set_yticks([])
-    save(fig, "fourier-van-2d.png")
-
-def fig_sampling():
-    """Hình 4: M = 8 pixel; sóng u = 1 và u = 7 khác nhau ở bản liên tục nhưng trùng nhau tại pixel."""
-    M = 8
-    xs = np.linspace(0, M, 800)
-    k = np.arange(M)
-    fig, ax = plt.subplots(figsize=(9, 3.4))
-    ax.plot(xs, np.cos(2 * np.pi * 1 * xs / M), color="royalblue", label="u = 1")
-    ax.plot(xs, np.cos(2 * np.pi * 7 * xs / M), color="crimson", alpha=0.6, label="u = 7")
-    ax.plot(k, np.cos(2 * np.pi * k / M), "o", color="black", ms=8, label="giá trị tại pixel")
-    ax.set_xticks(k)
-    ax.set_xlabel("chỉ số pixel x")
-    ax.set_title("Tại 8 pixel, vân u = 7 trùng với vân u = 1 (tức u = −1)")
-    ax.legend(loc="lower left", fontsize=9)
-    save(fig, "fourier-lay-mau.png")
-
-def fig_shift():
-    """Hình 5: ảnh thử, phổ biên độ chưa dịch (tần số thấp ở 4 góc) và sau fftshift (về tâm)."""
-    img = test_image(noise=0.01)
-    fig, ax = plt.subplots(1, 3, figsize=(12, 4.5))
-    ax[0].imshow(img, cmap="gray")
-    ax[0].set_title("Ảnh")
-    ax[1].imshow(log_spectrum(img, shift=False), cmap="magma")
-    ax[1].set_title("log|F| chưa dịch: sáng ở 4 góc")
-    ax[2].imshow(log_spectrum(img, shift=True), cmap="magma")
-    ax[2].set_title("Sau fftshift: tần số thấp ở tâm")
-    for a in ax:
-        a.set_xticks([])
-        a.set_yticks([])
-    save(fig, "fourier-pho-dich-tam.png")
-
-def fig_symmetry():
-    """Hình 6: một vân cos duy nhất cho đúng hai điểm sáng đối xứng qua tâm phổ."""
-    n = 64
-    y, x = np.mgrid[0:n, 0:n]
-    u, v = 6, 3
-    img = np.cos(2 * np.pi * (u * x + v * y) / n)
-    S = np.abs(np.fft.fftshift(np.fft.fft2(img))) / (n * n)
-    fig, ax = plt.subplots(1, 2, figsize=(8.5, 4.2))
-    ax[0].imshow(img, cmap="gray")
-    ax[0].set_title(f"Vân cos với (u, v) = ({u}, {v})")
-    ax[1].imshow(S, cmap="magma", extent=(-n / 2 - 0.5, n / 2 - 0.5, n / 2 - 0.5, -n / 2 - 0.5))
-    ax[1].plot(0, 0, "+", color="white", ms=12)
-    ax[1].scatter([u, -u], [v, -v], s=160, facecolors="none", edgecolors="cyan", linewidths=1.5)
-    ax[1].annotate(f"({u}, {v})", (u, v), (u + 4, v + 8), color="white",
-                   arrowprops=dict(arrowstyle="->", color="white"))
-    ax[1].annotate(f"({-u}, {-v})", (-u, -v), (-u - 18, -v - 8), color="white",
-                   arrowprops=dict(arrowstyle="->", color="white"))
-    ax[1].set_title("|F| sau fftshift: hai điểm đối xứng, mỗi điểm 1/2")
-    ax[1].set_xlabel("u")
-    ax[1].set_ylabel("v")
-    ax[0].set_xticks([])
-    ax[0].set_yticks([])
-    save(fig, "fourier-doi-xung.png")
-
-def fig_edges():
-    """Hình 7: cạnh sắc và cạnh mờ (1D) cùng phổ biên độ; đường nét đứt là |H| của phép lấy hiệu pixel."""
-    M = 128
-    x = np.arange(M)
-    sharp = (x >= M // 2).astype(float)
-    smooth = 1 / (1 + np.exp(-(x - M // 2) / 6))
-    u = np.arange(1, M // 2 + 1)
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
-    ax[0].plot(x, sharp, label="cạnh sắc", color="crimson")
-    ax[0].plot(x, smooth, label="cạnh mờ", color="royalblue")
-    ax[0].set_xlabel("x")
-    ax[0].set_title("Hai cạnh")
-    ax[0].legend()
-    for sig, c, lab in [(sharp, "crimson", "cạnh sắc"), (smooth, "royalblue", "cạnh mờ")]:
-        F = np.abs(np.fft.fft(sig - sig.mean())) / M
-        uu = u[F[u] > 1e-9]
-        ax[1].semilogy(uu, F[uu], color=c, label=lab, marker="o" if c == "crimson" else None, ms=3)
-    ax2 = ax[1].twinx()
-    ax2.plot(u, 2 * np.abs(np.sin(np.pi * u / M)), "--", color="gray")
-    ax2.set_ylabel(r"$|H| = 2|\sin(\pi u/M)|$ (lấy hiệu pixel)", color="gray")
-    ax[1].set_xlabel("tần số u")
-    ax[1].set_ylabel("|F(u)| (thang log)")
-    ax[1].set_title("Cạnh sắc còn năng lượng ở tần số cao")
-    ax[1].legend(loc="upper center")
-    save(fig, "fourier-canh.png")
-
-def fig_filters():
-    """Hình 8: dạng H theo D của ba bộ lọc thông thấp, và kết quả lọc trên ảnh thử."""
-    n, D0 = 256, 30
-    img = test_image()
-    y, x = np.mgrid[0:n, 0:n]
-    D = np.sqrt((x - n / 2) ** 2 + (y - n / 2) ** 2)
-    H = {
-        "Ideal": (D <= D0).astype(float),
-        "Butterworth (n = 2)": 1 / (1 + (D / D0) ** 4),
-        "Gaussian": np.exp(-(D**2) / (2 * D0**2)),
-    }
-    F = np.fft.fftshift(np.fft.fft2(img))
-
-    def apply(h):
-        return np.real(np.fft.ifft2(np.fft.ifftshift(F * h)))
-
-    fig = plt.figure(figsize=(13, 6.6))
-    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.15])
-    a = fig.add_subplot(gs[0, :])
-    d = np.linspace(0, 3 * D0, 400)
-    a.plot(d, (d <= D0).astype(float), label="Ideal")
-    a.plot(d, 1 / (1 + (d / D0) ** 4), label="Butterworth (n = 2)")
-    a.plot(d, np.exp(-(d**2) / (2 * D0**2)), label="Gaussian")
-    a.axvline(D0, color="gray", ls=":")
-    a.text(D0 + 1, 0.9, r"$D_0$", color="gray")
-    a.set_xlabel("D: khoảng cách tới tâm phổ")
-    a.set_ylabel("H")
-    a.set_title("Ba bộ lọc thông thấp (thông cao = 1 − thông thấp)")
-    a.legend()
-    shows = [
-        ("Ảnh gốc (có nhiễu)", img),
-        ("Thông thấp Ideal: có vân gợn", apply(H["Ideal"])),
-        ("Thông thấp Gaussian: mượt", apply(H["Gaussian"])),
-        ("Thông cao Gaussian: còn cạnh", apply(1 - H["Gaussian"])),
-    ]
-    for i, (title, im) in enumerate(shows):
-        b = fig.add_subplot(gs[1, i])
-        b.imshow(im, cmap="gray")
-        b.set_title(title, fontsize=11)
-        b.set_xticks([])
-        b.set_yticks([])
-    save(fig, "fourier-bo-loc.png")
+    H_mag = np.fft.fftshift(cv2.magnitude(H[..., 0], H[..., 1]))
+    fig, ax = plt.subplots(1, 4, figsize=(16, 4.6))
+    ax[0].imshow(h, cmap="gray")
+    ax[0].set_title(f"Kernel h ({k}×{k})")
+    ax[1].imshow(H_mag, cmap="gray")
+    ax[1].set_title("|H| = |FFT(h)|")
+    ax[2].imshow(by_fft, cmap="gray", vmin=0, vmax=255)
+    ax[2].set_title("IFFT(H · F)")
+    ax[3].imshow(direct, cmap="gray", vmin=0, vmax=255)
+    ax[3].set_title("Chập trực tiếp f * h")
+    save(fig, name)
 
 if __name__ == "__main__":
-    fig_1d()
-    fig_euler()
-    fig_van()
-    fig_sampling()
-    fig_shift()
-    fig_symmetry()
-    fig_edges()
-    fig_filters()
+    img = cv2.imread("fourier-anh-goc.png", cv2.IMREAD_GRAYSCALE)
+    f = make_filters(img.shape)
+
+    print(f"Khôi phục khi không lọc, sai khác lớn nhất: {np.abs(ifft(fft(img)) - img).max():.5f}")
+    show_spectrum(img, "fourier-cv-pho.png")
+    show_filters(img, {k: f[k] for k in ("Ideal", "Butterworth", "Gaussian")}, "fourier-cv-thong-thap.png")
+    show_filters(img, {k: f[k] for k in ("Thông cao Gaussian", "Làm sắc Laplacian")}, "fourier-cv-thong-cao.png")
+    show_kernel(img, "fourier-cv-kernel.png")
 ```
 
 </details>
+
+*Ảnh dùng trong mục 6 là ảnh `camera` có sẵn trong thư viện scikit-image.*
