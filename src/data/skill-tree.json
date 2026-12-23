@@ -24,14 +24,23 @@
        "en": "L1/L2 norms, dot product, cosine similarity",
        "vi": "Chuẩn L1/L2, tích vô hướng, cosine similarity",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "eigenvalues",
+       "en": "Eigenvalues and eigenvectors",
+       "vi": "Trị riêng, vector riêng",
+       "core": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
        "id": "eigen-pca",
-       "en": "Eigenvalues, eigenvectors and PCA",
-       "vi": "Trị riêng, vector riêng và PCA",
+       "en": "PCA",
+       "vi": "PCA",
        "core": false,
        "status": "done",
        "hasNote": true,
@@ -42,8 +51,8 @@
        "en": "SVD and low-rank approximation",
        "vi": "SVD và xấp xỉ low-rank",
        "core": false,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       }
      ]
@@ -99,8 +108,8 @@
        "en": "Probability distributions: Bernoulli, categorical, Gaussian",
        "vi": "Phân phối xác suất: Bernoulli, categorical, Gaussian",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -108,8 +117,8 @@
        "en": "Expectation, variance, Bayes' theorem",
        "vi": "Kỳ vọng, phương sai, định lý Bayes",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -117,8 +126,8 @@
        "en": "Maximum likelihood estimation (MLE)",
        "vi": "Maximum likelihood estimation (MLE)",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -126,8 +135,8 @@
        "en": "Entropy, cross-entropy, KL divergence",
        "vi": "Entropy, cross-entropy, KL divergence",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       }
      ]
@@ -545,16 +554,16 @@
    "vi": "Tầng 2: Neural network",
    "groups": [
     {
-     "en": "From perceptron to residual",
-     "vi": "Từ perceptron tới residual",
+     "en": "From perceptron to a full training loop",
+     "vi": "Từ perceptron tới training loop đầy đủ",
      "lessons": [
       {
        "id": "perceptron",
        "en": "Perceptron and the XOR problem",
        "vi": "Perceptron và bài toán XOR",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -562,8 +571,8 @@
        "en": "MLP and universal approximation",
        "vi": "MLP và universal approximation",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -571,8 +580,35 @@
        "en": "Forward pass and the shape of every tensor",
        "vi": "Forward pass và shape của từng tensor",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
+       "temp": true
+      },
+      {
+       "id": "activations",
+       "en": "Activations: sigmoid, tanh, ReLU and variants, GELU",
+       "vi": "Hàm kích hoạt: sigmoid, tanh, ReLU và biến thể, GELU",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "vanishing-gradients",
+       "en": "Vanishing and exploding gradients",
+       "vi": "Vanishing và exploding gradient",
+       "core": true,
+       "status": "review",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "weight-init",
+       "en": "Weight initialization: Xavier, He",
+       "vi": "Khởi tạo trọng số: Xavier, He",
+       "core": true,
+       "status": "review",
+       "hasNote": true,
        "temp": true
       },
       {
@@ -580,8 +616,8 @@
        "en": "Loss functions: MSE, BCE, BCE on logits, cross-entropy",
        "vi": "Loss function: MSE, BCE, BCE on logits, cross-entropy",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": true
       },
       {
@@ -601,33 +637,6 @@
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
-      {
-       "id": "activations",
-       "en": "Activations: sigmoid, tanh, ReLU and variants, GELU",
-       "vi": "Hàm kích hoạt: sigmoid, tanh, ReLU và biến thể, GELU",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "vanishing-gradients",
-       "en": "Vanishing and exploding gradients",
-       "vi": "Vanishing và exploding gradient",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "weight-init",
-       "en": "Weight initialization: Xavier, He",
-       "vi": "Khởi tạo trọng số: Xavier, He",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": true
       },
       {
        "id": "momentum",
@@ -652,8 +661,8 @@
        "en": "Learning rate schedules, warmup, gradient clipping",
        "vi": "Learning rate schedule, warmup, gradient clipping",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -661,8 +670,8 @@
        "en": "Weight decay and early stopping",
        "vi": "Weight decay và early stopping",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -670,8 +679,8 @@
        "en": "Dropout",
        "vi": "Dropout",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": true
       },
       {
@@ -688,8 +697,8 @@
        "en": "BatchNorm",
        "vi": "BatchNorm",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -697,17 +706,8 @@
        "en": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
        "vi": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "residual",
-       "en": "Residual / skip connections",
-       "vi": "Residual / skip connection",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -733,8 +733,8 @@
        "en": "Gradient accumulation and gradient checkpointing",
        "vi": "Gradient accumulation và gradient checkpointing",
        "core": false,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
