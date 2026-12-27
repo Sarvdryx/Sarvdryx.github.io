@@ -24,7 +24,7 @@
        "en": "L1/L2 norms, dot product, cosine similarity",
        "vi": "Chuẩn L1/L2, tích vô hướng, cosine similarity",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -33,7 +33,7 @@
        "en": "Eigenvalues and eigenvectors",
        "vi": "Trị riêng, vector riêng",
        "core": false,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -51,7 +51,7 @@
        "en": "SVD and low-rank approximation",
        "vi": "SVD và xấp xỉ low-rank",
        "core": false,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       }
@@ -108,7 +108,7 @@
        "en": "Probability distributions: Bernoulli, categorical, Gaussian",
        "vi": "Phân phối xác suất: Bernoulli, categorical, Gaussian",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -117,7 +117,7 @@
        "en": "Expectation, variance, Bayes' theorem",
        "vi": "Kỳ vọng, phương sai, định lý Bayes",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -126,7 +126,7 @@
        "en": "Maximum likelihood estimation (MLE)",
        "vi": "Maximum likelihood estimation (MLE)",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -135,7 +135,7 @@
        "en": "Entropy, cross-entropy, KL divergence",
        "vi": "Entropy, cross-entropy, KL divergence",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       }
@@ -562,7 +562,7 @@
        "en": "Perceptron and the XOR problem",
        "vi": "Perceptron và bài toán XOR",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -571,7 +571,7 @@
        "en": "MLP and universal approximation",
        "vi": "MLP và universal approximation",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -580,7 +580,7 @@
        "en": "Forward pass and the shape of every tensor",
        "vi": "Forward pass và shape của từng tensor",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": true
       },
@@ -598,7 +598,7 @@
        "en": "Vanishing and exploding gradients",
        "vi": "Vanishing và exploding gradient",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -607,7 +607,7 @@
        "en": "Weight initialization: Xavier, He",
        "vi": "Khởi tạo trọng số: Xavier, He",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": true
       },
@@ -616,7 +616,7 @@
        "en": "Loss functions: MSE, BCE, BCE on logits, cross-entropy",
        "vi": "Loss function: MSE, BCE, BCE on logits, cross-entropy",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": true
       },
