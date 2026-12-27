@@ -1,7 +1,7 @@
 ---
 title: Chuẩn L1/L2, tích vô hướng và cosine similarity
 date: '2026-12-24'
-summary: Cách đo độ dài của vector và mức độ giống nhau giữa hai vector, nền tảng của kNN, tìm kiếm ảnh và attention.
+summary: Cách đo độ dài của vector, độ lớn của ma trận và mức độ giống nhau giữa hai vector, nền tảng của kNN, tìm kiếm ảnh và attention.
 lessons:
 - norms-dot
 tags:
@@ -95,43 +95,175 @@ $$
 
 Khi đó xếp hạng theo khoảng cách L2 và theo cosine là như nhau.
 
+## Chuẩn của ma trận
+
+Với vector ta hỏi "nó dài bao nhiêu". Với ma trận cũng cần một con số như vậy, ví dụ để nói ma trận xấp xỉ $B$ lệch với ma trận gốc $A$ bao nhiêu, ta tính $\|A - B\|$. Có hai cách nghĩ.
+
+**Cách 1: coi ma trận như một vector dài.** Duỗi $A \in \mathbb{R}^{m \times n}$ thành một vector $mn$ phần tử rồi lấy chuẩn L2, ta được **chuẩn Frobenius**:
+
+$$
+\|A\|_F = \sqrt{\sum_{i=1}^{m}\sum_{j=1}^{n} a_{ij}^2}.
+$$
+
+**Cách 2: coi ma trận như một phép biến đổi.** Hỏi xem $A$ kéo dài một vector nhiều nhất bao nhiêu lần:
+
+$$
+\|A\|_p = \max_{\mathbf{x} \neq \mathbf{0}} \frac{\|A\mathbf{x}\|_p}{\|\mathbf{x}\|_p}.
+$$
+
+Thay $p = 1$ và $p = 2$ thì được hai chuẩn hay gặp:
+
+| Chuẩn | Công thức | Đọc là |
+|---|---|---|
+| Norm 1 | $\Vert A \Vert_1 = \max_j \sum_i \vert a_{ij} \vert$ | cột có tổng trị tuyệt đối lớn nhất |
+| Norm 2 | $\Vert A \Vert_2 = \sqrt{\lambda_{\max}(A^\top A)}$ | độ kéo giãn lớn nhất theo khoảng cách thường |
+
+$\lambda_{\max}$ là trị riêng lớn nhất, sẽ học ở bài sau. Căn bậc hai đó cũng chính là singular value lớn nhất $\sigma_1$ của $A$.
+
+**Ví dụ tính tay.** $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$:
+
+- $\|A\|_F = \sqrt{9 + 0 + 16 + 25} = \sqrt{50} \approx 7{,}07$.
+- $\|A\|_1 = \max(3 + 4,\ 0 + 5) = 7$.
+- $A^\top A = \begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}$ có trị riêng $45$ và $5$, nên $\|A\|_2 = \sqrt{45} \approx 6{,}71$.
+
+Để ý $45 + 5 = 50$, đúng bằng $\|A\|_F^2$. Điều này luôn đúng: **chuẩn Frobenius gom tất cả singular values, còn norm 2 chỉ nhìn cái lớn nhất**:
+
+$$
+\|A\|_F = \sqrt{\sigma_1^2 + \sigma_2^2 + \dots + \sigma_r^2}, \qquad \|A\|_2 = \sigma_1 \le \|A\|_F.
+$$
+
+**Vì sao đúng?** Nhân với ma trận trực giao không đổi độ dài của từng cột (nhân bên trái) hay từng dòng (nhân bên phải), nên cũng không đổi chuẩn Frobenius của cả ma trận. Bỏ hai ma trận trực giao trong $A = U\Sigma V^\top$ đi thì chỉ còn $\|\Sigma\|_F$, mà $\Sigma$ chỉ có các $\sigma_i$ trên đường chéo. Hai công thức này sẽ dùng lại khi tính sai số ở bài SVD.
+
 ## Thử bằng NumPy
+
+Các đoạn dưới đây nối tiếp nhau, chạy lần lượt từ trên xuống.
+
+### Thư viện và kiểu dữ liệu
+
+Bài này chỉ dùng **NumPy**, thư viện tính toán trên mảng số. Vector và ma trận đều là `ndarray`, đã nói kỹ ở bài trước.
 
 ```python
 import numpy as np
 
+a = np.array([1., 2.])
+b = np.array([2., 4.])
+c = np.array([2., 1.])
+```
+
+| Biến | Kiểu | Shape | Là gì |
+|---|---|---|---|
+| `a`, `b`, `c` | `ndarray`, số thực | `(2,)` | ba vector trong ví dụ tính tay |
+| `E` (ở dưới) | `ndarray`, số thực | `(3, 2)` | ba vector xếp thành ba dòng |
+| `A` (ở dưới) | `ndarray`, số thực | `(2, 2)` | ma trận để thử các chuẩn |
+
+### Chuẩn L1 và L2
+
+```python
+x = np.array([3., -4.])
+print("L1:", np.linalg.norm(x, 1))
+print("L2:", np.linalg.norm(x))
+```
+
+Kết quả:
+
+```text
+L1: 7.0
+L2: 5.0
+```
+
+- `np.linalg.norm(x, ord)`: tính chuẩn của `x`. Tham số thứ hai là loại chuẩn: `1` là L1. Không ghi gì thì mặc định là L2.
+
+### Tích vô hướng và cosine
+
+```python
 def cosine(x, y):
     return x @ y / (np.linalg.norm(x) * np.linalg.norm(y))
 
-a, b, c = np.array([1., 2.]), np.array([2., 4.]), np.array([2., 1.])
-print("L1, L2 của (3, -4):", np.linalg.norm([3, -4], 1), np.linalg.norm([3, -4]))
-print(f"a với b: cosine = {cosine(a, b):.2f}, khoảng cách L2 = {np.linalg.norm(a - b):.2f}")
-print(f"a với c: cosine = {cosine(a, c):.2f}, khoảng cách L2 = {np.linalg.norm(a - c):.2f}")
+print("a . b =", a @ b)
+print("cosine(a, b) =", cosine(a, b).round(2), "| cosine(a, c) =", cosine(a, c).round(2))
+```
 
-# Tính cosine của mọi cặp trong một lần nhân ma trận: chuẩn hóa từng dòng rồi nhân với chuyển vị
+Kết quả:
+
+```text
+a . b = 10.0
+cosine(a, b) = 1.0 | cosine(a, c) = 0.8
+```
+
+- `x @ y`: với hai vector 1 chiều thì `@` chính là tích vô hướng, trả về một số.
+- `def ten_ham(tham số): return ...`: định nghĩa hàm. Hàm `cosine` chép đúng công thức: tích vô hướng chia cho tích hai độ dài.
+
+### Khoảng cách L2
+
+```python
+print("|a - b| =", np.linalg.norm(a - b).round(2))
+print("|a - c| =", np.linalg.norm(a - c).round(2))
+```
+
+Kết quả:
+
+```text
+|a - b| = 2.24
+|a - c| = 1.41
+```
+
+- `a - b`: trừ từng phần tử, ra vector hiệu. Lấy chuẩn của nó là được khoảng cách.
+
+Đúng như đã tính tay: theo cosine thì `a` giống `b` hơn, theo khoảng cách thì `a` gần `c` hơn.
+
+### Cosine của mọi cặp trong một lần nhân
+
+```python
 E = np.stack([a, b, c])
-E = E / np.linalg.norm(E, axis=1, keepdims=True)
+do_dai = np.linalg.norm(E, axis=1, keepdims=True)
+print("shape của E:", E.shape, "| shape của do_dai:", do_dai.shape)
+
+E = E / do_dai
 print((E @ E.T).round(2))
 ```
 
 Kết quả:
 
 ```text
-L1, L2 của (3, -4): 7.0 5.0
-a với b: cosine = 1.00, khoảng cách L2 = 2.24
-a với c: cosine = 0.80, khoảng cách L2 = 1.41
+shape của E: (3, 2) | shape của do_dai: (3, 1)
 [[1.  1.  0.8]
  [1.  1.  0.8]
  [0.8 0.8 1. ]]
 ```
 
-Dòng cuối là cách các hệ tìm kiếm bằng embedding làm trong thực tế: một phép nhân ma trận cho ra điểm giống nhau của tất cả các cặp.
+- `np.stack([a, b, c])`: xếp ba vector chồng lên nhau thành ma trận, mỗi vector một dòng.
+- `axis=1`: tính chuẩn dọc theo chiều cột, tức là **mỗi dòng ra một số**.
+- `keepdims=True`: giữ kết quả ở shape `(3, 1)` thay vì `(3,)`, để chia được cho từng dòng của `E`.
+- `E / do_dai`: `(3, 2)` chia cho `(3, 1)`. NumPy tự lặp lại cột duy nhất của `do_dai` cho đủ 2 cột, cơ chế này gọi là **broadcasting**.
+- `E @ E.T`: phần tử $(i, j)$ là tích vô hướng của dòng $i$ và dòng $j$. Các dòng đã có độ dài 1 nên đó chính là cosine.
+
+Đây là cách các hệ tìm kiếm bằng embedding làm trong thực tế: một phép nhân ma trận cho ra điểm giống nhau của tất cả các cặp.
+
+### Chuẩn của ma trận
+
+```python
+A = np.array([[3., 0.], [4., 5.]])
+print("Frobenius:", np.linalg.norm(A).round(4))
+print("norm 1:", np.linalg.norm(A, 1))
+print("norm 2:", np.linalg.norm(A, 2).round(4))
+```
+
+Kết quả:
+
+```text
+Frobenius: 7.0711
+norm 1: 7.0
+norm 2: 6.7082
+```
+
+- Vẫn là hàm `np.linalg.norm`, nhưng khi đưa vào một ma trận thì ý nghĩa đổi: không ghi gì là Frobenius, `1` là tổng cột lớn nhất, `2` là singular value lớn nhất.
 
 ## Chú ý
 
 - Vector $\mathbf{0}$ không có hướng nên cosine không xác định (chia cho 0). Code thật thường cộng một số $\varepsilon$ nhỏ ở mẫu.
 - "L2 regularization" thường dùng $\|\mathbf{w}\|_2^2$ (có bình phương), không phải $\|\mathbf{w}\|_2$.
-- `np.linalg.norm(X)` với $X$ là ma trận sẽ tính chuẩn của **cả ma trận**. Muốn tính theo từng dòng phải thêm `axis=1`.
+- `np.linalg.norm(X)` với $X$ là ma trận sẽ tính chuẩn Frobenius của **cả ma trận**. Muốn tính theo từng dòng phải thêm `axis=1`.
+- Cùng ký hiệu $\|\cdot\|_1$, $\|\cdot\|_2$ nhưng với vector và với ma trận là hai công thức khác nhau. Norm 2 của ma trận **không phải** căn của tổng bình phương các phần tử, cái đó là Frobenius.
 
 ## Bài tiếp theo
 
@@ -140,4 +272,5 @@ Ta đã biết ma trận biến một vector thành vector khác. Bài sau tìm 
 ## Tham khảo
 
 - Slide Toán ứng dụng và thống kê, bài 2 (Vectors in Euclidean Spaces), HCMUS.
+- G. H. Golub, C. F. Van Loan, *Matrix Computations*, chương 2, cho phần chuẩn của ma trận.
 - Code vẽ hình: `figures/norms_figures.py`.

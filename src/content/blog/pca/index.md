@@ -90,36 +90,135 @@ Chỉ giữ $\mathbf{u}_1$ thì còn $4/5 = 80\%$ phương sai. Tọa độ mớ
 
 ## Thử bằng NumPy
 
+Mình viết đúng năm bước ở trên, mỗi bước vài dòng, trên bốn điểm của ví dụ tính tay. Các đoạn nối tiếp nhau, chạy lần lượt từ trên xuống.
+
+### Thư viện và kiểu dữ liệu
+
+Bài này chỉ dùng **NumPy**, mọi biến đều là `ndarray` số thực. $N = 4$ mẫu, $D = 2$ đặc trưng, giữ lại $k = 1$ chiều.
+
+| Biến | Shape | Là gì |
+|---|---|---|
+| `X` | `(4, 2)` | dữ liệu gốc, mỗi dòng một mẫu |
+| `mean` | `(2,)` | trung bình của từng đặc trưng |
+| `Xc` | `(4, 2)` | dữ liệu đã trừ trung bình |
+| `C` | `(2, 2)` | ma trận hiệp phương sai |
+| `lam`, `U` | `(2,)`, `(2, 2)` | trị riêng, vector riêng (theo cột) |
+| `W` | `(2, 1)` | $k$ vector riêng đầu tiên |
+| `Z` | `(4, 1)` | tọa độ mới, đã giảm chiều |
+
+### Bước 1: trừ trung bình
+
 ```python
 import numpy as np
 
-def pca(X, k):
-    mean = X.mean(axis=0)
-    Xc = X - mean
-    C = Xc.T @ Xc / len(X)
-    lam, U = np.linalg.eigh(C)           # tăng dần
-    order = np.argsort(lam)[::-1]        # đổi thành giảm dần
-    lam, U = lam[order], U[:, order]
-    return mean, lam, U[:, :k]
-
 X = np.array([[5., 5.], [1., 1.], [4., 2.], [2., 4.]])
-mean, lam, W = pca(X, k=1)
-Z = (X - mean) @ W
-X_hat = Z @ W.T + mean
-print("trị riêng:", lam.round(4), "| giữ lại:", (lam[0] / lam.sum()).round(2))
-print("tọa độ mới:", (Z.ravel() * np.sign(Z[0, 0])).round(2) + 0.0)
-print("dựng lại:", X_hat.round(2).tolist())
-print("sai số trung bình:", ((X - X_hat) ** 2).sum(axis=1).mean().round(4))
+mean = X.mean(axis=0)
+Xc = X - mean
+print("trung bình:", mean)
+print("Xc =", Xc.tolist())
 ```
 
 Kết quả:
 
 ```text
-trị riêng: [4. 1.] | giữ lại: 0.8
+trung bình: [3. 3.]
+Xc = [[2.0, 2.0], [-2.0, -2.0], [1.0, -1.0], [-1.0, 1.0]]
+```
+
+- `X.mean(axis=0)`: lấy trung bình **dọc theo các dòng**, nên mỗi cột (mỗi đặc trưng) ra một số. Quên `axis=0` thì NumPy lấy trung bình của cả ma trận.
+- `X - mean`: `(4, 2)` trừ `(2,)`, NumPy tự trừ `mean` vào từng dòng (broadcasting).
+
+### Bước 2: ma trận hiệp phương sai
+
+```python
+C = Xc.T @ Xc / len(X)
+print(C)
+```
+
+Kết quả:
+
+```text
+[[2.5 1.5]
+ [1.5 2.5]]
+```
+
+- `Xc.T @ Xc`: shape `(2, 4)` nhân `(4, 2)` ra `(2, 2)`.
+- `len(X)`: số dòng của `X`, tức là $N$.
+
+### Bước 3: trị riêng, vector riêng, xếp giảm dần
+
+```python
+lam, U = np.linalg.eigh(C)
+order = np.argsort(lam)[::-1]
+lam, U = lam[order], U[:, order]
+print("thứ tự:", order, "| trị riêng:", lam.round(4))
+```
+
+Kết quả:
+
+```text
+thứ tự: [1 0] | trị riêng: [4. 1.]
+```
+
+- `np.linalg.eigh(C)`: trị riêng và vector riêng của ma trận đối xứng, trị riêng xếp **tăng dần**.
+- `np.argsort(lam)`: trả về **vị trí** của các phần tử nếu xếp tăng dần, không phải giá trị. `[::-1]` đảo ngược lại thành giảm dần.
+- `U[:, order]`: sắp lại các **cột** của `U` theo đúng thứ tự mới, để cột thứ $i$ vẫn đi với trị riêng thứ $i$.
+
+### Bước 4: giữ k trục đầu
+
+```python
+k = 1
+W = U[:, :k]
+print("shape của W:", W.shape, "| tỉ lệ phương sai giữ lại:", (lam[:k].sum() / lam.sum()).round(2))
+```
+
+Kết quả:
+
+```text
+shape của W: (2, 1) | tỉ lệ phương sai giữ lại: 0.8
+```
+
+- `U[:, :k]`: mọi dòng, các cột từ đầu tới **trước** cột `k`. Kết quả vẫn là ma trận 2 chiều.
+- `lam[:k].sum()`: tổng `k` trị riêng đầu.
+
+### Bước 5: tọa độ mới và dựng lại
+
+```python
+Z = Xc @ W
+if Z[0, 0] < 0:          # dấu của vector riêng là tùy ý, chọn dấu dương cho điểm đầu
+    W, Z = -W, -Z
+print("tọa độ mới:", Z.ravel().round(2) + 0.)
+
+X_hat = Z @ W.T + mean
+print("dựng lại:", X_hat.round(2).tolist())
+```
+
+Kết quả:
+
+```text
 tọa độ mới: [ 2.83 -2.83  0.    0.  ]
 dựng lại: [[5.0, 5.0], [1.0, 1.0], [3.0, 3.0], [3.0, 3.0]]
+```
+
+- `Xc @ W`: chiếu từng mẫu lên các trục đã giữ, `(4, 2)` nhân `(2, 1)` ra `(4, 1)`.
+- `Z.ravel()`: duỗi mảng thành 1 chiều để in cho gọn. `+ 0.` để đổi `-0.` thành `0.`.
+- `Z @ W.T + mean`: quay về hệ trục cũ rồi cộng trung bình lại. Kết quả chỉ gần đúng vì đã bỏ một trục.
+
+### Sai số khi dựng lại
+
+```python
+sai_so = ((X - X_hat) ** 2).sum(axis=1).mean()
+print("sai số trung bình:", sai_so.round(4))
+```
+
+Kết quả:
+
+```text
 sai số trung bình: 1.0
 ```
+
+- `** 2`: bình phương từng phần tử.
+- `.sum(axis=1)`: cộng theo từng dòng, ra bình phương khoảng cách của mỗi mẫu. `.mean()` lấy trung bình trên các mẫu.
 
 Sai số trung bình khi dựng lại đúng bằng $\lambda_2 = 1$, tức là **tổng các trị riêng bị bỏ**. Vậy "giữ phương sai lớn nhất" và "mất ít nhất khi dựng lại" là một.
 
