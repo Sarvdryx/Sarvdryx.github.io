@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import { ui, href, type Lang } from '../i18n';
 import { sections, shown } from '../data/tree';
-import { readMinutes, fmtDate, type Post } from '../lib/blog';
+import { readMinutes, fmtDate, groupsOfPost, type Post } from '../lib/blog';
 interface Props { lang: Lang; entry: Post }
 const { lang, entry } = Astro.props;
 const t = ui[lang];
@@ -23,7 +23,7 @@ const covered = entry.data.lessons.flatMap((id) => {
       <div class="post-meta">
         <time class="num" datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time>
         <span class="num">{readMinutes(entry.body)} {t.minRead}</span>
-        {entry.data.tags.map((x) => <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(x)}`}>{x}</a>)}
+        {groupsOfPost(entry).map((x) => <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(x)}`}>{x}</a>)}
       </div>
     </header>
       {toc.length > 1 && (

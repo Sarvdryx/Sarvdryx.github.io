@@ -25,6 +25,7 @@ const built = new Date().toISOString().slice(0, 10);
           if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         } catch (e) {}
         document.documentElement.dataset.theme = t;
+        document.documentElement.classList.add('js');
       })();
     </script>
   </head>
@@ -47,6 +48,17 @@ const built = new Date().toISOString().slice(0, 10);
     <footer class="site">
       <div class="wrap">{t.built} {built} · {t.source} · <a href={GITHUB}>GitHub</a></div>
     </footer>
+    <script>
+      // Fade blocks in as they scroll into view. They only start hidden when JS is on (class `js`),
+      // and prefers-reduced-motion keeps them visible (see global.css).
+      const items = document.querySelectorAll<HTMLElement>('.reveal');
+      if ('IntersectionObserver' in window && items.length) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        items.forEach((el, i) => { el.style.setProperty('--d', `${(i % 3) * 80}ms`); io.observe(el); });
+      } else items.forEach((el) => el.classList.add('in'));
+    </script>
     <script is:inline>
       document.getElementById('theme-toggle').addEventListener('click', function () {
         var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

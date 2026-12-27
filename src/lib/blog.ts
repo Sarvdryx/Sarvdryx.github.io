@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n';
+import { groupsOf } from '../data/tags';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -33,10 +34,13 @@ export const plainText = (md = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Every tag with the number of posts that use it, most used first. */
+/** Topic groups of a post (see data/tags.ts): what the site shows and filters by instead of the raw tags. */
+export const groupsOfPost = (p: Post) => groupsOf(p.data.tags);
+
+/** Every topic group with the number of posts in it, most used first. */
 export const tagCounts = (list: Post[]) => {
   const m = new Map<string, number>();
-  for (const p of list) for (const t of p.data.tags) m.set(t, (m.get(t) ?? 0) + 1);
+  for (const p of list) for (const t of groupsOfPost(p)) m.set(t, (m.get(t) ?? 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi')).map(([tag, n]) => ({ tag, n }));
 };
 

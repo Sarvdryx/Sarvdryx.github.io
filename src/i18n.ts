@@ -31,7 +31,7 @@ export const ui = {
     heroText:
       'Lộ trình chú trọng vào Computer Vision trước, sau đó là NLP. Trang này sẽ là trang bắt đầu theo dõi cây kĩ năng của mình trong lĩnh vực Computer Vision nói riêng và AI nói chung. Sau này mình sẽ phát triển nó thành một web portfolio.',
     treeStory:
-      'Mình sẽ dùng một cái cây để minh họa cho bộ kĩ năng của mình trong lĩnh vực AI. Rễ cây là phần nền tảng cốt lõi, mỗi tán lá là một chùm kiến thức, các bạn có thể rê chuột vào từng cái để xem cụ thể mình đã học được những gì.',
+      'Mình dùng một cây kĩ năng, giống trong game, để minh họa bộ kĩ năng AI của mình. Mỗi ô lục giác là một nhánh kiến thức, các đường nối cho thấy nhánh nào mở ra nhánh nào, và các viên kim cương quanh ô là từng bài. Rê chuột vào để xem cụ thể mình đã học được những gì.',
     progress: 'Tiến độ',
     lessonsDone: 'bài đã nắm',
     coreDone: 'bài nền tảng (★)',
@@ -43,8 +43,11 @@ export const ui = {
     path: 'Các nhánh nối với nhau thế nào',
     pathNote: 'Tầng 0–2 là phần chung. Sau đó CV và NLP chạy song song; ViT cần Transformer của nhánh NLP. Nhánh hệ thống học được bất cứ lúc nào sau Tầng 2.',
     treeIntro:
-      'Rễ cây là phần nền tảng cốt lõi, mỗi tán lá là một chùm kiến thức. Mỗi chấm là một bài, quả đỏ là bài mình đã giải thích được mà không cần nhìn note. Không có lịch cố định: mình chọn bất kỳ bài nào mà các bài trước nó đã xong.',
-    treeHint: 'Rê chuột vào một chấm để xem tên bài; bấm vào tán lá hoặc rễ để xem hết các bài bên trong.',
+      'Mỗi ô lục giác là một nhánh kiến thức, nối với nhau theo thứ tự nên học. Quanh ô là các viên kim cương, mỗi viên là một bài; viên sáng xanh là bài mình đã giải thích được mà không cần nhìn note. Không có lịch cố định: mình chọn bất kỳ bài nào mà các bài trước nó đã xong.',
+    treeHint: 'Rê chuột vào một viên kim cương để xem tên bài; bấm vào ô lục giác để xem hết các bài bên trong.',
+    treeLabel: 'Cây kĩ năng',
+    vitNote: 'ViT cần Transformer',
+    hub: { done: 'Đã hoàn thành', active: 'Đang học', ready: 'Sẵn sàng', locked: 'Chưa mở khóa' },
     coreShort: 'bài ★',
     filters: 'Lọc',
     all: 'Tất cả',

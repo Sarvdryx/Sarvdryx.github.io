@@ -2,7 +2,7 @@
 import { ui, type Lang, type Status } from '../i18n';
 import Tree from './Tree.astro';
 import { sections, shown, stats, allLessons, tracks } from '../data/tree';
-import { SHORT } from '../data/layout';
+import { SHORT, hexPath } from '../data/layout';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -10,6 +10,8 @@ const all = allLessons();
 const total = stats(all);
 const core = stats(all.filter((l) => l.core));
 const statuses: Status[] = ['done', 'review', 'temp', 'todo'];
+const hubStates = ['done', 'active', 'ready', 'locked'] as const;
+const GEM = 'M0 -7L5.6 0L0 7L-5.6 0Z';
 const first = sections[0].id;
 ---
 <h1>{t.roadmapTitle}</h1>
@@ -25,9 +27,11 @@ const first = sections[0].id;
 </div>
 
 <div class="legend">
-  {statuses.map((s) => <span><svg width="16" height="16" viewBox="0 0 16 16"><circle class={`dot ${s}`} cx="8" cy="8" r="6" /></svg><b>{t.status[s]}</b></span>)}
-  <span class="hint">{t.treeHint}</span>
+  {statuses.map((s) => <span><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><path class={`gem ${s}`} d={GEM} /></svg><b>{t.status[s]}</b></span>)}
+  <span class="sep"></span>
+  {hubStates.map((s) => <span><svg class={`hub ${s}`} width="20" height="20" viewBox="-12 -12 24 24" aria-hidden="true"><path class="hex" d={hexPath(10)} /></svg><b>{t.hub[s]}</b></span>)}
 </div>
+<p class="hint-line">{t.treeHint}</p>
 
 <div class="card tree-card"><Tree lang={lang} /></div>
 
@@ -58,8 +62,8 @@ const first = sections[0].id;
                   {g.lessons.map((l) => {
                     const v = shown(l);
                     return (
-                      <li class={v} title={t.status[v]}>
-                        <svg width="14" height="14" viewBox="0 0 16 16" aria-label={t.status[v]}><circle class={`dot ${v}`} cx="8" cy="8" r="6" /></svg>
+                      <li class={v}>
+                        <svg width="14" height="14" viewBox="-8 -8 16 16" role="img" aria-label={t.status[v]}><path class={`gem ${v}`} d={GEM} /></svg>
                         <span>{l[lang]}{l.core && <span class="star">★</span>}</span>
                       </li>
                     );
@@ -78,12 +82,11 @@ const first = sections[0].id;
   const show = (id: string, scroll: boolean) => {
     document.querySelectorAll<HTMLElement>('[data-detail]').forEach((d) => d.classList.toggle('hidden', d.dataset.detail !== id));
     document.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === id)));
-    document.querySelectorAll<SVGGElement>('.canopy, .branch-root').forEach((c) => c.classList.toggle('active', c.dataset.section === id));
-    document.querySelectorAll<SVGGElement>('.pill').forEach((p) => p.classList.toggle('active', p.dataset.for === id));
-    if (scroll) document.querySelector('.branch-tabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll<SVGGElement>('.tree-wrap .hub').forEach((c) => c.classList.toggle('selected', c.dataset.section === id));
+    if (scroll) document.querySelector('.branch-tabs')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', `#${id}`);
   };
-  document.querySelectorAll<SVGGElement>('.canopy, .branch-root').forEach((c) => {
+  document.querySelectorAll<SVGGElement>('.tree-wrap .hub').forEach((c) => {
     const go = () => show(c.dataset.section!, true);
     c.addEventListener('click', go);
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });

@@ -24,6 +24,23 @@ function figureImages() {
   };
 }
 
+// Wrap each table in a div so a wide table scrolls on its own and a narrow one can fill the column.
+function wrapTables() {
+  return (tree) => {
+    const walk = (node) => {
+      if (!node.children) return;
+      node.children = node.children.map((child) => {
+        if (child.type === 'element' && child.tagName === 'table') {
+          return { type: 'element', tagName: 'div', properties: { className: ['table-wrap'] }, children: [child] };
+        }
+        walk(child);
+        return child;
+      });
+    };
+    walk(tree);
+  };
+}
+
 export default defineConfig({
   site: 'https://sarvdryx.github.io',
   trailingSlash: 'always',
@@ -42,7 +59,7 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { strict: false }], figureImages],
+    rehypePlugins: [[rehypeKatex, { strict: false }], figureImages, wrapTables],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
   },
 });

@@ -1,6 +1,7 @@
 ---
 import { ui, type Lang } from '../i18n';
-import { posts, slugOf, norm, plainText, tagCounts } from '../lib/blog';
+import { posts, slugOf, norm, plainText, tagCounts, groupsOfPost } from '../lib/blog';
+import { aliasOf } from '../data/tags';
 import PostCard from './PostCard.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,9 +11,11 @@ const tags = tagCounts(list);
 // Search index: accent-free text of each post (title, summary, tags and body) plus its tags.
 const index = list.map((p) => ({
   slug: slugOf(p),
-  tags: p.data.tags,
+  tags: groupsOfPost(p),
   text: norm([p.data.title, p.data.summary, p.data.tags.join(' '), plainText(p.body)].join(' ')),
 }));
+// Old links used a raw tag (?tag=giải tích); this maps each raw tag to its topic group.
+const alias = Object.fromEntries(list.flatMap((p) => p.data.tags).map((raw) => [raw, aliasOf(raw)]));
 ---
 <div class="hero">
   <h1>{t.blogTitle}</h1>
@@ -44,12 +47,14 @@ const index = list.map((p) => ({
 </div>
 
 <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+<script type="application/json" id="tag-alias" set:html={JSON.stringify(alias)} />
 <script is:inline>
   (function () {
     var q = document.getElementById('q');
     var dataEl = document.getElementById('search-index');
     if (!q || !dataEl) return;
     var data = JSON.parse(dataEl.textContent);
+    var ALIAS = JSON.parse(document.getElementById('tag-alias').textContent);
     var cards = {};
     document.querySelectorAll('#posts .post-card').forEach(function (c) { cards[c.dataset.slug] = c; });
     var chips = document.querySelectorAll('.tag-row .chip');
@@ -81,6 +86,7 @@ const index = list.map((p) => ({
     var params = new URLSearchParams(location.search);
     q.value = params.get('q') || '';
     tag = params.get('tag') || '';
+    if (tag) tag = ALIAS[tag] || tag;
     if (tag && !data.some(function (p) { return p.tags.indexOf(tag) !== -1; })) tag = '';
     apply(false);
 
@@ -93,7 +99,7 @@ const index = list.map((p) => ({
       e.preventDefault();
       tag = a.dataset.tag;
       apply(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     document.getElementById('clear-filter').addEventListener('click', function () { q.value = ''; tag = ''; apply(true); });
   })();

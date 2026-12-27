@@ -21,9 +21,9 @@ const next = sections
   <p class="lead">{t.heroText}</p>
   <p class="lead" style="margin-top:12px">{t.treeStory}</p>
 </div>
-<div class="card tree-card home-tree"><Tree lang={lang} interactive={false} link={href(lang, '/roadmap/')} /></div>
+<div class="card tree-card home-tree reveal"><Tree lang={lang} interactive={false} link={href(lang, '/roadmap/')} /></div>
 <div class="home-grid">
-  <div class="card panel">
+  <div class="card panel reveal">
     <h2>{t.progress}</h2>
     <div class="big-pct num">{total.pct}%</div>
     <div style="color: var(--muted); margin-top: 6px" class="num">{total.done}/{total.total} {t.lessonsDone}</div>
@@ -41,7 +41,7 @@ const next = sections
     </div>
     <a class="btn" href={href(lang, '/roadmap/')}>{t.openRoadmap} →</a>
   </div>
-  <div class="card panel">
+  <div class="card panel reveal">
     <h2>{t.nextUp}</h2>
     <ol class="next">
       {next.map(({ l, s }) => <li>{l![lang]}<span class="where">{s[lang]}</span></li>)}
@@ -57,3 +57,23 @@ const next = sections
     <div class="post-list">{latest.map((p) => <PostCard lang={lang} post={p} />)}</div>
   </section>
 )}
+
+<script>
+  // Count the big percentage up from 0 when it comes into view (skipped when motion is reduced).
+  const big = document.querySelector<HTMLElement>('.big-pct');
+  if (big && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const to = parseInt(big.textContent ?? '0', 10) || 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / 1100);
+        big.textContent = `${Math.round(to * (1 - (1 - k) ** 3))}%`;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    io.observe(big);
+  }
+</script>

@@ -1,191 +1,149 @@
 ---
 import { sections, shown, stats, allLessons, type Section } from '../data/tree';
-import { VIEW, CANOPIES, GREENS, BRANCHES, ROOTS, HAIR_ROOTS, SHORT, taper, rootlets, spread } from '../data/layout';
+import { GEO, EDGES, CROSS, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
 import { ui, type Lang } from '../i18n';
 import Sky from './Sky.astro';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
 const { lang, interactive = true, link } = Astro.props;
-
-const byId = Object.fromEntries(sections.map((s) => [s.id, s])) as Record<string, Section>;
-const GOLD = Math.PI * (3 - Math.sqrt(5));
-const order = { done: 0, review: 1, temp: 2, todo: 3 } as const;
-const sorted = (s: Section) => allLessons([s]).map((l) => ({ l, v: shown(l) })).sort((a, b) => order[a.v] - order[b.v]);
-
-const rng = (seed: string) => {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 1000) / 1000;
-};
-const mix = (hex: string, to: string, k: number) => {
-  const a = hex.match(/\w\w/g)!.map((x) => parseInt(x, 16)), b = to.match(/\w\w/g)!.map((x) => parseInt(x, 16));
-  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
-};
-
-// Canopies: a cloud of puffs, two-tone like flat illustrations; lessons sit on a sunflower spiral inside.
-const crowns = CANOPIES.map(({ id, x, y, shade }) => {
-  const s = byId[id], ls = sorted(s), n = ls.length;
-  const R = 13 * Math.sqrt(n) + 22;
-  const rand = rng(id);
-  const puffs = [{ cx: x, cy: y, r: R * 0.74 }];
-  const k = 8;
-  for (let i = 0; i < k; i++) {
-    const a = (i / k) * Math.PI * 2 + rand() * 0.6;
-    const d = R * (0.48 + rand() * 0.1);
-    puffs.push({ cx: x + d * Math.cos(a), cy: y + d * Math.sin(a), r: R * (0.42 + rand() * 0.14) });
-  }
-  const base = GREENS[shade];
-  const light = puffs.filter((p) => p.cx - x + (p.cy - y) < -R * 0.2).map((p) => ({ ...p, cx: p.cx + R * 0.05, cy: p.cy + R * 0.06, r: p.r * 0.8 }));
-  const step = (R * 0.68) / Math.sqrt(n + 0.6);
-  const dots = ls.map(({ l, v }, i) => {
-    const r = step * Math.sqrt(i + 0.6), a = i * GOLD;
-    return { l, v, x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
-  });
-  return { s, x, y, R, puffs, light, base, dots, st: stats(allLessons([s])) };
-});
-
-// Roots: each tier is a main root with side rootlets; its lessons are nodules spaced along them.
-const roots = ROOTS.map(({ id, c, w, label }, ri) => {
-  const s = byId[id], ls = sorted(s);
-  const side = rootlets(c, w[0], ri);
-  const pts = spread([c, ...side.map((r) => r[0])], ls.length);
-  const nodules = ls.map(({ l, v }, i) => {
-    const { p, d } = pts[i], o = i % 2 ? 9 : -9;
-    return { l, v, x: p[0] - d[1] * o, y: p[1] + d[0] * o };
-  });
-  return { s, c, w, side, nodules, label, st: stats(allLessons([s])) };
-});
-
-const trunk = `M528 ${VIEW.ground + 4} C560 700 572 640 576 560 L586 520 L614 520 L624 560 C628 640 640 700 672 ${VIEW.ground + 4} Z`;
-const Tag = link ? 'a' : 'div';
-const TOP = 150;
 const t = ui[lang];
-// Grass blades along the ground and a few leaves that fall from the canopies.
-let seed = 3;
-const r = () => ((seed = (seed * 16807) % 2147483647) % 10000) / 10000;
-// Grass: tufts of 3–5 filled blades in two greens, like a flat illustration.
-const blade = (x: number, w: number, h: number, lean: number) =>
-  `M${(x - w / 2).toFixed(1)} 0 Q${(x - w / 4 + lean * 0.3).toFixed(1)} ${(-h * 0.55).toFixed(1)} ${(x + lean).toFixed(1)} ${(-h).toFixed(1)} Q${(x + w / 4 + lean * 0.2).toFixed(1)} ${(-h * 0.45).toFixed(1)} ${(x + w / 2).toFixed(1)} 0Z`;
-const tufts = Array.from({ length: 64 }, (_, i) => {
-  const x = 10 + i * 19 + r() * 8, n = 3 + Math.floor(r() * 3), back = i % 2 === 0;
-  const parts = Array.from({ length: n }, (_, k) => blade(x + (k - (n - 1) / 2) * 5, 7, (back ? 22 : 16) + r() * 14, (k - (n - 1) / 2) * 5 + (r() - 0.5) * 4));
-  return { x, d: parts.join(''), back, delay: r() * 3 };
-}).sort((a, b) => Number(b.back) - Number(a.back));
-const falling = crowns.slice(2).map((c, i) => ({ x: c.x + (r() - 0.5) * c.R, y: c.y + c.R * 0.4, dx: (r() - 0.3) * 160, dy: VIEW.ground - c.y - c.R * 0.4 - 4, dur: 11 + r() * 8, delay: -r() * 18, fill: c.base }));
-const pill = (text: string) => text.length * 9.2 + 26;
+
+// Lessons are laid on each ring in order done -> review -> temp -> todo, so the ring reads like a progress gauge.
+const order = { done: 0, review: 1, temp: 2, todo: 3 } as const;
+const hubs = Object.fromEntries(sections.map((s: Section) => {
+  const ls = allLessons([s]).map((l) => ({ l, v: shown(l) })).sort((a, b) => order[a.v] - order[b.v]);
+  const st = stats(ls.map((x) => x.l));
+  const started = ls.some((x) => x.v === 'done' || x.v === 'review' || x.v === 'temp');
+  return [s.id, { s, ls, st, started }];
+}));
+// done: everything learned. active: started. ready: a hub before it is started. locked: nothing yet.
+const stateOf = (id: string) => {
+  const h = hubs[id];
+  if (h.st.total > 0 && h.st.done === h.st.total) return 'done';
+  if (h.started) return 'active';
+  const parents = EDGES.filter((e) => e.to === id && !e.soft).map((e) => hubs[e.from]);
+  return parents.length === 0 || parents.some((p) => p.started) ? 'ready' : 'locked';
+};
+const state: Record<string, string> = Object.fromEntries(sections.map((s) => [s.id, stateOf(s.id)]));
+const kinds: Kind[] = ['wide', 'narrow'];
+const Tag = link ? 'a' : 'div';
 ---
-<Tag class:list={['tree-wrap', { interactive }]} href={link}>
-  <svg viewBox={`0 ${-TOP} ${VIEW.w} ${VIEW.h + TOP}`} role="img" aria-label="Cây kĩ năng" data-phase="day" data-status={JSON.stringify(t.status)}>
-    <Sky top={TOP} />
-    <rect class="soil" x="0" y={VIEW.ground} width={VIEW.w} height={VIEW.h - VIEW.ground} rx="0" />
-    <rect class="soil-deep" x="0" y={VIEW.ground + 260} width={VIEW.w} height={VIEW.h - VIEW.ground - 260} />
+<Tag class:list={['tree-wrap', { interactive }]} href={link} data-status={JSON.stringify(t.status)}>
+  {kinds.map((kind) => {
+    const g = GEO[kind];
+    const [gw, gh] = g.gem;
+    return (
+      <svg class={`tree-svg ${kind}`} viewBox={`0 0 ${g.w} ${g.h}`} role={interactive ? 'group' : 'img'} aria-label={t.treeLabel}>
+        <defs>
+          <path id={`gem-${kind}`} d={gemPath(gw, gh)} />
+          <path id={`gemc-${kind}`} d={gemPath(gw * 1.4, gh * 1.4)} />
+          <filter id={`glow-${kind}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+        </defs>
+        <Sky w={g.w} h={g.h} />
 
-    {HAIR_ROOTS.map(([c, a, b]) => <path class="root hair" d={taper(c, a, b)} />)}
-    {roots.map(({ s, c, w, side, nodules, st }) => (
-      <g class="branch-root" data-section={s.id} tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={`${s[lang]} ${st.done}/${st.total}`}>
-        <path class="root hit" d={taper(c, w[0] + 30, w[1] + 30)} />
-        {side.map(([sc, a, b]) => <path class="root" d={taper(sc, a, b)} />)}
-        <path class="root" d={taper(c, w[0], w[1])} />
-        {nodules.map(({ l, v, x, y }) => (
-          <circle class={`dot ${v}`} cx={x.toFixed(1)} cy={y.toFixed(1)} r={l.core ? 6.5 : 5} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} aria-label={l[lang]} />
-        ))}
-      </g>
-    ))}
+        <g class="edges">
+          {EDGES.map((e) => {
+            const to = state[e.to], from = hubs[e.from];
+            const cls = to === 'active' || to === 'done' ? 'lit' : from.started ? 'ready' : 'locked';
+            const d = edgePath(g, e);
+            const [x1, y1] = g.pos[e.from], [x2, y2] = g.pos[e.to];
+            return (
+              <g class={`edge ${cls}${e.soft ? ' soft' : ''}`} style={`--c: var(--${hubs[e.to].s.track})`}>
+                <path class="glow" d={d} filter={`url(#glow-${kind})`} />
+                <path class="line" d={d} />
+                {cls === 'lit' && <path class="flow" d={d} />}
+                {`${e.from}>${e.to}` === CROSS && <text class="note" x={(x1 + x2) / 2} y={y1 - 8} text-anchor="middle">{t.vitNote}</text>}
+              </g>
+            );
+          })}
+        </g>
 
-    <path class="grass-band" d={`M0 ${VIEW.ground - 6} H${VIEW.w} V${VIEW.ground + 8} H0 Z`} />
-    <g class="tufts" transform={`translate(0 ${VIEW.ground - 2})`}>{tufts.map((t) => <path class:list={['tuft', { back: t.back }]} d={t.d} style={`animation-delay:-${t.delay.toFixed(2)}s`} />)}</g>
-
-    {BRANCHES.map(([c, a, b]) => <path class="wood" d={taper(c, a, b)} />)}
-    <path class="wood trunk" d={trunk} />
-    <path class="wood-shade" d={`M600 ${VIEW.ground} C612 690 618 640 614 560 L614 525 L624 560 C628 640 640 700 672 ${VIEW.ground + 4} Z`} />
-
-    {crowns.map(({ s, x, y, R, puffs, light, base, dots, st }) => (
-      <g class="canopy" data-section={s.id} tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={`${s[lang]} ${st.done}/${st.total}`}>
-        <g class="rim">{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
-        <g fill={mix(base.slice(1), '000000', 0.18)} transform="translate(0 7)">{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
-        <g fill={base}>{puffs.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
-        <g fill={mix(base.slice(1), 'ffffff', 0.16)}>{light.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
-        {dots.map(({ l, v, x: dx, y: dy }) => (
-          <circle class={`dot ${v}`} cx={dx.toFixed(1)} cy={dy.toFixed(1)} r={l.core ? 6.5 : 5} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} aria-label={l[lang]} />
-        ))}
-      </g>
-    ))}
-
-    <g class="falling-leaves">{falling.map((f) => <ellipse cx={f.x.toFixed(0)} cy={f.y.toFixed(0)} rx="7" ry="4" fill={f.fill} style={`--dx:${f.dx.toFixed(0)}px; --dy:${f.dy.toFixed(0)}px; animation-duration:${f.dur.toFixed(1)}s; animation-delay:${f.delay.toFixed(1)}s`} />)}</g>
-
-    <g class="labels">
-      {crowns.map(({ s, x, y, R, st }) => {
-        const t = SHORT[s.id][lang], w = pill(t), ly = y + R * 0.8;
-        return (
-          <g class="pill" data-for={s.id} transform={`translate(${x} ${ly})`}>
-            <rect x={-w / 2} y="-15" width={w} height="44" rx="12" />
-            <text text-anchor="middle" y="2">{t}</text>
-            <text class="count" text-anchor="middle" y="22">{st.done}/{st.total}</text>
-          </g>
-        );
-      })}
-      {roots.map(({ s, label, st }) => {
-        const t = SHORT[s.id][lang], w = pill(t);
-        return (
-          <g class="pill under" data-for={s.id} transform={`translate(${label[0]} ${label[1]})`}>
-            <rect x={-w / 2} y="-15" width={w} height="44" rx="12" />
-            <text text-anchor="middle" y="2">{t}</text>
-            <text class="count" text-anchor="middle" y="22">{st.done}/{st.total}</text>
-          </g>
-        );
-      })}
-    </g>
-  </svg>
+        {sections.map((s) => {
+          const { ls, st } = hubs[s.id];
+          const [x, y] = g.pos[s.id];
+          const ring = ringOf(g, ls.length);
+          const name = SHORT[s.id][lang];
+          const w = pillWidth(g, name);
+          const hs = state[s.id];
+          const lockScale = g.hub / 30;
+          return (
+            <g transform={`translate(${x} ${y})`}>
+              <g class={`hub ${hs}`} data-section={s.id} data-name={name} data-state={t.hub[hs as keyof typeof t.hub]} data-count={`${st.done}/${st.total}`}
+                style={`--c: var(--${s.track}); --i: ${sections.indexOf(s)}`} tabindex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined}
+                aria-label={`${name}: ${t.hub[hs as keyof typeof t.hub]}, ${st.done}/${st.total}`}>
+                <circle class="halo" r={ring + 14} />
+                <circle class="hit" r={ring + 10} />
+                <circle class="track" r={ring} />
+                <g class="gems">
+                  {ls.map(({ l, v }, i) => {
+                    const [gx, gy] = onRing(ring, i, ls.length);
+                    return kind === 'wide'
+                      ? <use href={`#${l.core ? 'gemc' : 'gem'}-${kind}`} x={gx} y={gy} class={`gem ${v}`} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} />
+                      : <use href={`#${l.core ? 'gemc' : 'gem'}-${kind}`} x={gx} y={gy} class={`gem ${v}`} />;
+                  })}
+                </g>
+                <path class="hex" d={hexPath(g.hub)} />
+                <path class="hex-in" d={hexPath(g.hub * 0.78)} />
+                {hs === 'locked'
+                  ? <g class="lock" transform={`scale(${lockScale})`}><path d="M-5 -1V-5a5 5 0 0 1 10 0V-1" /><rect x="-7.5" y="-1" width="15" height="11" rx="2.5" /></g>
+                  : <text class="pct" y={g.hub * 0.2} text-anchor="middle" style={`font-size:${Math.round(g.hub * 0.52)}px`}>{st.pct}%</text>}
+                <g class="tag" transform={`translate(0 ${ring + g.font + 12})`}>
+                  <rect x={-w / 2} y={-g.font} width={w} height={g.font + g.sub + 12} rx="10" />
+                  <text text-anchor="middle" y="1" style={`font-size:${g.font}px`}>{name}</text>
+                  <text class="count" text-anchor="middle" y={g.sub + 6} style={`font-size:${g.sub}px`}>{st.done}/{st.total}</text>
+                </g>
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  })}
 </Tag>
 <div class="tree-tip" hidden></div>
 
 <script>
-  // Sky by the viewer's real local time: phase colours, sun or moon on an arc, today's moon phase.
-  const svg = document.querySelector<SVGSVGElement>('.tree-wrap svg');
-  const arc = (t: number) => [60 + t * 1080, 540 - Math.sin(Math.PI * t) * 640];
-  const moonPath = (p: number, r = 34) => {
-    const rx = (r * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1);
-    const waxing = p < 0.5;
-    const outer = `M0 ${-r} A${r} ${r} 0 0 ${waxing ? 1 : 0} 0 ${r}`;
-    const crescent = waxing ? p < 0.25 : p > 0.75;
-    const sweep = waxing ? (crescent ? 0 : 1) : crescent ? 1 : 0;
-    return `${outer} A${rx} ${r} 0 0 ${sweep} 0 ${-r} Z`;
-  };
-  const update = () => {
-    if (!svg) return;
-    const now = new Date();
-    const h = now.getHours() + now.getMinutes() / 60;
-    svg.dataset.phase = h < 5 || h >= 19.5 ? 'night' : h < 7 ? 'dawn' : h < 17 ? 'day' : 'dusk';
-    const sun = svg.querySelector('#sun')!, moon = svg.querySelector('#moon')!;
-    if (h >= 6 && h < 18) {
-      const [x, y] = arc((h - 6) / 12);
-      sun.setAttribute('transform', `translate(${x} ${y})`);
-      moon.setAttribute('transform', 'translate(-300 -300)');
-    } else {
-      const [x, y] = arc((h >= 18 ? h - 18 : h + 6) / 12);
-      moon.setAttribute('transform', `translate(${x} ${y})`);
-      sun.setAttribute('transform', 'translate(-300 -300)');
-      // Age of the moon in synodic months since a known new moon (6 Jan 2000, 18:14 UTC).
-      const p = (((now.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1 + 1) % 1;
-      svg.querySelector('#moon-lit')!.setAttribute('d', moonPath(p));
-    }
-  };
-  update();
-  setInterval(update, 60000);
+  // Tooltip: a lesson shows its name and status, a hub shows its name, state and progress.
+  const wrap = document.querySelector<HTMLElement>('.tree-wrap');
+  const tip = document.querySelector<HTMLDivElement>('.tree-tip');
+  if (wrap && tip) {
+    const labels = JSON.parse(wrap.dataset.status ?? '{}');
+    const line = (b: string, s: string, cls = '') => {
+      const bold = document.createElement('b'); bold.textContent = b;
+      const sub = document.createElement('span'); sub.textContent = s; sub.className = cls;
+      tip.replaceChildren(bold, sub);
+    };
+    wrap.addEventListener('mousemove', (e) => {
+      const target = e.target as Element;
+      const gem = target.closest<SVGElement>('.gem[data-label]');
+      const hub = target.closest<SVGElement>('.hub');
+      if (gem) line(gem.dataset.label ?? '', labels[gem.dataset.s ?? ''] ?? '', `tip-${gem.dataset.s}`);
+      else if (hub) line(hub.dataset.name ?? '', `${hub.dataset.state} · ${hub.dataset.count}`);
+      else { tip.hidden = true; return; }
+      tip.hidden = false;
+      tip.style.left = `${Math.max(8, Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8))}px`;
+      tip.style.top = `${e.clientY + 16}px`;
+    });
+    wrap.addEventListener('mouseleave', () => (tip.hidden = true));
+    // Keyboard: show the same tooltip next to a hub that gets focus.
+    wrap.addEventListener('focusin', (e) => {
+      const hub = (e.target as Element).closest<SVGElement>('.hub');
+      if (!hub) return;
+      line(hub.dataset.name ?? '', `${hub.dataset.state} · ${hub.dataset.count}`);
+      const r = hub.getBoundingClientRect();
+      tip.hidden = false;
+      tip.style.left = `${Math.max(8, Math.min(r.right + 8, window.innerWidth - tip.offsetWidth - 8))}px`;
+      tip.style.top = `${r.top + r.height / 2 - tip.offsetHeight / 2}px`;
+    });
+    wrap.addEventListener('focusout', () => (tip.hidden = true));
+  }
 
-  // Tooltip for each lesson dot.
-  const tip = document.querySelector<HTMLDivElement>('.tree-tip')!;
-  const labels = JSON.parse(svg?.dataset.status ?? '{}');
-  svg?.addEventListener('mousemove', (e) => {
-    const dot = (e.target as Element).closest<SVGCircleElement>('.dot');
-    if (!dot) { tip.hidden = true; return; }
-    tip.innerHTML = '';
-    const b = document.createElement('b'); b.textContent = dot.dataset.label ?? '';
-    const s = document.createElement('span'); s.textContent = labels[dot.dataset.s ?? ''] ?? ''; s.className = `tip-${dot.dataset.s}`;
-    tip.append(b, s);
-    tip.hidden = false;
-    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
-    tip.style.left = `${x}px`;
-    tip.style.top = `${e.clientY + 16}px`;
-  });
-  svg?.addEventListener('mouseleave', () => (tip.hidden = true));
+  // Light the tree up when it scrolls into view.
+  if (wrap) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { wrap.classList.add('in'); io.disconnect(); }
+      }, { threshold: 0.12 });
+      io.observe(wrap);
+    } else wrap.classList.add('in');
+  }
 </script>
