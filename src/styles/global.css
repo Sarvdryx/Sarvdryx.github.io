@@ -112,22 +112,29 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: 
 
 /* ---------- home: the lens ---------- */
 main:has(.lens) { padding-top: 0; }
-.lens { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(420px, 68vh, 700px); overflow: hidden; background: #101418; cursor: none; touch-action: pan-y; --x: 40%; --y: 38%; --r: clamp(96px, 13vw, 190px); }
-.lens img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; user-select: none; -webkit-user-drag: none; }
+.lens { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(480px, 74vh, 800px); overflow: hidden; background: #101418; color: #fff; cursor: none; touch-action: pan-y; --x: 38%; --y: 36%; --r: clamp(92px, 11.5vw, 190px); }
+.lens > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; user-select: none; -webkit-user-drag: none; }
 .lens .op { clip-path: circle(var(--r) at var(--x) var(--y)); visibility: hidden; }
 .lens .op.on { visibility: visible; }
-.lens .ring { position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border: 3px solid #fff; border-radius: 50%; pointer-events: none; }
-.lens .title { position: absolute; inset: auto 0 0 0; pointer-events: none; }
-.lens h1 { display: inline-block; position: relative; margin: 0; padding: 26px 40px 4px 0; max-width: 11.2em; background: var(--bg); font-size: clamp(32px, 4.8vw, 66px); line-height: 1.12; }
-/* the panel behind the title runs to the left edge of the window */
-.lens h1::before { content: ''; position: absolute; inset: 0 100% 0 -100vw; background: inherit; }
-.lens-info { display: flex; flex-wrap: wrap; gap: 22px 72px; padding: 24px 0 0; }
-.lens-info > div { flex: 1 1 520px; min-width: 0; }
-.lens-info > p { flex: 1 1 320px; max-width: 32em; margin: 0; color: var(--muted); }
-.ops { display: flex; flex-wrap: wrap; gap: 8px; }
-.ops button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
-.ops button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
-.op-text { margin: 16px 0 0; font-size: 18px; min-height: 3.2em; }
+.lens .ring { position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border: 2px solid rgb(255 255 255 / .95); border-radius: 50%; box-shadow: 0 14px 44px rgb(0 0 0 / .42); pointer-events: none; }
+/* the photo darkens towards the bottom, over the lens too, so the title is readable wherever the lens is */
+.lens .title { position: absolute; inset: auto 0 0 0; padding: 150px 0 34px; pointer-events: none; background: linear-gradient(to top, rgb(16 20 24 / .94), rgb(16 20 24 / .8) 38%, rgb(16 20 24 / .36) 72%, transparent); }
+.lens h1 { margin: 0; font-size: clamp(32px, 4.3vw, 58px); line-height: 1.14; }
+.lens .title p { margin: 12px 0 0; max-width: 46em; font-size: 17px; color: #dfe4e8; }
+.lens-info { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 64px; padding: 28px 0 0; }
+.ops { display: flex; gap: 22px; }
+.ops button { font: inherit; font-size: 15px; font-weight: 600; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; justify-items: center; gap: 8px; }
+.ops img { display: block; width: 76px; height: 76px; border: 1px solid var(--line); border-radius: 50%; outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .2s, transform .25s cubic-bezier(.2, .7, .2, 1); }
+.ops button:hover { color: var(--ink); }
+.ops button:hover img { transform: scale(1.06); }
+.ops button[aria-pressed='true'] { color: var(--ink); }
+.ops button[aria-pressed='true'] img { outline-color: var(--pop); }
+.op-text { flex: 1 1 340px; margin: 0; font-size: 18px; min-height: 3.2em; }
+@media (max-width: 640px) {
+  .lens .title { padding: 110px 0 24px; }
+  .lens .title p { font-size: 16px; }
+  .ops { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+}
 .op-text a { font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .now { margin: 88px 0 0; padding: 40px clamp(22px, 4vw, 48px); border-radius: var(--radius); background: #101418; color: #fff; display: flex; flex-wrap: wrap; gap: 22px 56px; align-items: center; }
 :root[data-theme='dark'] .now { background: var(--surface); }

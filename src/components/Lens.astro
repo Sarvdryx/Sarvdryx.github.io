@@ -16,62 +16,69 @@ const ops = [
 ].map((o) => ({ ...o, url: online.has(o.post) ? href(lang, `/blog/${o.post}/`) : '' }));
 ---
 <section class="lens" id="lens">
-  <img src="/hero/goc.jpg" alt={t.heroAlt} width="1600" height="900" fetchpriority="high" draggable="false" />
+  <img src="/hero/goc.jpg" alt={t.heroAlt} width="1920" height="1080" fetchpriority="high" draggable="false" />
   {ops.map((o, i) => (
     <img class:list={['op', { on: i === 0 }]} data-op={o.id} alt="" draggable="false"
       src={i === 0 ? `/hero/${o.id}.jpg` : undefined} data-src={i === 0 ? undefined : `/hero/${o.id}.jpg`} />
   ))}
   <div class="ring" aria-hidden="true"></div>
-  <div class="title"><div class="wrap"><h1>{t.heroTitle}</h1></div></div>
+  <div class="title"><div class="wrap"><h1>{t.heroTitle}</h1><p>{t.heroText}</p></div></div>
 </section>
 <section class="lens-info">
-  <div>
     <div class="ops" role="group" aria-label={t.pickOp}>
-      {ops.map((o, i) => <button type="button" data-pick={o.id} data-text={o.text} data-url={o.url} aria-pressed={String(i === 0)}>{o.name}</button>)}
+      {ops.map((o, i) => <button type="button" data-pick={o.id} data-text={o.text} data-url={o.url} aria-pressed={String(i === 0)}><img src={`/hero/eye-${o.id}.jpg`} alt="" width="88" height="88" /><span>{o.name}</span></button>)}
     </div>
     <p class="op-text" aria-live="polite"><strong id="op-name">{ops[0].name}.</strong> <span id="op-desc">{ops[0].text}</span> <a id="op-link" href={ops[0].url || undefined} hidden={!ops[0].url}>{t.readThis}</a></p>
-  </div>
-  <p>{t.heroText}</p>
 </section>
 
 <script>
   const lens = document.getElementById('lens')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let at: [number, number] | null = null;
-  const place = (x: number, y: number) => {
-    at = [x, y];
-    lens.style.setProperty('--x', `${x}px`);
-    lens.style.setProperty('--y', `${y}px`);
-  };
+  const ring = lens.querySelector<HTMLElement>('.ring')!;
+  type Point = [number, number];
+  let at: Point | null = null, target: Point | null = null, seen = true, t0 = performance.now(), raf = 0;
 
-  // The lens follows the pointer or a finger, and drifts on its own the rest of the time.
-  let held = false, seen = true, t0 = performance.now(), raf = 0;
+  // The whole circle stays inside the picture.
+  const inside = ([x, y]: Point): Point => {
+    const r = ring.offsetWidth / 2, m = 10;
+    return [Math.min(Math.max(x, r + m), lens.offsetWidth - r - m), Math.min(Math.max(y, r + m), lens.offsetHeight - r - m)];
+  };
+  // Where a point of the photo (as fractions) lands on the page: object-fit cover, object-position 30% 30%.
+  const onPhoto = (fx: number, fy: number): Point => {
+    const w = lens.offsetWidth, h = lens.offsetHeight, k = Math.max(w / 1920, h / 1080);
+    return inside([(w - 1920 * k) * 0.3 + 1920 * k * fx, (h - 1080 * k) * 0.3 + 1080 * k * fy]);
+  };
+  const LEFT_EYE: Point = [0.378, 0.374], RIGHT_EYE: Point = [0.709, 0.459];
+
+  // The lens glides after the pointer or a finger; left alone it wanders from one eye to the other.
   const follow = (e: PointerEvent) => {
     const r = lens.getBoundingClientRect();
-    held = true;
-    place(e.clientX - r.left, e.clientY - r.top);
+    target = inside([e.clientX - r.left, e.clientY - r.top]);
+    wake();
   };
-  const release = () => { held = false; t0 = performance.now(); };
+  const release = () => { target = null; t0 = performance.now(); };
   lens.addEventListener('pointermove', follow);
   lens.addEventListener('pointerdown', follow);
   lens.addEventListener('pointerleave', release);
   lens.addEventListener('pointercancel', release);
 
-  const drift = (now: number) => {
+  const step = (now: number) => {
     raf = 0;
-    if (!seen || still.matches) return;
-    if (!held) {
-      const w = lens.offsetWidth, h = lens.offsetHeight, s = (now - t0) / 1000;
-      const x = w * (0.42 + 0.22 * Math.sin(s * 0.5 - 0.3)), y = h * (0.38 + 0.1 * Math.sin(s * 0.83));
-      const [a, b] = at ?? [w * 0.4, h * 0.38];
-      place(a + (x - a) * 0.03, b + (y - b) * 0.03);
-    }
-    raf = requestAnimationFrame(drift);
+    if (!seen) return;
+    const s = (now - t0) / 1000, a = onPhoto(...LEFT_EYE), b = onPhoto(...RIGHT_EYE);
+    const k = still.matches ? 0 : 0.5 - 0.5 * Math.cos(s * 0.4);
+    const goal = target ?? [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - 26 * Math.sin(Math.PI * k)] as Point;
+    const pull = still.matches || !at ? 1 : target ? 0.2 : 0.035;
+    const from = at ?? goal;
+    at = [from[0] + (goal[0] - from[0]) * pull, from[1] + (goal[1] - from[1]) * pull];
+    lens.style.setProperty('--x', `${at[0]}px`);
+    lens.style.setProperty('--y', `${at[1]}px`);
+    if (!still.matches) wake();
   };
-  const wake = () => { if (!raf) raf = requestAnimationFrame(drift); };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
   new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(lens);
   still.addEventListener('change', wake);
-  addEventListener('resize', () => { at = null; });
+  addEventListener('resize', () => { at = null; wake(); });
 
   // Switch the method inside the lens.
   const layers = [...lens.querySelectorAll<HTMLImageElement>('.op')];
@@ -85,7 +92,7 @@ const ops = [
       load(mine);
       layers.forEach((im) => im.classList.toggle('on', im === mine));
       buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-      document.getElementById('op-name')!.textContent = `${b.textContent}.`;
+      document.getElementById('op-name')!.textContent = `${b.textContent!.trim()}.`;
       document.getElementById('op-desc')!.textContent = b.dataset.text!;
       link.hidden = !b.dataset.url;
       if (b.dataset.url) link.href = b.dataset.url;

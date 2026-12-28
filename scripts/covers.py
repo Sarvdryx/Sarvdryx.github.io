@@ -6,7 +6,8 @@
 
 A new post: write a function named after its slug (dashes become underscores) and run the script.
 A post without a cover still works, the site shows a plain coloured panel.
-The cat is `chelsea` from scikit-image (CC0, Stefan van der Walt).
+The cat (scripts/cat.jpg) is `chelsea` from scikit-image (CC0, Stefan van der Walt), enlarged four times
+with Real-ESRGAN (realesr-general-x4v3) so that it stays sharp on wide screens.
 """
 import sys
 from pathlib import Path
@@ -25,8 +26,9 @@ INK, NAVY, TEAL, PLUM, SUN, SKY, WHITE = "#101418", "#1c2a5e", "#12454a", "#4a1d
 ORANGE, BLUE, MINT, PINK = "#ff7a1a", "#4cb8f0", "#7fe0c0", "#ff8fab"
 rng = np.random.default_rng(3)
 
-_cat = data.chelsea()[20:274, :, ::-1]
-CAT = cv2.bilateralFilter(cv2.resize(_cat, (1600, 900), interpolation=cv2.INTER_LANCZOS4), 9, 18, 9)
+_cat = cv2.imread(str(Path(__file__).with_name("cat.jpg")))[80:1095]
+CAT = cv2.resize(_cat, (1600, 900), interpolation=cv2.INTER_AREA)
+WIDE = cv2.resize(_cat, (1920, 1080), interpolation=cv2.INTER_CUBIC)
 FACE = cv2.resize(CAT[40:840, 280:1560], (W, H), interpolation=cv2.INTER_AREA)
 gray = lambda im: cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
 bgr = lambda im: im if im.ndim == 3 else cv2.merge([im] * 3)
@@ -69,19 +71,21 @@ def otsu(g, blur=2):
 
 
 def hero():
-    g = gray(CAT)
-    y, x = np.ogrid[:900, :1600]
-    keep = 1 - np.exp(-(((x - 800) * 900 / 1600) ** 2 + (y - 450) ** 2) / (2 * 12**2))
+    g = gray(WIDE)
+    y, x = np.ogrid[:1080, :1920]
+    keep = 1 - np.exp(-(((x - 960) * 1080 / 1920) ** 2 + (y - 540) ** 2) / (2 * 12**2))
     high = np.real(np.fft.ifft2(np.fft.ifftshift(np.fft.fftshift(np.fft.fft2(g.astype(float))) * keep)))
     for name, im in {
-        "goc": CAT, "sobel": sobel(g, 3), "canny": canny(g, 4), "otsu": otsu(g), "gaussian": cv2.GaussianBlur(CAT, (0, 0), 16),
-        "clahe": cv2.createCLAHE(4, (8, 8)).apply(g), "fourier": np.clip(128 + high * 2.2, 0, 255).astype(np.uint8),
+        "goc": WIDE, "sobel": sobel(g, 2.6), "canny": canny(g, 3.6), "otsu": otsu(g), "gaussian": cv2.GaussianBlur(WIDE, (0, 0), 19),
+        "clahe": cv2.createCLAHE(4, (8, 8)).apply(g), "fourier": np.clip(128 + high * 1.8, 0, 255).astype(np.uint8),
     }.items():
         save("hero", name, bgr(im), 80)
+        if name != "goc":  # the eye alone, for the round buttons
+            save("hero", f"eye-{name}", cv2.resize(bgr(im)[184:624, 505:945], (176, 176), interpolation=cv2.INTER_AREA), 82)
     # Picture shown when someone shares the home page: the cat with the lens on it.
     view = lambda im: cv2.resize(im[:840], (1200, 630), interpolation=cv2.INTER_AREA)
     ring = cv2.circle(np.zeros((630, 1200), np.uint8), (590, 260), 190, 255, -1, cv2.LINE_AA)[..., None] / 255
-    share = (view(CAT) * (1 - ring) + view(sobel(g, 3)) * ring).astype(np.uint8)
+    share = (view(CAT) * (1 - ring) + view(sobel(gray(CAT), 2.4)) * ring).astype(np.uint8)
     save(".", "share", cv2.circle(share, (590, 260), 190, (255, 255, 255), 5, cv2.LINE_AA))
 
 
