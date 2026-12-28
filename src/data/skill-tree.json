@@ -652,7 +652,7 @@
        "en": "Learning rate schedules, warmup, gradient clipping",
        "vi": "Learning rate schedule, warmup, gradient clipping",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
