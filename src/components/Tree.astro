@@ -1,6 +1,6 @@
 ---
 import { sections, shown, stats, allLessons, type Section } from '../data/tree';
-import { GEO, EDGES, CROSS, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
+import { GEO, EDGES as ALL_EDGES, CROSS, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
 import { ui, type Lang } from '../i18n';
 import Sky from './Sky.astro';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
@@ -15,6 +15,8 @@ const hubs = Object.fromEntries(sections.map((s: Section) => {
   const started = ls.some((x) => x.v === 'done' || x.v === 'review' || x.v === 'temp');
   return [s.id, { s, ls, st, started }];
 }));
+// skill-tree.json is pushed from cv-notes: skip edges whose hub is not in it.
+const EDGES = ALL_EDGES.filter((e) => hubs[e.from] && hubs[e.to]);
 // done: everything learned. active: started. ready: a hub before it is started. locked: nothing yet.
 const stateOf = (id: string) => {
   const h = hubs[id];

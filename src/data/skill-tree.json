@@ -751,46 +751,79 @@
    ]
   },
   {
-   "id": "cv-architectures",
+   "id": "image-processing",
    "track": "cv",
-   "en": "CV: Architectures",
-   "vi": "Nhánh CV: Chuỗi kiến trúc",
+   "en": "CV: Image processing",
+   "vi": "Nhánh CV: Xử lý ảnh",
    "groups": [
     {
-     "en": "From images to CNNs",
-     "vi": "Từ ảnh đến CNN",
+     "en": "Digital images",
+     "vi": "Ảnh số",
      "lessons": [
       {
+       "id": "digital-image",
+       "en": "Image formation, sampling, quantization and the image function",
+       "vi": "Ảnh được tạo ra thế nào: lấy mẫu, lượng tử hóa, hàm ảnh",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "image-formats",
+       "en": "Image formats: PNG, JPEG, WebP",
+       "vi": "Định dạng ảnh: PNG, JPEG, WebP",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
        "id": "color-layout",
-       "en": "Color spaces and image layout (HWC/CHW, BGR/RGB)",
-       "vi": "Không gian màu và cách lưu ảnh (HWC/CHW, BGR/RGB)",
+       "en": "Color models (RGB, HSV, grayscale) and image layout (HWC/CHW, BGR/RGB)",
+       "vi": "Hệ màu (RGB, HSV, ảnh xám) và cách lưu ảnh (HWC/CHW, BGR/RGB)",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "pixel-relations",
+       "en": "Spatial relationships between pixels: neighbourhoods and distances",
+       "vi": "Quan hệ không gian giữa các pixel: lân cận và khoảng cách",
        "core": false,
        "status": "done",
        "hasNote": true,
        "temp": false
       },
       {
-       "id": "filtering",
-       "en": "Smoothing, filtering, correlation vs convolution",
-       "vi": "Làm trơn, lọc và correlation so với convolution",
+       "id": "image-features",
+       "en": "Basic image features: color, texture, shape",
+       "vi": "Đặc trưng cơ bản của ảnh: màu, texture, hình dạng",
+       "core": false,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Preprocessing",
+     "vi": "Tiền xử lý ảnh",
+     "lessons": [
+      {
+       "id": "intensity-transforms",
+       "en": "Intensity transforms: linear, log, exponential, gamma",
+       "vi": "Biến đổi mức xám: tuyến tính, log, mũ, gamma",
        "core": false,
        "status": "done",
        "hasNote": true,
        "temp": false
       },
       {
-       "id": "sobel",
-       "en": "Edge detection (Sobel)",
-       "vi": "Phát hiện cạnh (Sobel)",
-       "core": false,
-       "status": "done",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "fourier",
-       "en": "Fourier transform and frequency-domain filtering",
-       "vi": "Biến đổi Fourier và lọc miền tần số",
+       "id": "histogram",
+       "en": "Histograms, equalization, specification and CLAHE",
+       "vi": "Histogram, cân bằng và đặc tả histogram, CLAHE",
        "core": false,
        "status": "done",
        "hasNote": true,
@@ -802,18 +835,57 @@
        "vi": "Biến đổi hình học, nội suy, affine",
        "core": false,
        "status": "done",
-       "hasNote": false,
+       "hasNote": true,
        "temp": false
       },
       {
-       "id": "histogram",
-       "en": "Histograms and histogram equalization",
-       "vi": "Histogram và cân bằng histogram",
+       "id": "filtering",
+       "en": "Spatial filtering and smoothing, correlation vs convolution",
+       "vi": "Lọc không gian, làm trơn, correlation so với convolution",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "sobel",
+       "en": "Edge detection: gradient operators, Laplacian, Canny",
+       "vi": "Phát hiện cạnh: toán tử gradient, Laplace, Canny",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Image transforms",
+     "vi": "Biến đổi ảnh",
+     "lessons": [
+      {
+       "id": "klt",
+       "en": "Karhunen-Loève transform on images",
+       "vi": "Phép biến đổi Karhunen-Loève trên ảnh",
        "core": false,
        "status": "done",
        "hasNote": true,
        "temp": false
       },
+      {
+       "id": "fourier",
+       "en": "Fourier transform and frequency-domain filtering",
+       "vi": "Biến đổi Fourier và lọc miền tần số",
+       "core": false,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Segmentation without learning",
+     "vi": "Tách đối tượng không cần học",
+     "lessons": [
       {
        "id": "thresholding",
        "en": "Thresholding: Otsu, adaptive",
@@ -840,7 +912,21 @@
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cv-architectures",
+   "track": "cv",
+   "en": "CV: Architectures",
+   "vi": "Nhánh CV: Chuỗi kiến trúc",
+   "groups": [
+    {
+     "en": "Building blocks of CNNs",
+     "vi": "Các lớp của CNN",
+     "lessons": [
       {
        "id": "conv-layer",
        "en": "Convolution layer: kernel, stride, padding, output size",
@@ -2806,15 +2892,6 @@
        "vi": "Định dạng mô hình: .pt, safetensors, ONNX, TensorRT, OpenVINO, TFLite, GGUF",
        "core": true,
        "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "image-formats",
-       "en": "Images: JPEG, PNG, channel order and layout",
-       "vi": "Ảnh: JPEG, PNG, thứ tự kênh và layout",
-       "core": true,
-       "status": "done",
        "hasNote": false,
        "temp": false
       },
