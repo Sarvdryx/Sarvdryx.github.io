@@ -240,7 +240,7 @@ softmax thừa : 0.5515024662017822
 
 ## Bài tiếp theo
 
-Có loss rồi thì cần biết dùng nó để cập nhật trọng số ra sao. Bắt đầu với mô hình một lớp: gradient của softmax, rồi gradient descent và mini-batch SGD. Sau đó mới tới cách tính gradient cho mạng nhiều lớp: backpropagation.
+Có loss rồi thì cần biết dùng nó để cập nhật trọng số ra sao. Bài tiếp theo là gradient descent và mini-batch SGD.
 
 ## Tham khảo
 

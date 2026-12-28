@@ -16,7 +16,7 @@ lang: vi
 
 > **Bài này trả lời:** mạng có hàng triệu trọng số, làm sao tính được đạo hàm của loss theo tất cả chúng chỉ trong một lượt?
 >
-> **Nên đọc trước:** Gradient, Jacobi và quy tắc móc xích, Loss function, Gradient của softmax, Gradient descent và mini-batch SGD.
+> **Nên đọc trước:** Gradient, Jacobi và quy tắc móc xích, Loss function, Gradient descent và mini-batch SGD.
 
 ## Gradient số
 
@@ -180,7 +180,7 @@ Chiều về, tính lần lượt từ trên xuống:
 | $dW_1 = X^\top dZ_1$ | $(D, H)$ |
 | $d\mathbf{b}_1$ = tổng các dòng của $dZ_1$ | $(H)$ |
 
-Dòng đầu là gradient của softmax, với $\hat{Y}$ là xác suất dự đoán và $Y$ là nhãn one-hot. Dòng thứ năm là ReLU: nhân **từng phần tử** ($\odot$), neuron nào tắt thì gradient bằng $0$. Phần code dưới đây viết `G2`, `G1` cho $dZ_2$, $dZ_1$.
+Dòng đầu là đạo hàm của cross-entropy theo logits (đã gồm softmax), với $\hat{Y}$ là xác suất dự đoán và $Y$ là nhãn one-hot. Dòng thứ năm là ReLU: nhân **từng phần tử** ($\odot$), neuron nào tắt thì gradient bằng $0$. Phần code dưới đây viết `G2`, `G1` cho $dZ_2$, $dZ_1$.
 
 ## Code PyTorch
 
