@@ -661,7 +661,7 @@
        "en": "Weight decay and early stopping",
        "vi": "Weight decay và early stopping",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -670,7 +670,7 @@
        "en": "Dropout",
        "vi": "Dropout",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": true
       },
@@ -688,7 +688,7 @@
        "en": "BatchNorm",
        "vi": "BatchNorm",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -697,7 +697,7 @@
        "en": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
        "vi": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -724,7 +724,7 @@
        "en": "Gradient accumulation and gradient checkpointing",
        "vi": "Gradient accumulation và gradient checkpointing",
        "core": false,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
