@@ -242,7 +242,10 @@ ol.next .where { color: var(--muted); font-size: 13px; display: block; }
 .gem.review { fill: var(--review); }
 .gem.temp { fill: var(--hub-fill); stroke: var(--temp); stroke-width: 0.9; }
 .gem.todo { fill: var(--lock); opacity: 0.5; }
-.tree-svg .gem:hover { filter: brightness(1.4); }
+.tree-svg .gem:hover, .gem-link:hover .gem { filter: brightness(1.4); }
+.gem-link { cursor: pointer; }
+.gem-link .gem-hit { fill: transparent; }
+.gem-link:hover .gem-hit { fill: color-mix(in srgb, var(--done) 30%, transparent); }
 .legend .gem.temp, .twig .gem.temp { stroke-width: 1.6; stroke-dasharray: 3 2; }
 .legend .gem.todo, .twig .gem.todo { opacity: 1; fill: var(--line); stroke: var(--todo); stroke-width: 1.4; }
 .legend .gem.done, .twig .gem.done { filter: drop-shadow(0 0 2px var(--done)); }
@@ -278,6 +281,8 @@ section.detail header + .bar { margin: 12px 0 20px; }
 .twig li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; padding: 3px 0; }
 .twig li svg { flex: none; margin-top: 4px; }
 .twig li.todo { color: var(--muted); }
+.twig li a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.twig li a:hover { color: var(--accent); text-decoration-color: currentColor; }
 @media (max-width: 760px) { .twigs { grid-template-columns: 1fr; } }
 header.site nav a { white-space: nowrap; }
 @media (max-width: 760px) {

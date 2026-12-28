@@ -6,12 +6,13 @@ export interface Lesson { id: string; en: string; vi: string; core: boolean; sta
 export interface Group { en: string; vi: string; lessons: Lesson[] }
 export interface Section { id: string; track: Track; en: string; vi: string; groups: Group[] }
 
+// The tree as cv-notes exports it, one entry per lesson. Pages show `treeWithPosts()` from lib/tree.ts instead.
 export const sections = (raw as { sections: Section[] }).sections;
 
 export const shown = (l: Lesson): Status =>
   l.status === 'done' ? 'done' : l.status === 'review' ? 'review' : l.temp ? 'temp' : 'todo';
 
-export const allLessons = (s: Section[] = sections) => s.flatMap((x) => x.groups.flatMap((g) => g.lessons));
+export const allLessons = <L extends Lesson>(s: { groups: { lessons: L[] }[] }[]) => s.flatMap((x) => x.groups.flatMap((g) => g.lessons));
 
 export const stats = (ls: Lesson[]) => {
   const done = ls.filter((l) => l.status === 'done').length;

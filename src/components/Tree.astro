@@ -1,15 +1,17 @@
 ---
-import { sections, shown, stats, allLessons, type Section } from '../data/tree';
+import { shown, stats, allLessons } from '../data/tree';
+import { treeWithPosts } from '../lib/tree';
 import { GEO, EDGES as ALL_EDGES, CROSS, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
 import { ui, type Lang } from '../i18n';
 import Sky from './Sky.astro';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
 const { lang, interactive = true, link } = Astro.props;
 const t = ui[lang];
+const sections = await treeWithPosts();
 
 // Lessons are laid on each ring in order done -> review -> temp -> todo, so the ring reads like a progress gauge.
 const order = { done: 0, review: 1, temp: 2, todo: 3 } as const;
-const hubs = Object.fromEntries(sections.map((s: Section) => {
+const hubs = Object.fromEntries(sections.map((s) => {
   const ls = allLessons([s]).map((l) => ({ l, v: shown(l) })).sort((a, b) => order[a.v] - order[b.v]);
   const st = stats(ls.map((x) => x.l));
   const started = ls.some((x) => x.v === 'done' || x.v === 'review' || x.v === 'temp');
@@ -29,7 +31,7 @@ const state: Record<string, string> = Object.fromEntries(sections.map((s) => [s.
 const kinds: Kind[] = ['wide', 'narrow'];
 const Tag = link ? 'a' : 'div';
 ---
-<Tag class:list={['tree-wrap', { interactive }]} href={link} data-status={JSON.stringify(t.status)}>
+<Tag class:list={['tree-wrap', { interactive }]} href={link} data-status={JSON.stringify(t.status)} data-read={t.readPost} data-nopost={t.noPost}>
   {kinds.map((kind) => {
     const g = GEO[kind];
     const [gw, gh] = g.gem;
@@ -67,6 +69,8 @@ const Tag = link ? 'a' : 'div';
           const w = pillWidth(g, name);
           const hs = state[s.id];
           const lockScale = g.hub / 30;
+          // Diamonds are small: a linked one gets a round click area, as wide as the space to its neighbours allows.
+          const hit = Math.min((Math.PI * ring) / ls.length, (ring - g.hub) * 0.65);
           return (
             <g transform={`translate(${x} ${y})`}>
               <g class={`hub ${hs}`} data-section={s.id} data-name={name} data-state={t.hub[hs as keyof typeof t.hub]} data-count={`${st.done}/${st.total}`}
@@ -78,9 +82,17 @@ const Tag = link ? 'a' : 'div';
                 <g class="gems">
                   {ls.map(({ l, v }, i) => {
                     const [gx, gy] = onRing(ring, i, ls.length);
+                    const shape = `#${l.core ? 'gemc' : 'gem'}-${kind}`;
+                    const label = `${l[lang]}${l.core ? ' ★' : ''}`;
+                    if (l.url && interactive) return (
+                      <a class="gem-link" href={l.url} aria-label={l[lang]} tabindex="-1" data-label={label} data-s={v}>
+                        <circle class="gem-hit" cx={gx} cy={gy} r={hit.toFixed(1)} />
+                        <use href={shape} x={gx} y={gy} class={`gem ${v}`} />
+                      </a>
+                    );
                     return kind === 'wide'
-                      ? <use href={`#${l.core ? 'gemc' : 'gem'}-${kind}`} x={gx} y={gy} class={`gem ${v}`} data-label={`${l[lang]}${l.core ? ' ★' : ''}`} data-s={v} />
-                      : <use href={`#${l.core ? 'gemc' : 'gem'}-${kind}`} x={gx} y={gy} class={`gem ${v}`} />;
+                      ? <use href={shape} x={gx} y={gy} class={`gem ${v}`} data-label={label} data-s={v} />
+                      : <use href={shape} x={gx} y={gy} class={`gem ${v}`} />;
                   })}
                 </g>
                 <path class="hex" d={hexPath(g.hub)} />
@@ -116,9 +128,13 @@ const Tag = link ? 'a' : 'div';
     };
     wrap.addEventListener('mousemove', (e) => {
       const target = e.target as Element;
-      const gem = target.closest<SVGElement>('.gem[data-label]');
+      const gem = target.closest<SVGElement>('[data-label]');
       const hub = target.closest<SVGElement>('.hub');
-      if (gem) line(gem.dataset.label ?? '', labels[gem.dataset.s ?? ''] ?? '', `tip-${gem.dataset.s}`);
+      if (gem) {
+        const s = gem.dataset.s ?? '';
+        const extra = gem.classList.contains('gem-link') ? wrap.dataset.read : s === 'done' ? wrap.dataset.nopost : '';
+        line(gem.dataset.label ?? '', [labels[s], extra].filter(Boolean).join(' · '), `tip-${s}`);
+      }
       else if (hub) line(hub.dataset.name ?? '', `${hub.dataset.state} · ${hub.dataset.count}`);
       else { tip.hidden = true; return; }
       tip.hidden = false;

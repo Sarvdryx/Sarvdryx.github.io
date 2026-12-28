@@ -1,12 +1,14 @@
 ---
 import { ui, type Lang, type Status } from '../i18n';
 import Tree from './Tree.astro';
-import { sections, shown, stats, allLessons, tracks } from '../data/tree';
+import { shown, stats, allLessons, tracks } from '../data/tree';
+import { treeWithPosts } from '../lib/tree';
 import { SHORT, hexPath } from '../data/layout';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
-const all = allLessons();
+const sections = await treeWithPosts();
+const all = allLessons(sections);
 const total = stats(all);
 const core = stats(all.filter((l) => l.core));
 const statuses: Status[] = ['done', 'review', 'temp', 'todo'];
@@ -64,7 +66,7 @@ const first = sections[0].id;
                     return (
                       <li class={v}>
                         <svg width="14" height="14" viewBox="-8 -8 16 16" role="img" aria-label={t.status[v]}><path class={`gem ${v}`} d={GEM} /></svg>
-                        <span>{l[lang]}{l.core && <span class="star">★</span>}</span>
+                        <span>{l.url ? <a href={l.url}>{l[lang]}</a> : l[lang]}{l.core && <span class="star">★</span>}</span>
                       </li>
                     );
                   })}
@@ -88,7 +90,8 @@ const first = sections[0].id;
   };
   document.querySelectorAll<SVGGElement>('.tree-wrap .hub').forEach((c) => {
     const go = () => show(c.dataset.section!, true);
-    c.addEventListener('click', go);
+    // A diamond with a post is a link of its own: do not also open the section list.
+    c.addEventListener('click', (e) => { if (!(e.target as Element).closest('.gem-link')) go(); });
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
   document.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.addEventListener('click', () => show(b.dataset.show!, false)));
