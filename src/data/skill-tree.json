@@ -385,15 +385,6 @@
        "temp": false
       },
       {
-       "id": "softmax-gradient",
-       "en": "Softmax gradient: by hand and vectorized",
-       "vi": "Gradient của softmax: tính tay và vectorized",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
        "id": "hyperparameters",
        "en": "Choosing hyperparameters on validation",
        "vi": "Chọn hyperparameter trên validation",
@@ -406,15 +397,6 @@
        "id": "regularization-l2",
        "en": "L2 (and L1) regularization",
        "vi": "Regularization L2 (và L1)",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "sgd",
-       "en": "Gradient descent and mini-batch SGD",
-       "vi": "Gradient descent và mini-batch SGD",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -619,6 +601,24 @@
        "status": "done",
        "hasNote": true,
        "temp": true
+      },
+      {
+       "id": "softmax-gradient",
+       "en": "Softmax gradient: by hand and vectorized",
+       "vi": "Gradient của softmax: tính tay và vectorized",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "sgd",
+       "en": "Gradient descent and mini-batch SGD",
+       "vi": "Gradient descent và mini-batch SGD",
+       "core": true,
+       "status": "done",
+       "hasNote": true,
+       "temp": false
       },
       {
        "id": "gradient-check",
