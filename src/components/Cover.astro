@@ -8,6 +8,6 @@ const style = morph ? `view-transition-name: cover-${slugOf(post)}` : undefined;
 ---
 <span class:list={['cover', cls]} style={style}>
   {src
-    ? <img src={src} alt="" width="960" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    ? <img src={src} alt="" width="1280" height="800" loading={eager ? 'eager' : 'lazy'} decoding="async" />
     : <span class="no-cover">{topicOf(post)}</span>}
 </span>

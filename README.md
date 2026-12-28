@@ -16,7 +16,7 @@ Personal site of Nguyễn Nhựt Huy, built with [Astro](https://astro.build) an
 
 ### Covers
 
-Every post has a cover in `public/covers/<slug>.jpg`, shown on the cards, at the top of the post and in link previews. `scripts/covers.py` draws them, together with the pictures inside the lens on the home page (`public/hero/`). For a new post, add a function named after its slug and run `python scripts/covers.py <slug>`. Without a cover the site shows a coloured panel with the topic name.
+Every post has a cover in `public/covers/<slug>.jpg`, shown on the cards, at the top of the post and in link previews. They are real photographs, and `scripts/covers.py` runs the operation of the lesson on them when there is one; it also makes the pictures inside the lens on the home page (`public/hero/`). The line under each cover (what it shows, who took the photo) is in `src/data/covers.ts`. For a new post, add a function named after its slug, add its line, and run `python scripts/covers.py <slug>`. Without a cover the site shows a coloured panel with the topic name.
 
 The topic of a post and the previous/next links come from its place in the skill tree (`src/data/tags.ts`, `src/lib/blog.ts`), not from the tags in the note.
 

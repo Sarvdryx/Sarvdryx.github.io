@@ -4,6 +4,7 @@ import { ui, href, type Lang } from '../i18n';
 import { sections, shown } from '../data/tree';
 import { readMinutes, fmtDate, topicOf, posts, readingOrder, slugOf, type Post } from '../lib/blog';
 import Cover from './Cover.astro';
+import { COVER_NOTES } from '../data/covers';
 interface Props { lang: Lang; entry: Post }
 const { lang, entry } = Astro.props;
 const t = ui[lang];
@@ -14,6 +15,7 @@ const order = (await posts()).sort(readingOrder);
 const here = order.findIndex((p) => p.id === entry.id);
 const around = [{ p: order[here - 1], label: t.prevPost, cls: 'prev' }, { p: order[here + 1], label: t.nextPost, cls: 'next' }].filter((x) => x.p);
 const topic = topicOf(entry);
+const note = COVER_NOTES[slugOf(entry)];
 // Lessons of the skill tree that this post covers, with the section they live in (for the link).
 const covered = entry.data.lessons.flatMap((id) => {
   for (const s of sections) for (const g of s.groups) for (const l of g.lessons) if (l.id === id) return [{ l, s }];
@@ -32,7 +34,10 @@ const covered = entry.data.lessons.flatMap((id) => {
         <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(topic)}`}>{topic}</a>
       </div>
     </header>
-    <Cover post={entry} eager morph class="post-cover" />
+    <figure class="post-cover">
+      <Cover post={entry} eager morph />
+      {note && <figcaption>{note.text} <span>Ảnh: {note.by}.</span></figcaption>}
+    </figure>
       {toc.length > 1 && (
         <details class="toc-mobile">
           <summary>{t.onThisPage}</summary>

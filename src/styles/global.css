@@ -313,7 +313,10 @@ section.detail header + .bar { margin: 12px 0 20px; }
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .cover img { transition: none; } }
 
-.post-cover { aspect-ratio: 5 / 2; margin: 0 0 30px; }
+.post-cover { margin: 0 0 34px; }
+.post-cover .cover { aspect-ratio: 2 / 1; }
+.post-cover figcaption { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.post-cover figcaption span { white-space: nowrap; }
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
 .post-nav a { display: flex; gap: 16px; align-items: center; color: var(--ink); font-weight: 700; line-height: 1.35; }
 .post-nav a:hover { text-decoration: none; }
