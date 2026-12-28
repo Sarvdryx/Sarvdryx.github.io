@@ -1,7 +1,7 @@
 ---
 title: 'Phép toán hình thái: co, giãn, mở và đóng'
 date: '2026-12-28'
-summary: Phép co, giãn, mở và đóng trên ảnh nhị phân và ảnh xám, cách chọn phần tử cấu trúc, gradient hình thái và top-hat, áp dụng để dọn ảnh đồng xu.
+summary: 'Phần tử cấu trúc, phép co, giãn, mở, đóng, gradient hình thái và top-hat: mỗi phép là gì, dùng để làm gì, công thức và ví dụ, áp dụng để dọn ảnh đồng xu.'
 lessons:
 - morphology
 tags:
@@ -16,151 +16,154 @@ lang: vi
 >
 > **Nên đọc trước:** Phân ngưỡng ảnh.
 
-## Phần tử cấu trúc
+## Phép toán hình thái
 
-Ở bài trước, chia nền rồi dùng Otsu cho ảnh đồng xu một ảnh nhị phân còn hai lỗi: vài đốm trắng nhỏ trên nền và nhiều lỗ đen bên trong đồng xu. Ngưỡng xét từng pixel theo giá trị của nó, nên không biết một pixel trắng nằm lẻ loi hay nằm giữa một đồng xu. **Phép toán hình thái** (morphology) quyết định lại mỗi pixel dựa trên các pixel xung quanh.
+**Phép toán hình thái** (morphological operation) thay đổi hình dạng của các vùng trắng trong ảnh nhị phân, bằng cách xét mỗi pixel cùng các pixel xung quanh nó.
 
-Vùng "xung quanh" được mô tả bằng **phần tử cấu trúc** (structuring element) $B$, một tập nhỏ các độ dời $(i, j)$ tính từ tâm. Vai trò của nó giống kernel trong lọc ảnh, nhưng không có trọng số: một vị trí chỉ thuộc hoặc không thuộc $B$. Ba hình thường dùng, cỡ $5 \times 5$:
+Nó dùng để sửa ảnh sau khi phân ngưỡng: xóa đốm nhỏ, lấp lỗ, tách hai vật dính nhau hoặc nối các đoạn bị đứt. Ảnh đồng xu ở bài trước còn đúng hai lỗi loại này, vài đốm trắng trên nền và nhiều lỗ đen trong đồng xu.
 
-$$
-\text{vuông: } \begin{bmatrix} 1&1&1&1&1 \\ 1&1&1&1&1 \\ 1&1&1&1&1 \\ 1&1&1&1&1 \\ 1&1&1&1&1 \end{bmatrix} \quad \text{chữ thập: } \begin{bmatrix} 0&0&1&0&0 \\ 0&0&1&0&0 \\ 1&1&1&1&1 \\ 0&0&1&0&0 \\ 0&0&1&0&0 \end{bmatrix} \quad \text{elip: } \begin{bmatrix} 0&0&1&0&0 \\ 1&1&1&1&1 \\ 1&1&1&1&1 \\ 1&1&1&1&1 \\ 0&0&1&0&0 \end{bmatrix}
-$$
+Cả bài dựa trên hai phép cơ bản là co và giãn. Phép mở và phép đóng là hai cách ghép chúng lại.
 
-## Phép co và phép giãn
+### Phần tử cấu trúc
 
-### Định nghĩa trên tập hợp
+**Phần tử cấu trúc** (structuring element) $B$ quy định những pixel nào được coi là xung quanh. Nó giống cửa sổ trong lọc không gian, nhưng có hình dạng tùy chọn và không có trọng số: mỗi vị trí chỉ thuộc hoặc không thuộc $B$.
 
-Xem ảnh nhị phân là tập $A$ gồm tọa độ các pixel trắng. Ký hiệu $B_z = \{b + z : b \in B\}$ là phần tử cấu trúc $B$ dời tới điểm $z$.
+![Hình 1: ba phần tử cấu trúc cỡ 5×5 hay dùng. Ô màu thuộc B, ô có viền đậm là tâm.](figures/morphology-elements.png)
 
-**Phép co** (erosion) giữ lại các điểm $z$ mà khi đặt tâm $B$ tại đó thì $B$ nằm trọn trong $A$:
+## Phép co
 
-$$
-A \ominus B = \{z : B_z \subseteq A\}.
-$$
+**Phép co** (erosion) thu nhỏ vùng trắng. Pixel ra là trắng chỉ khi đặt tâm $B$ tại đó thì mọi pixel thuộc $B$ đều trắng.
 
-**Phép giãn** (dilation) là tập mọi tổng của một điểm thuộc $A$ và một độ dời thuộc $B$, tức là đặt một bản sao của $B$ lên mỗi pixel trắng rồi lấy hợp:
+Phép này xóa các đốm nhỏ hơn $B$ và tách hai vật nối nhau bằng một cầu mảnh. Đổi lại, mọi vật đều bị mỏng đi một lớp.
+
+Với $B$ là tập các độ dời $(i, j)$ tính từ tâm, phép co lấy giá trị nhỏ nhất:
 
 $$
-A \oplus B = \{a + b : a \in A,\ b \in B\}.
+(f \ominus B)(x, y) = \min_{(i, j) \in B} f(x + i,\ y + j).
 $$
 
-Với $B$ chứa tâm, phép co làm vùng trắng nhỏ đi và phép giãn làm vùng trắng lớn lên.
+Trên ảnh chỉ có $0$ và $255$, giá trị nhỏ nhất bằng $255$ đúng khi mọi pixel trong $B$ đều trắng. Công thức này cũng dùng được cho ảnh xám, khi đó nó làm ảnh tối đi và xóa các chấm sáng nhỏ.
 
-**Ví dụ.** $B$ là hình vuông $3 \times 3$. Ảnh $A$ có một khối trắng $4 \times 3$ và một đốm một pixel:
+## Phép giãn
 
-$$
-A = \begin{bmatrix} 0&0&0&0&0&0&0 \\ 0&1&1&1&1&0&0 \\ 0&1&1&1&1&0&1 \\ 0&1&1&1&1&0&0 \\ 0&0&0&0&0&0&0 \end{bmatrix}, \qquad A \ominus B = \begin{bmatrix} 0&0&0&0&0&0&0 \\ 0&0&0&0&0&0&0 \\ 0&0&1&1&0&0&0 \\ 0&0&0&0&0&0&0 \\ 0&0&0&0&0&0&0 \end{bmatrix}.
-$$
+**Phép giãn** (dilation) mở rộng vùng trắng. Pixel ra là trắng khi có ít nhất một pixel thuộc $B$ là trắng.
 
-Chỉ hai vị trí đặt được trọn ô vuông $3 \times 3$ vào khối trắng. Đốm biến mất vì quanh nó toàn số 0. Giãn kết quả này bằng cùng $B$ được lại đúng khối $4 \times 3$, còn đốm không quay lại.
-
-### Định nghĩa trên ảnh xám
-
-Với ảnh xám $f$, "nằm trọn trong $A$" được thay bằng giá trị nhỏ nhất, "chạm vào $A$" được thay bằng giá trị lớn nhất:
+Phép này lấp các lỗ nhỏ hơn $B$ và nối các đoạn bị đứt. Đổi lại, mọi vật đều dày thêm một lớp, kể cả đốm nhiễu.
 
 $$
-(f \ominus B)(x, y) = \min_{(i, j) \in B} f(x + i, y + j), \qquad (f \oplus B)(x, y) = \max_{(i, j) \in B} f(x - i, y - j).
+(f \oplus B)(x, y) = \max_{(i, j) \in B} f(x - i,\ y - j).
 $$
 
-Trên ảnh chỉ có hai giá trị 0 và 255, min bằng 255 đúng khi mọi pixel trong $B$ đều trắng, nên hai định nghĩa trùng nhau. Dấu trừ trong phép giãn đến từ $a + b = z$, tức là $a = z - b$. Với phần tử đối xứng qua tâm, như ba hình ở trên, dấu này không làm thay đổi kết quả.
+Dấu trừ không làm thay đổi kết quả khi $B$ đối xứng qua tâm, như ba phần tử ở hình 1.
 
-**Ví dụ.** Một hàng pixel, $B$ gồm ba ô ngang, ở hai đầu chỉ lấy các pixel nằm trong ảnh:
+![Hình 2: phép co và phép giãn với B là hình vuông 3×3. Ô xanh là pixel trắng của ảnh. Ô nhạt có viền đứt là phần bị mất sau khi co, ô cam là phần thêm vào sau khi giãn.](figures/morphology-basic.png)
 
-| Vị trí | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|---|
+**Ví dụ trên ảnh xám.** Một hàng pixel có một đỉnh sáng $80$ và một điểm tối $2$, $B$ gồm ba ô ngang. Ở hai đầu chỉ lấy các pixel nằm trong ảnh:
+
 | $f$ | 10 | 12 | 80 | 11 | 13 | 12 | 2 | 11 | 12 |
-| co (min) | 10 | 10 | 11 | 11 | 11 | 2 | 2 | 2 | 11 |
-| giãn (max) | 12 | 80 | 80 | 80 | 13 | 13 | 12 | 12 | 12 |
-
-Phép co làm mất đỉnh sáng $80$ nhưng lan rộng điểm tối $2$. Phép giãn thì ngược lại.
-
-## Phép mở và phép đóng
-
-### Định nghĩa
-
-Co và giãn đều làm đổi kích thước đối tượng. Thực hiện lần lượt cả hai thì kích thước được trả lại gần như cũ. **Phép mở** (opening) là co rồi giãn, **phép đóng** (closing) là giãn rồi co:
-
-$$
-A \circ B = (A \ominus B) \oplus B, \qquad A \bullet B = (A \oplus B) \ominus B.
-$$
-
-Phép mở xóa các phần trắng không chứa nổi $B$. Phép đóng lấp các phần đen không chứa nổi $B$. Áp dụng cho hàng pixel ở trên:
-
-| Vị trí | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
+| Co | 10 | 10 | 11 | 11 | 11 | 2 | 2 | 2 | 11 |
+| Giãn | 12 | 80 | 80 | 80 | 13 | 13 | 12 | 12 | 12 |
+
+Phép co xóa đỉnh $80$ nhưng làm điểm tối $2$ rộng ra. Phép giãn thì ngược lại.
+
+## Phép mở
+
+**Phép mở** (opening) là co rồi giãn với cùng phần tử cấu trúc:
+
+$$
+f \circ B = (f \ominus B) \oplus B.
+$$
+
+Nó dùng để xóa đốm trắng mà không làm vật nhỏ đi. Phép co xóa hẳn những vùng không chứa nổi $B$. Những vùng còn lại bị mỏng đi một lớp, và phép giãn trả lại lớp đó. Góc nhọn và những chỗ hẹp hơn $B$ thì không được trả lại, nên vật có thể bị bo góc.
+
+## Phép đóng
+
+**Phép đóng** (closing) là giãn rồi co với cùng phần tử cấu trúc:
+
+$$
+f \bullet B = (f \oplus B) \ominus B.
+$$
+
+Nó dùng để lấp lỗ đen và nối khe hẹp mà không làm vật to ra. Phép giãn lấp kín những lỗ không chứa nổi $B$. Những vùng trắng dày thêm một lớp, và phép co bỏ lớp đó đi.
+
+![Hình 3: hàng trên là phép mở, đốm trắng biến mất ở bước co và không quay lại. Hàng dưới là phép đóng, lỗ đen được lấp ở bước giãn và không mở ra lại.](figures/morphology-open-close.png)
+
+**Ví dụ trên ảnh xám.** Cùng hàng pixel ở trên:
+
 | $f$ | 10 | 12 | 80 | 11 | 13 | 12 | 2 | 11 | 12 |
-| mở | 10 | 11 | 11 | 11 | 11 | 11 | 2 | 11 | 11 |
-| đóng | 12 | 12 | 80 | 13 | 13 | 12 | 12 | 12 | 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| Mở | 10 | 11 | **11** | 11 | 11 | 11 | 2 | 11 | 11 |
+| Đóng | 12 | 12 | 80 | 13 | 13 | 12 | **12** | 12 | 12 |
 
-Phép mở cắt đỉnh $80$ và giữ nguyên chỗ trũng $2$. Phép đóng lấp chỗ trũng thành $12$ và giữ đỉnh.
+Phép mở cắt đỉnh $80$ và giữ điểm tối. Phép đóng lấp điểm tối $2$ và giữ đỉnh.
 
-### Tính chất
+### Tính chất của phép mở và phép đóng
 
-**Mở không lớn hơn ảnh gốc, đóng không nhỏ hơn.** Lấy $z \in A \circ B$. Theo định nghĩa phép giãn, $z = a + b$ với $a \in A \ominus B$ và $b \in B$. Vì $a \in A \ominus B$ nên $B_a \subseteq A$, do đó $z = a + b \in A$. Vậy $A \circ B \subseteq A$. Với phép đóng, lấy $a \in A$: mọi điểm $a + b$ đều thuộc $A \oplus B$, tức là $B_a \subseteq A \oplus B$, nên $a \in A \bullet B$. Trên ảnh xám hai tính chất này là $f \circ B \le f \le f \bullet B$ tại mọi pixel.
+- Phép mở chỉ bớt đi, phép đóng chỉ thêm vào: $f \circ B \le f \le f \bullet B$ tại mọi pixel.
+- Làm lại lần thứ hai với cùng $B$ không đổi gì thêm: $(f \circ B) \circ B = f \circ B$, và phép đóng cũng vậy. Muốn tác động mạnh hơn thì phải tăng cỡ của $B$.
+- Mở vùng trắng tương đương với đóng vùng đen. Với $B$ đối xứng, đóng $f$ bằng cách lấy âm bản, mở, rồi lấy âm bản lần nữa.
 
-**Lũy đẳng.** $(A \circ B) \circ B = A \circ B$ và $(A \bullet B) \bullet B = A \bullet B$. Chạy phép mở lần thứ hai với cùng $B$ không đổi gì thêm. Muốn tác động mạnh hơn thì phải tăng kích thước $B$.
+## Dọn ảnh đồng xu
 
-**Đối ngẫu.** Ký hiệu $A^c$ là phần bù (các pixel đen) và $\hat{B} = \{-b : b \in B\}$. Một điểm $z$ không thuộc $A \ominus B$ khi có $b \in B$ sao cho $z + b \in A^c$, tức là $z = c + (-b)$ với $c \in A^c$. Do đó
-
-$$
-(A \ominus B)^c = A^c \oplus \hat{B}, \qquad (A \circ B)^c = A^c \bullet \hat{B}.
-$$
-
-Đẳng thức thứ hai có được khi áp dụng đẳng thức thứ nhất (và dạng tương ứng cho phép giãn) hai lần. Co vùng trắng cũng là giãn vùng đen. Với $B$ đối xứng trên ảnh `uint8`: đóng $f$ bằng $255$ trừ đi kết quả mở ảnh âm bản $255 - f$.
-
-### Dọn ảnh đồng xu
-
-Ảnh cần cả hai việc: xóa đốm (mở) và lấp lỗ (đóng). Dùng phần tử elip $5 \times 5$ và đo số vùng trắng cùng số pixel lỗ, tức là pixel đen bị vùng trắng bao kín:
+Ảnh đồng xu sau phân ngưỡng cần cả hai việc: lấp lỗ bằng phép đóng và xóa đốm bằng phép mở. Dùng phần tử elip $5 \times 5$ và đếm số vùng trắng cùng số pixel nằm trong lỗ:
 
 | Cách làm | Số vùng trắng | Số pixel lỗ |
 |---|---|---|
-| Ảnh sau phân ngưỡng | 32 | 1830 |
+| Sau phân ngưỡng | 32 | 1830 |
 | Chỉ mở | 30 | 839 |
 | Chỉ đóng | 29 | 0 |
 | Mở rồi đóng | 27 | 626 |
-| Đóng rồi mở | 24 | 0 |
+| Đóng rồi mở | **24** | **0** |
 
-![Hình 1: ảnh đồng xu sau phân ngưỡng, sau phép đóng, và sau đóng rồi mở. Lỗ trong đồng xu được lấp, đốm trên nền bị xóa.](figures/morphology-clean.png)
+![Hình 4: ảnh đồng xu sau phân ngưỡng, sau phép đóng, và sau đóng rồi mở. Hàng dưới phóng to vùng trong khung cam.](figures/morphology-clean.png)
 
-Thứ tự có ảnh hưởng. Nếu mở trước, phép co làm các lỗ rộng ra, một số chỗ mỏng trên đồng xu đứt rời, và phép đóng sau đó không nối lại được hết. Đóng trước thì lỗ được lấp khi đồng xu còn nguyên, sau đó phép mở chỉ còn phải xóa đốm. Kết quả có đúng 24 vùng trắng. Thứ tự này phù hợp với ảnh đang xét; ảnh có đốm nhiễu dày sát nhau thì đóng trước có thể dính các đốm thành mảng lớn.
+Đóng rồi mở cho đúng 24 vùng, bằng số đồng xu, và không còn lỗ. Thứ tự ngược lại kém hơn vì phép mở làm các lỗ trong đồng xu rộng ra trước, và phép đóng sau đó không lấp lại được hết. Với ảnh có nhiều đốm nhiễu nằm sát nhau thì nên mở trước, nếu không phép đóng sẽ nối các đốm thành mảng lớn.
 
 ## Chọn phần tử cấu trúc
 
-Phép mở giữ một pixel trắng khi có một vị trí đặt $B$ nằm trọn trong vùng trắng và phủ lên pixel đó. Tiêu chuẩn này dựa trên **hình dạng**, không dựa trên diện tích. Bảng sau cho số pixel còn lại của bốn đối tượng sau phép mở:
-
-| Đối tượng (số pixel) | Vuông $3$ | Vuông $5$ | Vuông $7$ | Chữ thập $3$ |
-|---|---|---|---|---|
-| Đốm $1 \times 1$ (1) | 0 | 0 | 0 | 0 |
-| Khối $5 \times 5$ (25) | 25 | 25 | 0 | 21 |
-| Đường $1 \times 13$ (13) | 0 | 0 | 0 | 0 |
-| Đĩa elip $9 \times 9$ (57) | 55 | 49 | 49 | 53 |
-
-Đường thẳng mảnh có 13 pixel bị xóa ngay ở cỡ $3$, trong khi khối đặc 25 pixel còn nguyên tới cỡ $5$. Hình của $B$ cũng quyết định phần nào bị gọt: hình vuông gọt cung tròn của đĩa, chữ thập gọt bốn góc của khối vuông. Đối tượng tròn thường dùng phần tử elip, đối tượng có cạnh thẳng ngang dọc dùng hình chữ nhật, và muốn giữ riêng các đường ngang thì dùng phần tử $1 \times k$.
-
-Kích thước được chọn theo hai giới hạn: lớn hơn lỗi cần xóa, nhỏ hơn đối tượng và khoảng cách giữa các đối tượng. Trên ảnh đồng xu, đóng rồi mở bằng elip cỡ $k$:
+**Cỡ** phải lớn hơn lỗi cần sửa, nhỏ hơn vật cần giữ và nhỏ hơn khoảng cách giữa các vật. Kết quả đóng rồi mở với phần tử elip cỡ $k$:
 
 | $k$ | 3 | 5 | 7 | 9 | 15 |
 |---|---|---|---|---|---|
 | Số vùng trắng | 24 | 24 | 24 | 23 | 21 |
 | Số pixel lỗ | 231 | 0 | 0 | 0 | 0 |
 
-Cỡ $3$ chưa lấp hết lỗ. Từ cỡ $9$, phép đóng bắt đầu nối hai đồng xu gần nhau, nơi hẹp nhất chỉ cách khoảng 8 pixel. Ta chọn $5$.
+Cỡ 3 chưa lấp hết lỗ. Từ cỡ 9, phép đóng nối hai đồng xu nằm gần nhau thành một. Ta chọn 5.
 
-## Gradient, top-hat và black-hat
+**Hình dạng** nên giống vật cần giữ:
 
-Lấy hiệu giữa các phép trên cho ba công cụ hay dùng.
+- Elip cho vật tròn.
+- Hình chữ nhật cho vật có cạnh thẳng ngang dọc.
+- Một hàng $1 \times k$ để chỉ giữ các đường ngang, một cột $k \times 1$ để chỉ giữ các đường dọc.
 
-**Gradient hình thái** là $(f \oplus B) - (f \ominus B)$, tức max trừ min trong lân cận. Nó lớn ở nơi độ sáng thay đổi, giống độ lớn gradient trong bài phát hiện cạnh, nhưng không cho biết hướng. Trên ảnh nhị phân, gradient là một dải viền bao quanh đối tượng. Nếu chỉ cần lớp pixel ngoài cùng nằm bên trong đối tượng thì lấy **biên** $\beta(A) = A - (A \ominus B)$.
+Phép mở xét hình dạng chứ không xét diện tích. Với phần tử vuông $3 \times 3$, một đường thẳng dày 1 pixel, dài 13 pixel bị xóa hoàn toàn, còn một khối $3 \times 3$ chỉ có 9 pixel được giữ nguyên.
 
-**Top-hat** là $f - (f \circ B)$. Khi $B$ lớn hơn các đối tượng sáng, phép mở xóa hết chúng và còn lại nền. Trừ đi thì được các đối tượng trên nền gần bằng 0. Đây là một cách khác để xử lý ánh sáng không đều của bài trước, với ước lượng nền lấy từ phép mở thay cho lọc Gaussian. Đường kính đồng xu lớn nhất khoảng 63 pixel, nên ta dùng elip cỡ $101$: top-hat rồi Otsu, sau đó đóng rồi mở cỡ $5$. Code bên dưới cho kết quả 24 vùng. Với cỡ $31$, nhỏ hơn đồng xu, phép mở giữ phần giữa đồng xu lại trong ước lượng nền. Kết quả vẫn đếm được 24 vùng nhưng nhiều đồng xu bị khuyết, nên số vùng đúng chưa đủ để kết luận mặt nạ đúng.
+## Các phép ghép khác
 
-**Black-hat** là $(f \bullet B) - f$, làm nổi các chi tiết tối nhỏ hơn $B$ trên nền sáng, ví dụ chữ trên trang giấy chụp bị bóng.
+### Gradient hình thái
 
-![Hình 2: biên của các đồng xu, ảnh nền ước lượng bằng phép mở cỡ 101, và ảnh top-hat có nền gần đen đều.](figures/morphology-tophat.png)
+**Gradient hình thái** là hiệu của ảnh giãn và ảnh co. Nó cho đường viền của vật trên ảnh nhị phân, và cho biết nơi mức xám thay đổi mạnh trên ảnh xám:
 
-## Xử lý biên
+$$
+(f \oplus B) - (f \ominus B).
+$$
 
-Ở mép ảnh, một phần của $B$ nằm ngoài. OpenCV mặc định coi phần ngoài là $255$ khi co và $0$ khi giãn. Vì $\min(v, 255) = v$ và $\max(v, 0) = v$, các pixel giả này không bao giờ được chọn, và kết quả ở mép là min hoặc max của những pixel thật.
+Khác với gradient trong bài Phát hiện cạnh, nó không cho biết hướng của cạnh.
+
+### Top-hat và black-hat
+
+**Top-hat** là ảnh gốc trừ đi ảnh mở. Nó lấy ra các vật sáng nhỏ hơn $B$ và bỏ phần nền thay đổi chậm:
+
+$$
+f - (f \circ B).
+$$
+
+Khi $B$ lớn hơn mọi vật, phép mở xóa hết vật và chỉ còn nền, nên hiệu là các vật trên nền gần bằng $0$. Đây là cách thứ ba để xử lý ánh sáng không đều, bên cạnh hai cách ở bài trước. Trên ảnh `coins`, top-hat với elip cỡ $101$, rồi Otsu, rồi đóng và mở cỡ $5$ cũng cho 24 vùng.
+
+**Black-hat** là ảnh đóng trừ đi ảnh gốc, $(f \bullet B) - f$. Nó lấy ra các vật tối nhỏ hơn $B$ trên nền sáng, như chữ trên trang giấy có bóng.
+
+![Hình 5: gradient hình thái của ảnh đồng xu đã dọn, nền ước lượng bằng phép mở cỡ 101, và kết quả top-hat có nền gần đen đều.](figures/morphology-tophat.png)
 
 ## Code Python
 
@@ -236,6 +239,7 @@ def closing(f, B):
 - `sliding_window_view(padded, B.shape)`: mảng `(cao, rộng, k, k)`, mỗi vị trí là một cửa sổ.
 - `windows[..., mặt_nạ]`: `...` giữ hai chiều đầu, mặt nạ bool chỉ lấy các ô thuộc $B$, được mảng `(cao, rộng, số_ô)`.
 - `B[::-1, ::-1]`: lật $B$ qua tâm, ứng với dấu trừ trong định nghĩa phép giãn.
+- `border`: giá trị của phần nằm ngoài ảnh, $255$ khi co và $0$ khi giãn. Hai giá trị này không bao giờ thắng khi lấy min hoặc max, nên kết quả ở mép chỉ phụ thuộc các pixel thật. OpenCV cũng làm vậy.
 - `reduce` là hàm được truyền vào như một tham số: `np.min` hoặc `np.max`.
 
 ### Ví dụ một chiều
@@ -342,15 +346,15 @@ for k in [3, 5, 7, 9, 15]:
     B = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
     print(f"k={k:<3}", count(opening(closing(binary, B), B)))
 
-shapes = {name: np.zeros((15, 19), np.uint8) for name in ["đốm", "khối", "đường", "đĩa"]}
+shapes = {name: np.zeros((15, 19), np.uint8) for name in ["đốm", "khối 3", "khối 5", "đường"]}
 shapes["đốm"][7, 9] = 255
-shapes["khối"][5:10, 7:12] = 255
+shapes["khối 3"][6:9, 8:11] = 255
+shapes["khối 5"][5:10, 7:12] = 255
 shapes["đường"][7, 3:16] = 255
-shapes["đĩa"][3:12, 5:14] = 255 * cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
 
 kernels = [cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)) for k in [3, 5, 7]] + [cross]
 for name, s in shapes.items():
-    print(f"{name:<6}", [int((opening(s, B) > 0).sum()) for B in kernels])
+    print(f"{name:<6}", int((s > 0).sum()), "->", [int((opening(s, B) > 0).sum()) for B in kernels])
 ```
 
 Kết quả:
@@ -361,20 +365,19 @@ k=5   (24, 0)
 k=7   (24, 0)
 k=9   (23, 0)
 k=15  (21, 0)
-đốm    [0, 0, 0, 0]
-khối   [25, 25, 0, 21]
-đường  [0, 0, 0, 0]
-đĩa    [55, 49, 49, 53]
+đốm    1 -> [0, 0, 0, 0]
+khối 3 9 -> [9, 0, 0, 5]
+khối 5 25 -> [25, 25, 0, 21]
+đường  13 -> [0, 0, 0, 0]
 ```
 
-- `shapes["khối"][5:10, 7:12] = 255`: tô trắng hàng 5 đến 9, cột 7 đến 11.
+- Mỗi dòng cuối ghi số pixel ban đầu và số pixel còn lại sau phép mở với phần tử vuông cỡ 3, 5, 7 và chữ thập cỡ 3.
+- `shapes["khối 5"][5:10, 7:12] = 255`: tô trắng hàng 5 đến 9, cột 7 đến 11.
 
-### Biên và top-hat
+### Gradient và top-hat
 
 ```python
-boundary = clean - erode(clean, square)
 gradient = dilate(img, square) - erode(img, square)
-print("số pixel biên:", int((boundary > 0).sum()))
 print("gradient khớp:", np.array_equal(gradient, cv2.morphologyEx(img, cv2.MORPH_GRADIENT, square)))
 
 for k in [31, 101]:
@@ -388,13 +391,12 @@ for k in [31, 101]:
 Kết quả:
 
 ```text
-số pixel biên: 4245
 gradient khớp: True
 top-hat k=31   24 vùng, 35319 pixel trắng
 top-hat k=101  24 vùng, 38389 pixel trắng
 ```
 
-- `clean - erode(clean, square)`: phép trừ không bị tràn số vì ảnh co luôn nhỏ hơn hoặc bằng ảnh gốc. Với `gradient` cũng vậy.
+- `dilate(...) - erode(...)`: phép trừ trên `uint8` không bị tràn vì ảnh giãn luôn lớn hơn hoặc bằng ảnh co.
 - Với $k$ lớn, hàm `erode` tự viết ở trên tốn bộ nhớ vì gom cả $k^2$ giá trị, nên đoạn top-hat dùng OpenCV.
 
 ## Dễ nhầm

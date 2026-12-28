@@ -1,7 +1,7 @@
 ---
 title: 'Phân ngưỡng ảnh: Otsu và ngưỡng thích nghi'
 date: '2026-12-28'
-summary: Chọn ngưỡng bằng phương pháp Otsu, lý do một ngưỡng chung thất bại khi ánh sáng không đều, ngưỡng thích nghi và chuẩn hóa ánh sáng, đo trên ảnh đồng xu.
+summary: Phân ngưỡng là gì, chọn ngưỡng tự động bằng phương pháp Otsu, ngưỡng thích nghi và chuẩn hóa ánh sáng cho ảnh chiếu sáng không đều, áp dụng trên ảnh đồng xu.
 lessons:
 - thresholding
 tags:
@@ -14,176 +14,113 @@ lang: vi
 
 > **Bài này trả lời:** làm sao quyết định pixel nào thuộc đối tượng, pixel nào thuộc nền?
 >
-> **Nên đọc trước:** Ảnh số, Làm trơn ảnh.
+> **Nên đọc trước:** Ảnh số, Biến đổi mức xám và histogram, Lọc không gian.
 
-## Phân ngưỡng toàn cục
+## Phân ngưỡng
 
-Các phép xử lý ở những bài trước, như làm trơn, phát hiện cạnh hay lọc trong miền tần số, đều nhận vào một ảnh và trả về một ảnh. Để đếm hoặc đo một vật, ta cần thêm một quyết định cho từng pixel: nó thuộc **đối tượng** (foreground) hay thuộc **nền** (background).
-
-Cách đơn giản nhất là **phân ngưỡng** (thresholding). Chọn một số $t$, rồi từ ảnh xám $f(x, y)$ tạo ảnh nhị phân $g(x, y)$:
+**Phân ngưỡng** (thresholding) chia các pixel của ảnh thành hai nhóm, **đối tượng** (foreground) và **nền** (background), bằng cách so mức xám của mỗi pixel với một ngưỡng $t$:
 
 $$
 g(x, y) = \begin{cases} 255 & \text{nếu } f(x, y) > t, \\ 0 & \text{nếu } f(x, y) \le t. \end{cases}
 $$
 
-Pixel trắng (255) được xem là đối tượng, pixel đen là nền. Khi đối tượng tối hơn nền thì ta đảo hai giá trị 255 và 0. Ngưỡng $t$ dùng chung cho mọi pixel nên cách này gọi là phân ngưỡng **toàn cục**.
+Ảnh ra chỉ có hai giá trị nên gọi là **ảnh nhị phân**. Pixel trắng là đối tượng, pixel đen là nền.
+
+Phép này dùng để tách vật ra khỏi nền khi hai phần có độ sáng khác nhau, như chữ trên giấy, tế bào trên lam kính hay linh kiện trên băng chuyền. Sau khi tách, ta mới đếm và đo từng vật được.
 
 **Ví dụ.** Với $t = 100$:
 
 $$
-f = \begin{bmatrix} 52 & 60 & 180 \\ 58 & 170 & 175 \\ 55 & 100 & 101 \end{bmatrix} \quad\Rightarrow\quad g = \begin{bmatrix} 0 & 0 & 255 \\ 0 & 255 & 255 \\ 0 & 0 & 255 \end{bmatrix}.
+f = \begin{bmatrix} 52 & 60 & 180 \\ 58 & 170 & 175 \\ 55 & 100 & 101 \end{bmatrix} \quad\longrightarrow\quad g = \begin{bmatrix} 0 & 0 & 255 \\ 0 & 255 & 255 \\ 0 & 0 & 255 \end{bmatrix}.
 $$
 
-Pixel có giá trị đúng bằng $100$ thuộc nền, vì điều kiện là lớn hơn hẳn $t$.
-
-## Chọn ngưỡng từ histogram
-
-Trong bài này và hai bài sau, ta dùng ảnh `coins` của scikit-image: 24 đồng xu sáng trên nền tối, cỡ $384 \times 303$. Mục tiêu cuối cùng là đếm và đo từng đồng xu.
-
-Để chọn $t$, ta nhìn vào histogram, tức là số pixel $n_i$ ứng với mỗi mức xám $i$ từ $0$ đến $L - 1 = 255$. Nếu đối tượng và nền có độ sáng khác nhau rõ rệt thì histogram có hai đỉnh, và ngưỡng nên nằm ở vùng trũng giữa hai đỉnh. Nếu chọn bằng mắt thì với mỗi ảnh mới ta lại phải xem histogram. Đỉnh cũng thường gồ ghề nên "vùng trũng" không xác định rõ. Ta cần một tiêu chí tính được bằng số.
+Bài này và hai bài sau dùng chung ảnh `coins` gồm 24 đồng xu sáng trên nền tối. Mục tiêu cuối cùng là đếm và đo từng đồng xu. Việc đầu tiên là chọn $t$.
 
 ## Phương pháp Otsu
 
-Phương pháp Otsu thử mọi ngưỡng $t$, chấm điểm cách chia do mỗi ngưỡng tạo ra, rồi lấy ngưỡng có điểm cao nhất. Nó chỉ cần histogram.
+**Phương pháp Otsu** tự động chọn ngưỡng sao cho hai nhóm pixel tạo ra tách xa nhau nhất. Nó dùng khi histogram của ảnh có hai đỉnh, một của nền và một của đối tượng. Ngưỡng tìm được nằm giữa hai đỉnh.
 
-### Hai lớp và phương sai giữa hai lớp
+### Công thức Otsu
 
-Gọi $p_i = n_i / (MN)$ là tỉ lệ pixel có mức xám $i$, với $M$ và $N$ là chiều rộng và chiều cao của ảnh. Ngưỡng $t$ chia các mức xám thành lớp $C_0 = \{0, \dots, t\}$ và lớp $C_1 = \{t + 1, \dots, L - 1\}$.
-
-**Trọng số** $\omega_k$ của lớp $k \in \{0, 1\}$ là tỉ lệ pixel thuộc lớp đó, **trung bình** $\mu_k$ là mức xám trung bình và $\sigma_k^2$ là phương sai bên trong lớp:
+Ngưỡng $t$ chia ảnh thành nhóm $0$ (mức xám không quá $t$) và nhóm $1$ (mức xám lớn hơn $t$). Độ tách của hai nhóm được đo bằng **phương sai giữa hai lớp**:
 
 $$
-\omega_k = \sum_{i \in C_k} p_i, \qquad \mu_k = \frac{1}{\omega_k}\sum_{i \in C_k} i\,p_i, \qquad \sigma_k^2 = \frac{1}{\omega_k}\sum_{i \in C_k} (i - \mu_k)^2\,p_i.
+\sigma_B^2(t) = \omega_0\,\omega_1\,(\mu_0 - \mu_1)^2,
 $$
 
-Cả ba đại lượng đều phụ thuộc $t$. Cho cả ảnh, gọi $\mu_T = \sum_i i\,p_i$ là trung bình và $\sigma_T^2 = \sum_i (i - \mu_T)^2 p_i$ là **phương sai toàn phần**. Hai số này không phụ thuộc $t$.
+trong đó $\omega_0, \omega_1$ là tỉ lệ pixel thuộc mỗi nhóm và $\mu_0, \mu_1$ là mức xám trung bình của mỗi nhóm.
 
-Một cách chia tốt cần mỗi lớp có các giá trị gần nhau và hai lớp cách xa nhau. Hai yêu cầu này được đo bằng **phương sai trong lớp** $\sigma_W^2$ và **phương sai giữa hai lớp** $\sigma_B^2$:
+- $(\mu_0 - \mu_1)^2$ lớn khi hai nhóm có độ sáng khác nhau nhiều.
+- $\omega_0\,\omega_1$ lớn khi hai nhóm có số pixel gần bằng nhau, và gần $0$ khi một nhóm chỉ có vài pixel. Thừa số này ngăn việc chọn một ngưỡng chỉ tách ra vài pixel quá sáng hoặc quá tối.
 
-$$
-\sigma_W^2 = \omega_0\sigma_0^2 + \omega_1\sigma_1^2, \qquad \sigma_B^2 = \omega_0(\mu_0 - \mu_T)^2 + \omega_1(\mu_1 - \mu_T)^2.
-$$
+Ngưỡng Otsu là giá trị của $t$ làm $\sigma_B^2(t)$ lớn nhất.
 
-Ngưỡng Otsu là
+### Thuật toán Otsu
 
-$$
-t^* = \arg\max_t \ \sigma_B^2(t),
-$$
+1. Tính tỉ lệ pixel $p_i$ ở mỗi mức xám $i$ từ histogram.
+2. Với mỗi $t$ từ $0$ tới $255$, tính $\omega_0, \omega_1, \mu_0, \mu_1$ rồi tính $\sigma_B^2(t)$.
+3. Chọn $t$ có $\sigma_B^2(t)$ lớn nhất.
+4. Phân ngưỡng ảnh bằng $t$ đó.
 
-nghĩa là giá trị của $t$ làm $\sigma_B^2(t)$ lớn nhất.
-
-### Phân tích phương sai toàn phần
-
-Công thức trên chỉ nhắc tới yêu cầu "hai lớp cách xa nhau". Yêu cầu còn lại được thỏa cùng lúc nhờ đẳng thức $\sigma_T^2 = \sigma_W^2 + \sigma_B^2$.
-
-Để chứng minh, trong lớp $k$ ta viết $i - \mu_T = (i - \mu_k) + (\mu_k - \mu_T)$, rồi khai triển bình phương:
+**Ví dụ.** Ảnh $2 \times 4$:
 
 $$
-\sum_{i \in C_k} (i - \mu_T)^2 p_i = \sum_{i \in C_k} (i - \mu_k)^2 p_i + 2(\mu_k - \mu_T)\sum_{i \in C_k} (i - \mu_k)\,p_i + (\mu_k - \mu_T)^2 \sum_{i \in C_k} p_i.
+f = \begin{bmatrix} 1 & 1 & 7 & 7 \\ 1 & 2 & 6 & 7 \end{bmatrix}
 $$
 
-Số hạng đầu bằng $\omega_k\sigma_k^2$. Số hạng giữa bằng $0$, vì $\sum_{i \in C_k} (i - \mu_k)p_i = \omega_k\mu_k - \mu_k\omega_k = 0$. Số hạng cuối bằng $\omega_k(\mu_k - \mu_T)^2$. Cộng kết quả của hai lớp được $\sigma_T^2 = \sigma_W^2 + \sigma_B^2$.
+| $t$ | Nhóm 0 | Nhóm 1 | $\omega_0$ | $\omega_1$ | $\mu_0$ | $\mu_1$ | $\sigma_B^2$ |
+|---|---|---|---|---|---|---|---|
+| 1 | 1, 1, 1 | 2, 6, 7, 7, 7 | $0{,}375$ | $0{,}625$ | $1$ | $5{,}8$ | $5{,}4$ |
+| 2 đến 5 | 1, 1, 1, 2 | 6, 7, 7, 7 | $0{,}5$ | $0{,}5$ | $1{,}25$ | $6{,}75$ | $\mathbf{7{,}56}$ |
+| 6 | 1, 1, 1, 2, 6 | 7, 7, 7 | $0{,}625$ | $0{,}375$ | $2{,}2$ | $7$ | $5{,}4$ |
 
-Vì $\sigma_T^2$ cố định, $\sigma_B^2$ tăng bao nhiêu thì $\sigma_W^2$ giảm bấy nhiêu. Ngưỡng làm $\sigma_B^2$ lớn nhất cũng làm $\sigma_W^2$ nhỏ nhất.
+Các ngưỡng từ 2 đến 5 cho cùng một cách chia và đạt giá trị lớn nhất. Ta lấy ngưỡng nhỏ nhất, $t = 2$.
 
-Để tính và để phân tích, ta rút gọn $\sigma_B^2$ thêm một bước. Ta có $\omega_0 + \omega_1 = 1$ và $\mu_T = \omega_0\mu_0 + \omega_1\mu_1$. Do đó
+![Hình 1: ảnh coins, histogram cùng đường phương sai giữa hai lớp đạt đỉnh tại t = 107, và ảnh sau khi phân ngưỡng.](figures/thresholding-otsu.png)
 
-$$
-\mu_0 - \mu_T = (1 - \omega_0)\mu_0 - \omega_1\mu_1 = \omega_1(\mu_0 - \mu_1), \qquad \mu_1 - \mu_T = -\omega_0(\mu_0 - \mu_1).
-$$
+### Liên hệ với phương sai trong mỗi lớp
 
-Thay vào định nghĩa:
-
-$$
-\sigma_B^2 = \omega_0\omega_1^2(\mu_0 - \mu_1)^2 + \omega_1\omega_0^2(\mu_0 - \mu_1)^2 = \omega_0\omega_1(\omega_1 + \omega_0)(\mu_0 - \mu_1)^2 = \omega_0\,\omega_1\,(\mu_0 - \mu_1)^2.
-$$
-
-Thừa số $(\mu_0 - \mu_1)^2$ lớn khi trung bình hai lớp cách xa nhau. Thừa số $\omega_0\omega_1$ lớn nhất khi mỗi lớp chiếm một nửa số pixel và gần $0$ khi một lớp rất nhỏ.
-
-### Ví dụ tính tay
-
-Cho ảnh $2 \times 4$:
+Một cách chia tốt còn cần các pixel trong cùng nhóm có mức xám gần nhau, tức là phương sai trong mỗi nhóm nhỏ. Otsu thỏa luôn yêu cầu này. Gọi $\sigma_0^2, \sigma_1^2$ là phương sai của mỗi nhóm, $\mu_T$ và $\sigma_T^2$ là trung bình và phương sai của cả ảnh, ta có
 
 $$
-f = \begin{bmatrix} 1 & 1 & 7 & 7 \\ 1 & 2 & 6 & 7 \end{bmatrix}.
+\sigma_T^2 = \underbrace{\omega_0\sigma_0^2 + \omega_1\sigma_1^2}_{\text{trong lớp}} + \underbrace{\omega_0\,\omega_1\,(\mu_0 - \mu_1)^2}_{\text{giữa hai lớp}}.
 $$
 
-Ta có $p_1 = p_7 = 3/8$, $p_2 = p_6 = 1/8$ và $\mu_T = 4$.
+Đẳng thức này có được bằng cách viết $i - \mu_T = (i - \mu_k) + (\mu_k - \mu_T)$ cho mỗi mức xám $i$ trong nhóm $k$, bình phương rồi lấy tổng có trọng số $p_i$. Số hạng chéo bằng $0$ vì tổng độ lệch quanh trung bình của nhóm bằng $0$.
 
-| $t$ | $\omega_0$ | $\mu_0$ | $\mu_1$ | $\sigma_B^2 = \omega_0\omega_1(\mu_0 - \mu_1)^2$ |
-|---|---|---|---|---|
-| $1$ | $0{,}375$ | $1$ | $5{,}8$ | $0{,}375 \cdot 0{,}625 \cdot 4{,}8^2 = 5{,}4$ |
-| $2$ đến $5$ | $0{,}5$ | $1{,}25$ | $6{,}75$ | $0{,}5 \cdot 0{,}5 \cdot 5{,}5^2 = 7{,}5625$ |
-| $6$ | $0{,}625$ | $2{,}2$ | $7$ | $0{,}625 \cdot 0{,}375 \cdot 4{,}8^2 = 5{,}4$ |
+$\sigma_T^2$ không phụ thuộc $t$. Do đó ngưỡng làm phần giữa hai lớp lớn nhất cũng làm phần trong lớp nhỏ nhất.
 
-Ở các ngưỡng còn lại có một lớp rỗng, ta quy ước $\sigma_B^2 = 0$. Giá trị lớn nhất là $7{,}5625$. Các mức $3, 4, 5$ không có pixel nào nên $t = 2, 3, 4, 5$ cho cùng một cách chia, và ta lấy giá trị nhỏ nhất $t^* = 2$.
+### Trường hợp Otsu cho kết quả kém
 
-Kiểm tra lại đẳng thức phương sai: $\sigma_T^2 = 7{,}75$, hai lớp $\{1,1,1,2\}$ và $\{6,7,7,7\}$ đều có phương sai $0{,}1875$, và $0{,}1875 + 7{,}5625 = 7{,}75$.
+**Ánh sáng không đều.** Ở hình 1, một mảng nền ở góc trên bên trái bị chuyển thành trắng. Nền ở góc này có mức xám trung bình khoảng $120$, còn nền ở góc dưới bên trái chỉ khoảng $69$. Ngưỡng $107$ nằm giữa hai giá trị đó nên cùng là nền mà chỗ thành trắng, chỗ thành đen. Hai mục tiếp theo trình bày hai cách xử lý trường hợp này.
 
-### Tính bằng tổng tích lũy
+**Đối tượng quá nhỏ.** Khi đối tượng chiếm tỉ lệ rất thấp, $\omega_0\omega_1$ gần $0$ nên ngưỡng tách đúng không được điểm cao. Lấy một ảnh $256 \times 256$ có nền quanh mức $150$ và một hình vuông tối quanh mức $40$:
 
-Tính lại $\mu_0, \mu_1$ từ đầu cho từng $t$ là lặp việc. Đặt
-
-$$
-\omega(t) = \sum_{i \le t} p_i, \qquad m(t) = \sum_{i \le t} i\,p_i.
-$$
-
-Khi đó $\omega_0 = \omega(t)$, $\mu_0 = m(t)/\omega(t)$ và $\mu_1 = (\mu_T - m(t))/(1 - \omega(t))$. Quy đồng:
-
-$$
-\mu_0 - \mu_1 = \frac{m(1 - \omega) - \omega(\mu_T - m)}{\omega(1 - \omega)} = \frac{m - \omega\,\mu_T}{\omega(1 - \omega)}.
-$$
-
-Thay vào $\sigma_B^2 = \omega(1 - \omega)(\mu_0 - \mu_1)^2$:
-
-$$
-\sigma_B^2(t) = \frac{\big(\mu_T\,\omega(t) - m(t)\big)^2}{\omega(t)\,\big(1 - \omega(t)\big)}.
-$$
-
-Hai mảng $\omega(t)$ và $m(t)$ là tổng tích lũy của $p_i$ và $i\,p_i$, tính một lần cho cả $256$ ngưỡng.
-
-## Trường hợp Otsu cho kết quả kém
-
-### Ánh sáng không đều
-
-Trên ảnh `coins`, Otsu cho $t^* = 107$.
-
-![Hình 1: ảnh coins, histogram cùng đường phương sai giữa hai lớp đạt đỉnh tại t = 107, và ảnh nhị phân có một mảng nền trắng lớn ở góc trên bên trái.](figures/thresholding-otsu.png)
-
-Góc trên bên trái của nền bị chuyển thành trắng. Lý do là ánh sáng: trong ô $60 \times 60$ ở góc này, các pixel nền có mức xám trung bình khoảng $120$, còn ở góc dưới bên trái chỉ khoảng $69$. Ngưỡng $107$ nằm giữa hai giá trị đó, nên cùng là nền mà chỗ thành đen, chỗ thành trắng. Vùng trắng lớn nhất trong kết quả gồm 8792 pixel, là mảng nền này cùng một đồng xu dính vào nó, trong khi một đồng xu bình thường chỉ khoảng 1000 đến 3000 pixel.
-
-### Đối tượng quá nhỏ
-
-Trường hợp thứ hai không liên quan tới ánh sáng. Lấy một ảnh $256 \times 256$ có nền quanh mức $150$, độ lệch chuẩn $10$, trên đó có một hình vuông tối quanh mức $40$. Ta đổi cạnh hình vuông rồi chạy Otsu:
-
-| Cạnh hình vuông | Tỉ lệ diện tích | $t^*$ | Số pixel bị xếp vào lớp tối |
+| Cạnh hình vuông | Tỉ lệ diện tích | Ngưỡng Otsu | Số pixel được xếp vào phần tối |
 |---|---|---|---|
-| 20 | $0{,}6\%$ | $148$ | 29039 |
-| 30 | $1{,}4\%$ | $72$ | 900 |
-| 60 | $5{,}5\%$ | $75$ | 3600 |
+| 60 | $5{,}5\%$ | $75$ | 3600, đúng bằng hình vuông |
+| 30 | $1{,}4\%$ | $72$ | 900, đúng bằng hình vuông |
+| 20 | $0{,}6\%$ | $148$ | 29039, gồm gần nửa phần nền |
 
-Với cạnh $20$, hình vuông chỉ có $400$ pixel nhưng lớp tối có hơn $29000$ pixel, tức là ngưỡng đã cắt ngang phần nền. So hai cách cắt trên cùng ảnh đó:
-
-| $t$ | Số pixel lớp tối | $\omega_0\omega_1$ | $\mu_1 - \mu_0$ | $\sigma_B^2$ |
-|---|---|---|---|---|
-| $95$ (tách đúng hình vuông) | 400 | $0{,}0061$ | $110{,}8$ | $74{,}5$ |
-| $148$ (cắt nền làm đôi) | 29039 | $0{,}247$ | $17{,}4$ | $74{,}9$ |
-
-Cách tách đúng có hai trung bình cách nhau rất xa nhưng $\omega_0\omega_1$ rất nhỏ. Cách cắt nền thì ngược lại và được điểm cao hơn một chút, nên Otsu chọn nó. Khi hình vuông còn nhỏ hơn nữa, điểm của cách tách đúng giảm tiếp.
-
-Với ảnh `coins`, đồng xu chiếm khoảng một phần ba diện tích nên lỗi ở đây đến từ ánh sáng.
+Với cạnh 20, Otsu chia đôi phần nền thay vì tách hình vuông.
 
 ## Ngưỡng thích nghi
 
-Vấn đề của ảnh `coins` là một số $t$ duy nhất không phù hợp cho mọi vị trí. **Ngưỡng thích nghi** (adaptive threshold) tính cho mỗi pixel một ngưỡng riêng từ vùng lân cận của nó:
+**Ngưỡng thích nghi** (adaptive threshold) dùng cho mỗi pixel một ngưỡng riêng, tính từ độ sáng của vùng xung quanh nó. Nó dùng cho ảnh chiếu sáng không đều, như trang giấy chụp bằng điện thoại có bóng tay.
 
 $$
-T(x, y) = m_b(x, y) - C, \qquad g(x, y) = \begin{cases} 255 & \text{nếu } f(x, y) > T(x, y), \\ 0 & \text{ngược lại.} \end{cases}
+T(x, y) = m_b(x, y) - C, \qquad g(x, y) = \begin{cases} 255 & \text{nếu } f(x, y) > T(x, y), \\ 0 & \text{ngược lại,} \end{cases}
 $$
 
-Ở đây $m_b(x, y)$ là trung bình của cửa sổ $b \times b$ có tâm tại $(x, y)$, với $b$ lẻ (tham số `blockSize`), và $C$ là một hằng số trừ bớt. Ánh sáng thay đổi chậm nên $m_b$ tăng giảm theo nó, còn $f - m_b$ cho biết pixel sáng hơn hay tối hơn xung quanh.
+trong đó $m_b(x, y)$ là trung bình của cửa sổ $b \times b$ quanh pixel và $C$ là một hằng số. Ở chỗ sáng $m_b$ lớn nên ngưỡng cao, ở chỗ tối $m_b$ nhỏ nên ngưỡng thấp.
 
-Với đối tượng sáng trên nền tối như ở đây, ta cần $C < 0$. Khi đó $T = m_b + \lvert C \rvert$, và pixel phải sáng hơn trung bình lân cận ít nhất chừng ấy mới được coi là đối tượng. Nếu để $C = 0$ thì ở vùng chỉ có nền, các pixel dao động quanh trung bình và khoảng một nửa số đó thành trắng.
+![Hình 2: mức xám dọc theo một hàng của ảnh coins. Ngưỡng Otsu là một đường ngang, ở bên trái nó ngang với mức của nền. Ngưỡng thích nghi giảm dần theo độ sáng nên cao hơn nền ở mọi chỗ.](figures/thresholding-profile.png)
+
+### Thuật toán ngưỡng thích nghi
+
+1. Với mỗi pixel, tính trung bình $m_b$ của cửa sổ $b \times b$ quanh nó.
+2. Tính ngưỡng $T = m_b - C$.
+3. Gán $255$ nếu pixel lớn hơn $T$, ngược lại gán $0$.
 
 **Ví dụ.** Cửa sổ $3 \times 3$ với $C = -20$:
 
@@ -191,56 +128,60 @@ $$
 \begin{bmatrix} 60 & 62 & 64 \\ 61 & 150 & 63 \\ 59 & 62 & 58 \end{bmatrix}, \qquad m_3 = \frac{639}{9} = 71, \qquad T = 71 + 20 = 91.
 $$
 
-Pixel ở tâm có $150 > 91$ nên thành trắng. Cộng $80$ vào cả chín giá trị, tức là chiếu sáng mạnh hơn, thì tâm là $230$ và $T = 171$: kết quả không đổi. Một ngưỡng toàn cục $t = 100$ chọn cho ảnh đầu sẽ biến cả cửa sổ thứ hai thành trắng.
+Pixel ở tâm có $150 > 91$ nên thành trắng. Nếu cả vùng sáng thêm 80 mức thì tâm là $230$, $T = 171$ và kết quả vẫn là trắng.
 
-Trọng số trong cửa sổ có thể đều nhau (`ADAPTIVE_THRESH_MEAN_C`) hoặc theo hàm Gauss (`ADAPTIVE_THRESH_GAUSSIAN_C`), khi đó pixel gần tâm ảnh hưởng nhiều hơn.
+### Chọn b và C
 
-Kích thước $b$ phải lớn hơn đối tượng. Nếu cửa sổ nằm gọn bên trong một đồng xu thì $m_b$ xấp xỉ độ sáng của chính đồng xu, và phần giữa đồng xu không còn sáng hơn xung quanh. Cửa sổ quá lớn thì $m_b$ gần như không đổi trên cả ảnh và phương pháp trở lại thành ngưỡng toàn cục. Đường kính đồng xu trong ảnh vào khoảng $37$ đến $63$ pixel. Số đo với trọng số đều:
+**Cửa sổ $b$** phải lớn hơn đối tượng. Nếu cửa sổ nằm gọn trong một đồng xu thì $m_b$ bằng độ sáng của chính đồng xu, và phần giữa đồng xu bị coi là nền. Cửa sổ quá lớn thì $m_b$ gần như không đổi và phương pháp trở lại thành một ngưỡng chung.
 
-| $b$ | $C$ | Số vùng trắng | Vùng lớn nhất (pixel) |
+**Hằng số $C$** quyết định pixel phải khác xung quanh bao nhiêu mới được tính. Với đối tượng sáng trên nền tối, chọn $C < 0$ để ngưỡng cao hơn trung bình. Nếu $C = 0$, ở vùng chỉ có nền, khoảng một nửa số pixel lớn hơn trung bình và thành đốm trắng.
+
+Đồng xu trong ảnh có đường kính từ $37$ đến $63$ pixel. Số vùng trắng đếm được, trong khi đáp án đúng là 24:
+
+| $b$ | $C$ | Số vùng trắng | Nhận xét |
 |---|---|---|---|
-| 31 | $-20$ | 253 | 1633 |
-| 101 | $0$ | 167 | 3137 |
-| 101 | $-10$ | 50 | 3085 |
-| 101 | $-20$ | 36 | 3016 |
-
-Với $b = 31$, đồng xu bị rỗng và vỡ thành nhiều mảnh. Với $b = 101$ và $C = -20$, số vùng gần con số 24 nhất. Với $C = -30$, số vùng tăng lại lên 49 vì các phần tối của đồng xu bị mất.
+| 31 | $-20$ | 253 | cửa sổ nhỏ hơn đồng xu, đồng xu bị rỗng và vỡ |
+| 101 | $0$ | 167 | nền đầy đốm |
+| 101 | $-10$ | 50 | còn nhiều đốm |
+| 101 | $-20$ | 36 | gần đúng nhất |
 
 ## Chuẩn hóa ánh sáng
 
-Ngưỡng thích nghi gộp việc bù ánh sáng và việc phân ngưỡng vào một bước. Ta cũng có thể làm riêng: sửa ảnh cho nền đều trước, rồi mới dùng Otsu.
+**Chuẩn hóa ánh sáng** sửa cho độ sáng của nền đều trên cả ảnh, sau đó dùng Otsu như bình thường. Nó cùng mục đích với ngưỡng thích nghi, và cho thêm một ảnh xám đã được sửa để dùng cho việc khác.
 
-Theo mô hình tạo ảnh ở bài Ảnh số, $f(x, y) = R(x, y)\cdot I(x, y)$, trong đó $R$ là hệ số phản xạ của bề mặt (thứ ta quan tâm) và $I$ là cường độ chiếu sáng, thay đổi chậm theo vị trí. Lọc Gaussian với $\sigma$ lớn làm mất các chi tiết nhỏ và giữ lại phần thay đổi chậm, nên kết quả lọc $B(x, y)$ được dùng làm ước lượng nền. Chia ảnh cho nền:
+Theo mô hình tạo ảnh, mức xám bằng tích của cường độ chiếu sáng và độ phản xạ của bề mặt. Nếu biết độ sáng nền $B(x, y)$ thì chia cho nó sẽ khử được ảnh hưởng của chiếu sáng:
 
 $$
 f_n(x, y) = \frac{f(x, y)}{B(x, y)}\cdot \bar{B},
 $$
 
-với $\bar{B}$ là trung bình của $B$ trên cả ảnh, nhân vào để đưa giá trị về thang cũ. Phép chia phù hợp với mô hình nhân: cùng một bề mặt được chiếu sáng gấp đôi thì cả $f$ và $B$ gấp đôi, tỉ số không đổi.
+với $\bar{B}$ là trung bình của $B$, nhân vào để đưa kết quả về thang mức xám ban đầu.
 
-**Ví dụ.** Một đồng xu phản xạ gấp đôi nền. Ở chỗ sáng nền là $120$ và xu là $240$, ở chỗ tối nền là $60$ và xu là $120$. Không ngưỡng nào tách được cả hai, vì nền sáng và xu tối cùng bằng $120$. Sau khi chia cho nền (giả sử $\bar{B} = 90$), cả hai chỗ đều cho nền $90$ và xu $180$.
+### Thuật toán chuẩn hóa ánh sáng
 
-Độ lớn $\sigma$ đóng vai trò giống $b$. Trên ảnh `coins`, chuẩn hóa rồi chạy Otsu cho:
+1. Lọc ảnh bằng bộ lọc Gaussian có $\sigma$ lớn. Các chi tiết bị xóa đi, phần còn lại thay đổi chậm và được dùng làm $B$.
+2. Chia ảnh cho $B$ rồi nhân với $\bar{B}$.
+3. Dùng Otsu trên ảnh vừa nhận được.
 
-| $\sigma$ | 5 | 10 | 30 | 100 |
-|---|---|---|---|---|
-| Số vùng trắng | 164 | 485 | 32 | 71 |
+**Ví dụ.** Đồng xu phản xạ gấp đôi nền. Ở chỗ sáng, nền là $120$ và đồng xu là $240$. Ở chỗ tối, nền là $60$ và đồng xu là $120$. Không ngưỡng nào tách đúng cả hai chỗ, vì nền sáng và đồng xu tối cùng bằng $120$. Chia cho nền rồi nhân với $\bar{B} = 90$, cả hai chỗ đều có nền $90$ và đồng xu $180$.
 
-Với $\sigma$ nhỏ, "nền" ước lượng được còn chứa hình dạng đồng xu, chia xong thì đồng xu mất đi. Ta chọn $\sigma = 30$. Ước lượng này vẫn bị các đồng xu kéo lên một phần, nên nó không phải độ sáng thật của nền, nhưng đủ đều để một ngưỡng chung dùng được.
+![Hình 3: hàng trên là ảnh nền ước lượng bằng lọc Gaussian và ảnh sau khi chia cho nền. Hàng dưới là histogram trước và sau, sau chuẩn hóa hai đỉnh tách rõ.](figures/thresholding-normalize.png)
 
-![Hình 2: ảnh nền ước lượng bằng lọc Gaussian, ảnh sau khi chia cho nền, và histogram trước và sau chuẩn hóa.](figures/thresholding-normalize.png)
+$\sigma$ phải đủ lớn để đồng xu bị xóa khỏi $B$. Với ảnh `coins`, $\sigma = 30$ cho 32 vùng trắng, còn $\sigma = 10$ cho 485 vùng vì $B$ vẫn chứa hình các đồng xu.
 
 ## So sánh ba cách
 
 | Cách | Số vùng trắng | Vùng lớn nhất (pixel) |
 |---|---|---|
-| Otsu toàn cục | 96 | 8792 |
+| Otsu | 96 | 8792 |
 | Ngưỡng thích nghi, $b = 101$, $C = -20$ | 36 | 3016 |
-| Chia nền $\sigma = 30$ rồi Otsu | 32 | 2955 |
+| Chuẩn hóa ánh sáng, $\sigma = 30$, rồi Otsu | 32 | 2955 |
 
-![Hình 3: ảnh gốc và ba ảnh nhị phân tạo bởi Otsu toàn cục, ngưỡng thích nghi, chia nền rồi Otsu.](figures/thresholding-compare.png)
+![Hình 4: ảnh gốc và ba ảnh nhị phân.](figures/thresholding-compare.png)
 
-Hai cách sau bỏ được mảng nền trắng lớn, dù ngưỡng thích nghi còn để lại vài mảng nhỏ ở góc ảnh. Kết quả chia nền có 32 vùng, nhiều hơn 24, và trên nhiều đồng xu còn các lỗ đen. Hai lỗi này được xử lý ở bài sau.
+Vùng 8792 pixel của Otsu là mảng nền ở góc trên bên trái cùng một đồng xu dính vào nó, trong khi một đồng xu chỉ khoảng 1000 đến 3000 pixel. Hai cách sau không còn mảng này.
+
+Cách tốt nhất vẫn cho 32 vùng thay vì 24, do còn vài đốm nhỏ trên nền, và bên trong đồng xu có nhiều lỗ đen. Bài sau xử lý hai lỗi đó.
 
 ## Code Python
 
@@ -286,7 +227,13 @@ Kết quả:
 - `np.where(điều_kiện, a, b)`: lấy `a` ở chỗ điều kiện đúng, `b` ở chỗ sai.
 - `.astype(np.uint8)`: đổi kiểu số về `uint8`, kiểu mà OpenCV dùng cho ảnh.
 
-### Otsu vector hóa
+### Otsu
+
+Để không phải tính lại hai trung bình cho từng $t$, ta dùng tổng dồn $\omega(t) = \sum_{i \le t} p_i$ và $m(t) = \sum_{i \le t} i\,p_i$. Khi đó $\mu_0 = m/\omega$, $\mu_1 = (\mu_T - m)/(1 - \omega)$, thay vào công thức và rút gọn được
+
+$$
+\sigma_B^2(t) = \frac{\big(\mu_T\,\omega(t) - m(t)\big)^2}{\omega(t)\,\big(1 - \omega(t)\big)}.
+$$
 
 ```python
 def otsu_threshold(gray):
@@ -314,7 +261,7 @@ t* = 2
 
 - `gray.ravel()`: duỗi ảnh thành mảng 1 chiều. `np.bincount(..., minlength=256)`: đếm số lần xuất hiện của mỗi số từ 0 tới 255, tức là histogram.
 - `np.cumsum`: tổng tích lũy, phần tử thứ `t` là tổng từ đầu đến `t`.
-- `np.divide(..., where=...)`: chỉ chia ở chỗ điều kiện đúng, chỗ còn lại giữ giá trị của `out`. Nhờ vậy lớp rỗng không gây lỗi chia cho 0.
+- `np.divide(..., where=...)`: chỉ chia ở chỗ điều kiện đúng, chỗ còn lại giữ giá trị của `out`. Nhờ vậy nhóm rỗng không gây lỗi chia cho 0.
 - `np.argmax`: vị trí của giá trị lớn nhất, nếu bằng nhau thì lấy vị trí đầu tiên.
 
 ### So với OpenCV

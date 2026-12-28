@@ -1,7 +1,7 @@
 ---
 title: 'Phát hiện cạnh: gradient, Laplace và Canny'
 date: '2026-12-28'
-summary: Đạo hàm rời rạc trên ảnh, các toán tử Roberts, Prewitt, Sobel, Frei-Chen, Laplace, Laplace của Gaussian và các bước của thuật toán Canny.
+summary: Cạnh là gì, đạo hàm và gradient trên ảnh, các toán tử Sobel, Prewitt, Roberts, Frei-Chen, Laplace, Laplace của Gaussian và thuật toán Canny từng bước.
 lessons:
 - sobel
 tags:
@@ -19,237 +19,221 @@ lang: vi
 
 ## Cạnh trên ảnh
 
-**Cạnh** là nơi mức xám đổi nhanh trên một khoảng cách ngắn. Đường bao của vật, ranh giới giữa hai vùng vật liệu, mép bóng đổ đều cho ra cạnh. Ở bài trước, các bộ lọc làm trơn lấy trung bình để giảm sự khác nhau giữa các pixel lân cận. Ở đây ta làm việc ngược lại: đo sự khác nhau đó.
+**Cạnh** (edge) là nơi mức xám thay đổi nhanh trên một khoảng cách ngắn. Đường bao của vật, ranh giới giữa hai vật liệu và mép bóng đổ đều tạo ra cạnh.
 
-Cắt ngang một cạnh theo một hàng pixel, ta gặp vài dạng hay dùng làm mô hình. **Cạnh bậc thang** (step edge) nhảy từ mức $a$ sang mức $b$ ngay giữa hai pixel. **Cạnh dốc** (ramp edge) chuyển từ $a$ sang $b$ qua một hay vài pixel trung gian, đây là dạng thường gặp trên ảnh thật vì ống kính và cảm biến làm nhòe. Ngoài ra còn đường mảnh (line) và đỉnh (roof), mức xám tăng rồi giảm. Gọi $h = b - a$ là độ cao của bậc.
+**Phát hiện cạnh** đánh dấu những pixel nằm trên cạnh. Kết quả cho biết hình dạng của vật bằng một lượng dữ liệu nhỏ hơn ảnh gốc nhiều, và được dùng làm đầu vào cho các bước nhận dạng, đo đạc, làm khớp ảnh.
 
-## Đạo hàm rời rạc
+Bài trước dùng kernel để làm giảm sự khác nhau giữa các pixel lân cận. Bài này cũng dùng kernel, nhưng để đo sự khác nhau đó. Công cụ đo là đạo hàm.
 
-Đạo hàm đo tốc độ thay đổi, nhưng ảnh chỉ có giá trị tại các điểm nguyên nên ta thay đạo hàm bằng hiệu giữa các pixel. Xét theo chiều ngang, bỏ qua $y$. **Sai phân lùi** lấy pixel hiện tại trừ pixel bên trái:
+## Đạo hàm trên ảnh
 
-$$
-f_x(x) \approx f(x) - f(x - 1).
-$$
+Đạo hàm cho biết một hàm thay đổi nhanh hay chậm. Ảnh chỉ có giá trị tại các pixel nên đạo hàm được thay bằng hiệu giữa các pixel, gọi là **sai phân**.
 
-**Sai phân trung tâm** lấy pixel bên phải trừ pixel bên trái, bỏ qua pixel ở giữa:
+**Sai phân bậc một** đo mức thay đổi quanh một pixel. Dạng thường dùng là sai phân trung tâm, lấy pixel bên phải trừ pixel bên trái:
 
 $$
 f_x(x) \approx f(x + 1) - f(x - 1).
 $$
 
-Hai pixel này cách nhau $2$ đơn vị, nên muốn ra đúng độ dốc trên mỗi pixel thì chia cho $2$. Khi chỉ cần so lớn nhỏ, người ta thường bỏ hệ số này, và bài cũng bỏ trong các ví dụ.
-
-**Ví dụ.** Cạnh bậc thang và cạnh dốc có một pixel trung gian $c = (a + b)/2$:
-
-| Hàng pixel | $a$ | $a$ | $a$ | $a$ | $c$ hoặc $b$ | $b$ | $b$ | $b$ |
-|---|---|---|---|---|---|---|---|---|
-| Bậc thang, sai phân lùi | $0$ | $0$ | $0$ | $0$ | $h$ | $0$ | $0$ | $0$ |
-| Bậc thang, sai phân trung tâm | $0$ | $0$ | $0$ | $h$ | $h$ | $0$ | $0$ | $0$ |
-| Dốc, sai phân lùi | $0$ | $0$ | $0$ | $0$ | $h/2$ | $h/2$ | $0$ | $0$ |
-| Dốc, sai phân trung tâm | $0$ | $0$ | $0$ | $h/2$ | $h$ | $h/2$ | $0$ | $0$ |
-
-Ở hàng bậc thang, cột thứ năm mang giá trị $b$; ở hàng dốc, cột đó mang $c$. Với cạnh dốc, sai phân trung tâm đạt đỉnh đúng tại pixel giữa cạnh, còn sai phân lùi cho hai giá trị bằng nhau, lệch nửa pixel. Với cạnh bậc thang thì ngược lại: ranh giới nằm giữa hai pixel, sai phân trung tâm cho đáp ứng rộng $2$ pixel.
-
-![Hình 1: mức xám dọc một hàng pixel đi qua cạnh dốc, sai phân bậc một và bậc hai (hiệu của hai sai phân bậc một liền nhau, xem mục Toán tử Laplace) của nó, khi không nhiễu (trái) và khi có nhiễu (phải). Sai phân bậc một đạt đỉnh tại giữa cạnh, sai phân bậc hai đổi dấu tại đó, và cả hai bị nhiễu làm khó đọc.](figures/edge-profiles.png)
-
-## Vector gradient
-
-Trên ảnh hai chiều, mức xám có thể đổi theo cả $x$ và $y$. **Gradient** là vector gồm hai đạo hàm riêng:
+**Sai phân bậc hai** đo xem mức thay đổi đang tăng hay giảm. Nó là hiệu của hai sai phân liền nhau:
 
 $$
-\nabla f = \begin{pmatrix} f_x \\ f_y \end{pmatrix}, \qquad f_x = \frac{\partial f}{\partial x}, \quad f_y = \frac{\partial f}{\partial y}.
+f_{xx}(x) \approx \big[f(x+1) - f(x)\big] - \big[f(x) - f(x-1)\big] = f(x+1) - 2f(x) + f(x-1).
 $$
 
-Gradient chỉ hướng mức xám tăng nhanh nhất. Hai đại lượng suy ra từ nó là **độ lớn** $e$, cho biết cạnh mạnh cỡ nào, và **hướng** $\psi$:
+**Ví dụ.** Một hàng pixel đi từ vùng tối sang vùng sáng:
+
+| $f$ | 0 | 0 | 0 | 50 | 100 | 100 | 100 |
+|---|---|---|---|---|---|---|---|
+| Bậc một | 0 | 0 | 50 | **100** | 50 | 0 | 0 |
+| Bậc hai | 0 | 0 | 50 | **0** | -50 | 0 | 0 |
+
+Pixel có giá trị 50 nằm giữa cạnh. Tại đó sai phân bậc một lớn nhất, còn sai phân bậc hai đi qua $0$ khi đổi từ dương sang âm. Từ đây có hai cách tìm cạnh:
+
+- Tìm nơi đạo hàm bậc một lớn: các toán tử gradient và Canny.
+- Tìm nơi đạo hàm bậc hai đổi dấu: toán tử Laplace và Laplace của Gaussian.
+
+![Hình 1: mức xám dọc một hàng pixel qua cạnh, sai phân bậc một và bậc hai của nó, khi không có nhiễu (trái) và khi có nhiễu (phải).](figures/edge-profiles.png)
+
+Hình 1 cho thấy nhiễu làm sai phân dao động mạnh, bậc hai nặng hơn bậc một. Vì vậy mọi phương pháp dưới đây đều phải kết hợp với làm trơn ở mức nào đó.
+
+## Gradient của ảnh
+
+**Gradient** của ảnh tại một pixel là vector gồm hai đạo hàm, một theo chiều ngang và một theo chiều dọc:
 
 $$
-e(x, y) = \sqrt{f_x^2 + f_y^2}, \qquad \psi(x, y) = \mathrm{atan2}(f_y,\ f_x).
+\nabla f = \begin{bmatrix} f_x \\ f_y \end{bmatrix}.
 $$
 
-$\mathrm{atan2}(f_y, f_x)$ là góc của vector $(f_x, f_y)$, xét cả dấu của hai thành phần nên trả về đủ vòng $(-180^\circ, 180^\circ]$. Công thức $\arctan(f_y / f_x)$ chỉ cho $(-90^\circ, 90^\circ)$, không phân biệt được hai vector ngược nhau và lỗi khi $f_x = 0$. Vì trục $y$ của ảnh hướng xuống, góc dương quay theo chiều kim đồng hồ trên màn hình. Đường cạnh **vuông góc** với gradient.
-
-Để tính nhanh, $e$ đôi khi được xấp xỉ bằng $|f_x| + |f_y|$. Xấp xỉ này lớn hơn giá trị đúng tới $\sqrt2$ lần khi cạnh nghiêng $45^\circ$.
-
-## Các toán tử gradient
-
-Mỗi toán tử gradient là một cặp kernel, một cho mỗi thành phần. Sai phân hai pixel ở trên chỉ dùng một hàng nên rất nhạy với nhiễu; các toán tử sau dùng thêm pixel xung quanh.
-
-### Roberts
-
-**Toán tử Roberts** lấy sai phân theo hai đường chéo trong ô $2 \times 2$:
+Theo tính chất của gradient, vector này chỉ về hướng mức xám tăng nhanh nhất. Từ nó ta tính được độ lớn $e$ và hướng $\psi$:
 
 $$
-g_1 = f(x, y) - f(x + 1, y + 1), \qquad g_2 = f(x, y + 1) - f(x + 1, y).
+e = \sqrt{f_x^2 + f_y^2}, \qquad \psi = \mathrm{atan2}(f_y,\ f_x).
 $$
 
-Độ lớn là $\sqrt{g_1^2 + g_2^2}$. Hai sai phân cùng có tâm tại giao điểm của bốn pixel nên định vị cạnh tốt, nhưng chỉ dùng $4$ pixel nên nhiễu đi gần như nguyên vẹn vào kết quả. Hai sai phân đo theo đường chéo nên không phải $f_x, f_y$. Với quy ước dấu trên, $-g_1 \approx f_x + f_y$ và $g_2 \approx f_y - f_x$, do đó $\psi = \mathrm{atan2}(g_2, -g_1) + 45^\circ$.
+- $e$ cho biết cạnh mạnh hay yếu. Pixel có $e$ lớn hơn một ngưỡng được coi là pixel cạnh.
+- $\psi$ là góc của vector gradient, vuông góc với đường cạnh. Hàm $\mathrm{atan2}$ là $\arctan(f_y/f_x)$ có xét dấu của cả hai thành phần nên trả về đủ mọi góc từ $-180°$ tới $180°$.
 
-### Prewitt, Sobel và Frei-Chen
+![Hình 2: trái, vector gradient trên biên của một hình tròn sáng, luôn vuông góc với biên và chỉ về phía sáng. Phải, độ lớn của gradient.](figures/edge-vectors.png)
 
-Ba toán tử này dùng cửa sổ $3 \times 3$. Đặt tên tám lân cận theo chiều kim đồng hồ từ góc trên trái:
+## Toán tử Sobel
 
-$$
-\begin{pmatrix} A_0 & A_1 & A_2 \\ A_7 & f(x, y) & A_3 \\ A_6 & A_5 & A_4 \end{pmatrix}
-$$
-
-Cả ba có chung một công thức với tham số $k > 0$ là trọng số của hàng (hoặc cột) giữa:
+**Toán tử Sobel** là hai kernel $3 \times 3$ dùng để tính $f_x$ và $f_y$:
 
 $$
-f_x \approx \frac{1}{k + 2}\Big[(A_2 + kA_3 + A_4) - (A_0 + kA_7 + A_6)\Big],
+W_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}, \qquad W_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}.
 $$
 
-$$
-f_y \approx \frac{1}{k + 2}\Big[(A_6 + kA_5 + A_4) - (A_0 + kA_1 + A_2)\Big].
-$$
-
-$f_x$ là cột phải trừ cột trái, $f_y$ là hàng dưới trừ hàng trên (chiều $y$ tăng). **Prewitt** dùng $k = 1$, **Sobel** dùng $k = 2$, **Frei-Chen** dùng $k = \sqrt2$. Hệ số $\frac{1}{k+2}$ biến mỗi tổng thành trung bình có trọng số, nên trên cạnh dốc đứng ở ví dụ trên, giá trị tại cột $c$ đúng bằng $h$.
-
-Kernel tương ứng (dùng với tương quan) tách được thành hai kernel một chiều:
+$W_x$ lấy cột phải trừ cột trái, $W_y$ lấy hàng dưới trừ hàng trên. So với sai phân chỉ dùng một hàng pixel, Sobel lấy tổng trên ba hàng với trọng số $1, 2, 1$. Phần tổng này có tác dụng làm trơn nên giảm bớt ảnh hưởng của nhiễu:
 
 $$
-W_x = \frac{1}{k+2}\begin{pmatrix} -1 & 0 & 1 \\ -k & 0 & k \\ -1 & 0 & 1 \end{pmatrix} = \frac{1}{k+2}\begin{pmatrix} 1 \\ k \\ 1 \end{pmatrix}\begin{pmatrix} -1 & 0 & 1 \end{pmatrix}, \qquad W_y = W_x^\top.
+W_x = \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}\begin{bmatrix} -1 & 0 & 1 \end{bmatrix}.
 $$
 
-Vậy $W_x$ làm trơn theo chiều dọc rồi lấy sai phân trung tâm theo chiều ngang. Phần làm trơn giảm nhiễu mà không làm nhòe cạnh đứng, vì nó chạy dọc theo cạnh.
+Đây là toán tử được dùng nhiều nhất để tính gradient của ảnh.
 
-Các kernel này phản đối xứng nên tích chập và tương quan cho kết quả trái dấu nhau. Nếu viết $g = f * h$ thì kernel phải là bản lật, $\begin{pmatrix} 1 & 0 & -1 \end{pmatrix}$ theo chiều ngang. Đưa kernel dành cho tương quan vào tích chập sẽ làm $f_x, f_y$ đổi dấu: độ lớn giữ nguyên nhưng hướng quay $180^\circ$. `cv2.Sobel` tính theo quy ước ở trên và không chia cho $k + 2 = 4$.
+### Thuật toán tìm cạnh bằng Sobel
 
-### Đáp ứng trên cạnh chéo
+1. Lọc ảnh bằng $W_x$ để được $f_x$, bằng $W_y$ để được $f_y$. Phép lọc ở đây là tương quan.
+2. Tính độ lớn $e = \sqrt{f_x^2 + f_y^2}$ tại mỗi pixel.
+3. Đánh dấu là cạnh những pixel có $e$ lớn hơn ngưỡng.
 
-Xét cạnh dốc nghiêng $45^\circ$, cửa sổ đặt tại một pixel $c = (a+b)/2$:
-
-$$
-\begin{pmatrix} c & b & b \\ a & c & b \\ a & a & c \end{pmatrix}
-$$
-
-Cột phải cho $b + kb + c$, cột trái cho $c + ka + a$, hiệu là $(1 + k)h$. Hàng dưới trừ hàng trên cho $-(1 + k)h$. Do đó
+**Ví dụ.** Cửa sổ quanh một pixel:
 
 $$
-e = \frac{\sqrt2\,(1 + k)}{k + 2}\,h.
-$$
-
-| Toán tử | $k$ | Cạnh đứng | Cạnh chéo $45^\circ$ |
-|---|---|---|---|
-| Prewitt | $1$ | $h$ | $0{,}94\,h$ |
-| Sobel | $2$ | $h$ | $1{,}06\,h$ |
-| Frei-Chen | $\sqrt2$ | $h$ | $h$ |
-
-Với $k = \sqrt2$, tử số là $\sqrt2 + 2$, đúng bằng mẫu số, nên hai hướng cho cùng độ lớn. Sobel dùng $k = 2$ để tính được hoàn toàn bằng số nguyên.
-
-### Ví dụ tính tay Sobel
-
-Cửa sổ quanh một pixel:
-
-$$
-\begin{pmatrix} 20 & 20 & 80 \\ 20 & 60 & 100 \\ 40 & 90 & 100 \end{pmatrix}
-$$
-
-Dùng dạng không chia $4$ như OpenCV:
-
-$$
-G_x = (80 + 2 \cdot 100 + 100) - (20 + 2 \cdot 20 + 40) = 380 - 100 = 280,
+\begin{bmatrix} 20 & 20 & 80 \\ 20 & 60 & 100 \\ 40 & 90 & 100 \end{bmatrix}
 $$
 
 $$
-G_y = (40 + 2 \cdot 90 + 100) - (20 + 2 \cdot 20 + 80) = 320 - 140 = 180.
+f_x = (80 + 2 \cdot 100 + 100) - (20 + 2 \cdot 20 + 40) = 280,
 $$
 
-Độ lớn $\sqrt{280^2 + 180^2} \approx 332{,}9$ (chia $4$ được $83{,}2$), hướng $\mathrm{atan2}(180, 280) \approx 32{,}7^\circ$. Gradient chỉ sang phải và chếch xuống, về phía vùng sáng; đường cạnh đi từ góc dưới trái lên góc trên phải.
+$$
+f_y = (40 + 2 \cdot 90 + 100) - (20 + 2 \cdot 20 + 80) = 180.
+$$
 
-![Hình 2: ảnh gốc, trị tuyệt đối của hai thành phần gradient Sobel, độ lớn và hướng. Thành phần f_x làm nổi các cạnh đứng, f_y làm nổi các cạnh ngang. Ảnh hướng chỉ tô màu những pixel có độ lớn đáng kể, thanh màu ghi góc ψ theo độ.](figures/edge-gradient.png)
+Độ lớn là $e = \sqrt{280^2 + 180^2} \approx 332{,}9$ và hướng là $\psi = \mathrm{atan2}(180, 280) \approx 32{,}7°$. Vì trục $y$ hướng xuống, gradient chỉ sang phải và chếch xuống, đúng về phía các giá trị lớn.
+
+![Hình 3: ảnh gốc, trị tuyệt đối của hai thành phần gradient, độ lớn và hướng. Thành phần f_x làm nổi cạnh đứng, f_y làm nổi cạnh ngang. Màu ở hình cuối là góc ψ.](figures/edge-gradient.png)
+
+### Các toán tử gradient khác
+
+| Toán tử | Kernel theo $x$ | Khác với Sobel |
+|---|---|---|
+| Prewitt | $\begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}$ | ba hàng có trọng số bằng nhau |
+| Frei-Chen | $\begin{bmatrix} -1 & 0 & 1 \\ -\sqrt2 & 0 & \sqrt2 \\ -1 & 0 & 1 \end{bmatrix}$ | cạnh đứng và cạnh chéo cho độ lớn bằng nhau |
+| Roberts | $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ và $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ | chỉ dùng 4 pixel, tính theo hai đường chéo |
+
+Prewitt và Frei-Chen có $W_y$ là chuyển vị của $W_x$ giống Sobel. Khi hai cạnh có cùng độ cao nhưng một cạnh đứng và một cạnh nghiêng $45°$, tỉ số độ lớn đo được giữa cạnh chéo và cạnh đứng là $0{,}94$ với Prewitt, $1{,}06$ với Sobel và $1$ với Frei-Chen.
+
+Roberts tính nhanh và định vị cạnh tốt, nhưng không có phần làm trơn nên nhạy với nhiễu nhất trong bốn toán tử.
 
 ## Toán tử Laplace
 
-Đỉnh của đạo hàm bậc một đánh dấu giữa cạnh, và tại đỉnh đó đạo hàm bậc hai đi qua $0$. Sai phân bậc hai theo $x$ là hiệu của hai sai phân bậc một liền nhau:
+**Toán tử Laplace** là tổng của hai đạo hàm bậc hai, theo chiều ngang và chiều dọc:
 
 $$
-f_{xx} \approx \big[f(x+1) - f(x)\big] - \big[f(x) - f(x-1)\big] = f(x+1) - 2f(x) + f(x-1).
+\nabla^2 f = f_{xx} + f_{yy} \approx f(x+1, y) + f(x-1, y) + f(x, y+1) + f(x, y-1) - 4f(x, y).
 $$
 
-**Toán tử Laplace** cộng đạo hàm bậc hai theo hai chiều, $\nabla^2 f = f_{xx} + f_{yy}$:
+Viết thành kernel:
 
 $$
-\nabla^2 f \approx f(x+1, y) + f(x-1, y) + f(x, y+1) + f(x, y-1) - 4f(x, y).
+L = \begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}.
 $$
 
-Viết thành kernel, cùng với một biến thể tính cả bốn đường chéo:
+Cạnh nằm ở **zero crossing**, là nơi kết quả đổi dấu giữa hai pixel kề nhau. Ở vùng phẳng kết quả bằng $0$ nhưng không đổi dấu nên không bị tính là cạnh.
 
-$$
-L_4 = \begin{pmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{pmatrix}, \qquad L_8 = \begin{pmatrix} 1 & 1 & 1 \\ 1 & -8 & 1 \\ 1 & 1 & 1 \end{pmatrix}.
-$$
+**Ví dụ.** Cạnh nhảy thẳng từ 0 lên 100 cho hai giá trị trái dấu nằm cạnh nhau, và cạnh nằm giữa hai pixel đó:
 
-**Ví dụ.** Trên cạnh dốc $a, a, a, c, b, b, b$, sai phân bậc hai cho $0, 0, h/2, 0, -h/2, 0, 0$. Giá trị đổi từ dương sang âm và bằng $0$ đúng tại pixel $c$. Chỗ đổi dấu gọi là **zero crossing**. Trên cạnh bậc thang $a, a, b, b$, hai giá trị $h$ và $-h$ nằm liền nhau, điểm đổi dấu nằm giữa hai pixel.
+| $f$ | 0 | 0 | 0 | 100 | 100 | 100 |
+|---|---|---|---|---|---|---|
+| Laplace | 0 | 0 | **100** | **-100** | 0 | 0 |
 
-Laplace là một kernel đối xứng, cho một số vô hướng và không cho biết hướng cạnh. Nhược điểm lớn nhất là nhạy với nhiễu. Theo công thức $\mathrm{Var} = \sigma_n^2\sum h^2$ ở bài trước, nhiễu độc lập độ lệch chuẩn $\sigma_n$ đi qua $L_4$ có độ lệch chuẩn $\sqrt{16 + 4}\,\sigma_n \approx 4{,}47\,\sigma_n$, còn qua $W_x$ của Sobel (có chia $4$) chỉ còn $\sqrt{12/16}\,\sigma_n \approx 0{,}87\,\sigma_n$.
+So với gradient, Laplace chỉ cần một kernel và cho đường cạnh mảnh 1 pixel. Đổi lại, nó không cho biết hướng cạnh và rất nhạy với nhiễu. Nhiễu có độ lệch chuẩn $\sigma_n$ sau khi qua một kernel $h$ có độ lệch chuẩn $\sigma_n\sqrt{\sum h^2}$, với $L$ là $\sqrt{4 \cdot 1 + 16}\,\sigma_n \approx 4{,}5\,\sigma_n$. Do đó Laplace ít khi được dùng một mình.
+
+![Hình 4: kết quả của Roberts, Sobel và trị tuyệt đối của Laplace trên ảnh sạch (hàng trên) và ảnh có nhiễu (hàng dưới).](figures/edge-compare.png)
 
 ## Laplace của Gaussian
 
-Vì Laplace khuếch đại nhiễu, ta làm trơn bằng Gaussian trước:
+**Laplace của Gaussian** (LoG) làm trơn ảnh bằng Gaussian rồi mới lấy Laplace. Nó khắc phục độ nhạy với nhiễu của Laplace và cho phép chọn cỡ của cạnh cần tìm.
+
+Hai phép lọc liên tiếp ghép được thành một, vì $\nabla^2(G * f) = (\nabla^2 G) * f$ với $G$ là hàm Gaussian. Kernel ghép là
 
 $$
-G(x, y) = \frac{1}{2\pi\sigma^2}\,e^{-\frac{x^2 + y^2}{2\sigma^2}},
+\nabla^2 G(x, y) = \frac{1}{\pi\sigma^4}\left(\frac{x^2 + y^2}{2\sigma^2} - 1\right)e^{-\frac{x^2 + y^2}{2\sigma^2}},
 $$
 
-trong đó $x, y$ là tọa độ tính từ tâm kernel. Đạo hàm và tích chập đều tuyến tính và đổi thứ tự được cho nhau:
+với $(x, y)$ là tọa độ tính từ tâm kernel. Kernel âm ở tâm và dương ở vành ngoài.
 
-$$
-\nabla^2(G * f) = (\nabla^2 G) * f.
-$$
+$\sigma$ quyết định cỡ của cạnh tìm được: $\sigma$ nhỏ giữ cả chi tiết mịn, $\sigma$ lớn chỉ còn các đường bao lớn.
 
-Nên thay vì lọc hai lần, ta tính trước kernel $\nabla^2 G$, gọi là **Laplace của Gaussian** (LoG). Đạo hàm $G$ theo $x$:
+### Thuật toán LoG
 
-$$
-\frac{\partial G}{\partial x} = -\frac{x}{\sigma^2}\,G, \qquad \frac{\partial^2 G}{\partial x^2} = -\frac{1}{\sigma^2}\,G + \frac{x^2}{\sigma^4}\,G = \frac{x^2 - \sigma^2}{\sigma^4}\,G.
-$$
+1. Tạo kernel $\nabla^2 G$ với bán kính khoảng $4\sigma$, rồi trừ đi trung bình của nó để tổng bằng $0$.
+2. Lọc ảnh bằng kernel này.
+3. Đánh dấu những cặp pixel kề nhau trái dấu và có hiệu lớn hơn một ngưỡng.
 
-Theo $y$ tương tự. Cộng lại:
+Ngưỡng ở bước 3 cần thiết vì ở vùng gần phẳng, kết quả dao động nhẹ quanh $0$ và đổi dấu rất nhiều lần.
 
-$$
-\nabla^2 G = \frac{x^2 + y^2 - 2\sigma^2}{\sigma^4}\,G = \frac{1}{\pi\sigma^4}\left(\frac{x^2 + y^2}{2\sigma^2} - 1\right)e^{-\frac{x^2 + y^2}{2\sigma^2}}.
-$$
-
-Kernel âm ở tâm, bằng $0$ trên đường tròn bán kính $\sqrt2\,\sigma$ và dương ở vành ngoài. Khi rời rạc hóa, lấy $r \approx 4\sigma$ rồi trừ đi trung bình của kernel để tổng đúng bằng $0$, nhờ đó vùng phẳng cho đáp ứng $0$. Cạnh là các zero crossing của ảnh sau lọc. Trong code ta tìm hai pixel kề nhau trái dấu. Cách này bỏ sót trường hợp giá trị đúng bằng $0$ nằm giữa hai pixel trái dấu, như cạnh dốc ở ví dụ trên, nhưng trên ảnh thật đã lọc bằng số thực thì hiếm gặp. Trên thực tế cần thêm điều kiện hiệu giữa chúng đủ lớn, nếu không vùng gần phẳng sẽ sinh ra rất nhiều zero crossing do dao động nhỏ.
-
-$\sigma$ chọn thang của cạnh: $\sigma$ nhỏ giữ chi tiết mịn, $\sigma$ lớn chỉ còn đường bao lớn. Hiệu của hai Gaussian có $\sigma$ khác nhau (DoG) cho hình dạng gần giống LoG và hay được dùng để thay thế.
-
-![Hình 3: bên trái là mặt cắt qua tâm của kernel LoG với σ = 2. Hai ảnh bên phải là zero crossing của LoG trên ảnh camera: không đặt ngưỡng và có đặt ngưỡng.](figures/edge-log.png)
+![Hình 5: mặt cắt của kernel LoG với σ = 2, và các zero crossing trên ảnh camera khi không đặt ngưỡng và khi có đặt ngưỡng.](figures/edge-log.png)
 
 ## Thuật toán Canny
 
-Độ lớn gradient cho cạnh dày vài pixel, và một ngưỡng duy nhất thì hoặc giữ nhiều nhiễu hoặc làm đứt cạnh. **Thuật toán Canny** (1986) được thiết kế theo ba tiêu chí: phát hiện đủ cạnh và ít báo nhầm, vị trí báo ra gần cạnh thật, mỗi cạnh chỉ báo một lần.
+**Thuật toán Canny** tìm cạnh bằng gradient, sau đó thêm hai bước để đường cạnh mảnh 1 pixel và liền. Đây là phương pháp phát hiện cạnh được dùng phổ biến nhất trong xử lý ảnh cổ điển.
 
-### Làm trơn và tính gradient
+Hai bước thêm vào sửa hai nhược điểm của việc chỉ đặt ngưỡng cho độ lớn gradient:
 
-Làm trơn ảnh bằng Gaussian, rồi tính $f_x, f_y$ (thường bằng Sobel), độ lớn $e$ và hướng $\psi$ tại mỗi pixel.
+- Cạnh tìm được dày vài pixel, vì các pixel sát cạnh cũng có độ lớn cao.
+- Ngưỡng cao làm đứt những đoạn cạnh mờ, ngưỡng thấp lại giữ cả nhiễu.
 
-### Non-maximum suppression
+Thuật toán gồm bốn bước:
 
-Cắt ngang một cạnh mờ, $e$ tăng dần đến đỉnh rồi giảm. **Non-maximum suppression** chỉ giữ pixel ở đỉnh. Hướng cần so sánh là hướng **gradient**, tức là đi ngang qua cạnh. Vì mỗi pixel chỉ có tám lân cận, $\psi$ được làm tròn về một trong bốn hướng (lấy theo modulo $180^\circ$):
+1. **Làm trơn** ảnh bằng bộ lọc Gaussian để giảm nhiễu.
+2. **Tính gradient** bằng Sobel, được độ lớn $e$ và hướng $\psi$.
+3. **Làm mảnh cạnh** (non-maximum suppression, NMS): chỉ giữ pixel có $e$ lớn nhất khi đi ngang qua cạnh.
+4. **Ngưỡng trễ** (hysteresis thresholding): dùng hai ngưỡng để nối các đoạn mờ với đoạn rõ.
 
-| $\psi$ | Hai lân cận đem so |
+![Hình 6: các bước của Canny trên ảnh camera: ảnh làm trơn, độ lớn gradient, sau khi làm mảnh và sau ngưỡng trễ.](figures/edge-canny.png)
+
+### Làm mảnh cạnh
+
+Mỗi pixel được so với hai pixel nằm hai bên nó **theo hướng gradient**, tức là đi ngang qua cạnh. Nếu $e$ của nó nhỏ hơn một trong hai pixel đó thì bị đặt về $0$. Hướng gradient được làm tròn về bốn hướng:
+
+| $\psi$ (bỏ qua chiều) | Hai pixel đem so |
 |---|---|
-| $0^\circ$ | trái và phải |
-| $45^\circ$ | trên trái và dưới phải |
-| $90^\circ$ | trên và dưới |
-| $135^\circ$ | trên phải và dưới trái |
+| $0°$ | trái và phải |
+| $45°$ | trên trái và dưới phải |
+| $90°$ | trên và dưới |
+| $135°$ | trên phải và dưới trái |
 
-Nếu $e$ tại pixel đang xét nhỏ hơn một trong hai lân cận đó thì đặt về $0$. Việc đánh dấu dựa trên mảng $e$ ban đầu, nên thứ tự duyệt pixel không ảnh hưởng kết quả.
-
-**Ví dụ.** Dọc theo hướng gradient đo được $e = 20, 55, 90, 60, 15$. Chỉ pixel có giá trị $90$ lớn hơn cả hai lân cận nên được giữ.
+**Ví dụ.** Đi ngang qua một cạnh, độ lớn lần lượt là $20, 55, 90, 60, 15$. Chỉ pixel có $e = 90$ lớn hơn cả hai bên nên được giữ, kết quả là $0, 0, 90, 0, 0$.
 
 ### Ngưỡng trễ
 
-Sau bước trên, cạnh đã mảnh nhưng còn nhiều đoạn yếu do nhiễu. **Ngưỡng trễ** (hysteresis thresholding) dùng hai ngưỡng $t_0 < t_1$:
+Chọn hai ngưỡng $t_0 < t_1$, thường $t_1$ gấp 2 đến 3 lần $t_0$:
 
-- pixel có $e > t_1$ là cạnh mạnh, được giữ;
-- pixel có $e \le t_0$ bị bỏ;
-- pixel ở giữa là cạnh yếu, chỉ được giữ nếu nối tới một cạnh mạnh qua một chuỗi pixel yếu kề nhau (kề theo tám hướng).
+- $e > t_1$: pixel cạnh mạnh, được giữ.
+- $e \le t_0$: bị bỏ.
+- Nằm giữa: pixel cạnh yếu, chỉ được giữ nếu nối tới một pixel mạnh qua các pixel yếu kề nhau.
 
-Một đường bao có đoạn mờ vẫn liền nhờ hai đầu rõ, còn những đốm nhiễu yếu đứng riêng thì mất. Tỉ lệ $t_1 : t_0$ thường chọn khoảng $2{:}1$ đến $3{:}1$.
+**Ví dụ.** Với $t_0 = 50$, $t_1 = 150$ và các pixel liên tiếp dọc theo một đường cạnh:
 
-Bài báo gốc còn chạy các bước trên với nhiều giá trị $\sigma$ tăng dần rồi tổng hợp kết quả qua các thang (feature synthesis). `cv2.Canny` chỉ làm một thang, và cũng không tự làm trơn ảnh.
+| $e$ | 160 | 90 | 70 | 40 | 90 | 60 |
+|---|---|---|---|---|---|---|
+| Loại | mạnh | yếu | yếu | bỏ | yếu | yếu |
+| Kết quả | giữ | giữ | giữ | bỏ | bỏ | bỏ |
 
-![Hình 4: các bước của Canny trên ảnh camera: ảnh làm trơn, độ lớn gradient, sau non-maximum suppression và sau ngưỡng trễ.](figures/edge-canny.png)
+Hai pixel yếu 90 và 70 ở bên trái nối liền với pixel mạnh nên được giữ. Hai pixel yếu ở bên phải bị pixel 40 ngăn cách nên bị bỏ, dù có một pixel cùng độ lớn 90.
+
+## Chọn phương pháp
+
+| Phương pháp | Kết quả | Dùng khi |
+|---|---|---|
+| Sobel | độ lớn và hướng tại mọi pixel | cần gradient cho bước sau, như tính đặc trưng |
+| Laplace | zero crossing, không có hướng | ảnh rất ít nhiễu, hoặc dùng để làm sắc ảnh |
+| LoG | zero crossing theo cỡ $\sigma$ | cần chọn cỡ của chi tiết |
+| Canny | đường cạnh mảnh, liền | cần bản đồ cạnh để tìm đường bao, đường thẳng |
 
 ## Code Python
 
@@ -264,29 +248,28 @@ import numpy as np
 import cv2
 from skimage import data
 
-step = np.array([0, 0, 0, 0, 100, 100, 100, 100], float)
-ramp = np.array([0, 0, 0, 0, 50, 100, 100, 100], float)
-for name, f in [("bậc thang", step), ("dốc", ramp)]:
+ramp = np.array([0, 0, 0, 50, 100, 100, 100], float)
+step = np.array([0, 0, 0, 100, 100, 100], float)
+for name, f in [("qua mức 50", ramp), ("nhảy thẳng", step)]:
     p = np.pad(f, 1, mode="edge")
-    print(f"{name:<10}lùi      :", (p[1:-1] - p[:-2]).astype(int))
-    print(f"{'':<10}trung tâm:", (p[2:] - p[:-2]).astype(int))
-    print(f"{'':<10}bậc hai  :", (p[2:] - 2 * p[1:-1] + p[:-2]).astype(int))
+    print(f"{name:<11}bậc một:", (p[2:] - p[:-2]).astype(int))
+    print(f"{'':<11}bậc hai:", (p[2:] - 2 * p[1:-1] + p[:-2]).astype(int))
 ```
 
 Kết quả:
 
 ```text
-bậc thang lùi      : [  0   0   0   0 100   0   0   0]
-          trung tâm: [  0   0   0 100 100   0   0   0]
-          bậc hai  : [   0    0    0  100 -100    0    0    0]
-dốc       lùi      : [ 0  0  0  0 50 50  0  0]
-          trung tâm: [  0   0   0  50 100  50   0   0]
-          bậc hai  : [  0   0   0  50   0 -50   0   0]
+qua mức 50 bậc một: [  0   0  50 100  50   0   0]
+           bậc hai: [  0   0  50   0 -50   0   0]
+nhảy thẳng bậc một: [  0   0 100 100   0   0]
+           bậc hai: [   0    0  100 -100    0    0]
 ```
 
 - `p[1:-1]`: hàng gốc. `p[:-2]` và `p[2:]` là hàng đó nhìn lệch sang trái và phải một pixel.
 
-### Họ Prewitt, Sobel, Frei-Chen
+### Các toán tử gradient
+
+Ba kernel Prewitt, Sobel và Frei-Chen chỉ khác nhau ở trọng số `k` của hàng giữa, lần lượt là $1$, $2$ và $\sqrt2$. Hàm dưới đây chia kernel cho $k + 2$ để ba toán tử so được với nhau.
 
 ```python
 def kernels(k):
@@ -301,21 +284,21 @@ print(f"Gx = {gx:.0f}, Gy = {gy:.0f}, độ lớn = {np.hypot(gx, gy):.1f}, hư�
 diag = np.array([[0.5, 1, 1], [0, 0.5, 1], [0, 0, 0.5]])
 for name, k in [("Prewitt", 1), ("Sobel", 2), ("Frei-Chen", np.sqrt(2))]:
     wx, wy = kernels(k)
-    print(f"{name:<10}cạnh chéo: {np.hypot((diag * wx).sum(), (diag * wy).sum()):.3f} h")
+    print(f"{name:<10}cạnh chéo: {np.hypot((diag * wx).sum(), (diag * wy).sum()):.3f}")
 ```
 
 Kết quả:
 
 ```text
 Gx = 280, Gy = 180, độ lớn = 332.9, hướng = 32.7 độ
-Prewitt   cạnh chéo: 0.943 h
-Sobel     cạnh chéo: 1.061 h
-Frei-Chen cạnh chéo: 1.000 h
+Prewitt   cạnh chéo: 0.943
+Sobel     cạnh chéo: 1.061
+Frei-Chen cạnh chéo: 1.000
 ```
 
 - `np.outer([1, k, 1], [-1, 0, 1])`: cột làm trơn nhân hàng sai phân, ra kernel $3 \times 3$.
 - `np.arctan2(gy, gx)`: tham số đầu là thành phần $y$. `np.degrees` đổi radian sang độ.
-- `diag`: cạnh chéo với $a = 0$, $b = 1$ nên $h = 1$.
+- `diag`: cạnh nghiêng $45°$ đi từ $0$ lên $1$. Cạnh đứng cùng độ cao cho độ lớn đúng bằng $1$ với cả ba toán tử.
 
 ### Gradient trên cả ảnh
 
@@ -349,11 +332,11 @@ kernel lật cho kết quả trái dấu: True
 ### Laplace và độ nhạy với nhiễu
 
 ```python
-L4 = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], float)
-print("khớp cv2.Laplacian:", np.array_equal(correlate3(s, L4), cv2.Laplacian(s, cv2.CV_64F, ksize=1)))
+L = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], float)
+print("khớp cv2.Laplacian:", np.array_equal(correlate3(s, L), cv2.Laplacian(s, cv2.CV_64F, ksize=1)))
 
 noise = np.random.default_rng(0).normal(0, 1, (512, 512))
-print(f"std qua Laplace: {correlate3(noise, L4).std():.2f} | qua Sobel chia 4: {correlate3(noise, wx).std():.2f}")
+print(f"std qua Laplace: {correlate3(noise, L).std():.2f} | qua Sobel chia 4: {correlate3(noise, wx).std():.2f}")
 ```
 
 Kết quả:
@@ -363,7 +346,7 @@ khớp cv2.Laplacian: True
 std qua Laplace: 4.48 | qua Sobel chia 4: 0.87
 ```
 
-- `ksize=1`: với `cv2.Laplacian`, giá trị này chọn đúng kernel $L_4$. Các `ksize` lớn hơn dùng kernel khác.
+- `ksize=1`: với `cv2.Laplacian`, giá trị này chọn đúng kernel $L$ ở trên. Các `ksize` lớn hơn dùng kernel khác.
 
 ### Laplace của Gaussian
 
@@ -398,7 +381,7 @@ ngưỡng 4: 1.4% pixel là zero crossing
 
 - `np.mgrid[-r:r+1, -r:r+1]`: hai mảng tọa độ, `y` đổi theo hàng, `x` đổi theo cột.
 - `o` là một view của `out`, nên `o |= ...` ghi thẳng vào `out`.
-- `a * b < 0`: hai pixel kề nhau trái dấu.
+- `a * b < 0`: hai pixel kề nhau trái dấu. Cách này bỏ sót trường hợp có một giá trị đúng bằng $0$ nằm giữa hai pixel trái dấu, nhưng trên ảnh thật đã lọc bằng số thực thì hiếm gặp.
 
 ### Canny bản gọn
 
@@ -453,9 +436,10 @@ Hai kết quả không trùng tuyệt đối. OpenCV tính bằng số nguyên, 
 
 ## Dễ nhầm
 
+- Đưa kernel Sobel vào phép tích chập thay cho tương quan làm $f_x$, $f_y$ đổi dấu, nên hướng gradient quay $180°$.
 - Tính Sobel trên `uint8` rồi để đầu ra `uint8` (`ddepth=-1`) sẽ mất toàn bộ cạnh có đạo hàm âm. Dùng `cv2.CV_64F` rồi mới lấy trị tuyệt đối.
 - Trong `atan2`, $f_y$ đứng trước $f_x$.
-- Hướng gradient vuông góc với đường cạnh. NMS so sánh dọc theo gradient; so dọc theo cạnh sẽ làm đứt đoạn các đường.
+- Hướng gradient vuông góc với đường cạnh. Bước làm mảnh so sánh theo hướng gradient; so dọc theo cạnh sẽ làm đứt các đường.
 - `cv2.Canny` không làm trơn Gaussian bên trong. Ảnh nhiễu cần được lọc trước.
 - Ngưỡng của Canny tính trên gradient Sobel chưa chia $4$, nên có thể lớn hơn $255$.
 

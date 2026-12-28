@@ -1,7 +1,7 @@
 ---
 title: Thành phần liên thông
 date: '2026-12-28'
-summary: Định nghĩa thành phần liên thông, thuật toán hai lượt với union-find, đo diện tích và trọng tâm, lọc theo diện tích và đếm đồng xu trên ảnh thật.
+summary: Thành phần liên thông là gì, thuật toán hai lượt với union-find, đo diện tích và vị trí từng vật, lọc theo diện tích và quy trình đếm đồng xu từ đầu tới cuối.
 lessons:
 - connected-components
 tags:
@@ -16,145 +16,147 @@ lang: vi
 >
 > **Nên đọc trước:** Phép toán hình thái.
 
-## Liên thông 4 và liên thông 8
+## Thành phần liên thông
 
-Phép toán hình thái đã cho ta một mặt nạ đồng xu sạch. Trong đó mỗi pixel vẫn chỉ mang giá trị 0 hoặc 255, chưa cho biết nó thuộc đồng xu thứ mấy. Ta cần gom các pixel trắng chạm nhau thành từng nhóm và đánh số các nhóm.
+**Thành phần liên thông** (connected component) là một nhóm pixel trắng nối liền với nhau và tách khỏi mọi pixel trắng khác. **Đánh nhãn** (labeling) là gán cho mỗi nhóm một số riêng $1, 2, 3, \dots$, còn nền mang số $0$.
 
-"Chạm nhau" được định nghĩa bằng lân cận của pixel, đã gặp ở bài Ảnh số. Pixel $p = (x, y)$ có lân cận 4 và lân cận 8:
+Phép này dùng để đếm vật và để đo từng vật. Sau bài trước, ta đã có ảnh nhị phân sạch của 24 đồng xu, nhưng mỗi pixel chỉ có giá trị 0 hoặc 255, chưa cho biết nó thuộc đồng xu nào. Ảnh nhãn bổ sung thông tin đó.
 
-$$
-N_4(p) = \{(x \pm 1, y),\ (x, y \pm 1)\}, \qquad N_8(p) = N_4(p) \cup \{(x \pm 1, y \pm 1)\}.
-$$
+### Liên thông 4 và liên thông 8
 
-Hai pixel trắng $p$ và $q$ **liên thông** nếu có một dãy pixel trắng $p = p_0, p_1, \dots, p_n = q$ trong đó $p_{k+1}$ thuộc lân cận của $p_k$. Dùng $N_4$ ta được liên thông 4, dùng $N_8$ được liên thông 8. Một **thành phần liên thông** (connected component) là một tập pixel trắng liên thông với nhau và không thể thêm pixel trắng nào khác mà vẫn liên thông.
+Hai pixel trắng được coi là nối với nhau tùy theo cách định nghĩa lân cận:
 
-**Ví dụ.** Đường chéo gồm năm pixel trắng:
+- **Liên thông 4**: chỉ tính bốn pixel chung cạnh.
+- **Liên thông 8**: tính cả bốn pixel chéo góc.
 
-$$
-\begin{bmatrix} 1&0&0&0&0 \\ 0&1&0&0&0 \\ 0&0&1&0&0 \\ 0&0&0&1&0 \\ 0&0&0&0&1 \end{bmatrix}
-$$
+![Hình 1: cùng một ảnh. Theo liên thông 4 có ba thành phần, theo liên thông 8 có hai, vì hai pixel chéo góc ở bên phải được nối lại.](figures/components-connectivity.png)
 
-Các pixel này chỉ chạm nhau ở góc. Theo liên thông 4 có năm thành phần, theo liên thông 8 có một.
-
-Với đối tượng là đồng xu hay nét chữ, liên thông 8 thường được dùng cho vùng trắng để các nét chéo mảnh không bị đứt. Khi đó nền nên được xét theo liên thông 4. Nếu cả hai cùng dùng liên thông 8 thì một vòng tròn vẽ bằng các pixel chéo vừa là một đường khép kín, vừa để nền bên trong "lọt" ra ngoài qua góc.
+Liên thông 8 thường được dùng cho vật, để nét chéo mảnh không bị đứt thành nhiều mảnh. Khi đó nền nên xét theo liên thông 4. Nếu cả hai cùng dùng liên thông 8, nền bên trong một vòng tròn mảnh sẽ nối ra ngoài qua khe giữa hai pixel chéo.
 
 ## Thuật toán hai lượt
 
-Ta muốn tạo ảnh nhãn $\ell(x, y)$: bằng $0$ ở nền, và bằng $k \ge 1$ ở mọi pixel của thành phần thứ $k$. Một cách là tô loang từ từng pixel trắng chưa có nhãn. Thuật toán **hai lượt** (two-pass) chỉ quét ảnh theo thứ tự từ trái sang phải, từ trên xuống dưới.
+**Thuật toán hai lượt** (two-pass) đánh nhãn bằng cách quét ảnh hai lần từ trái sang phải, từ trên xuống dưới. Lượt một gán nhãn tạm và ghi lại những nhãn thuộc cùng một vật. Lượt hai thay nhãn tạm bằng nhãn cuối.
 
-Ở lượt một, khi tới pixel trắng $(x, y)$, các lân cận đã được quét gồm bên trái và phía trên (liên thông 4), thêm hai ô chéo phía trên (liên thông 8):
+**Lượt một.** Với mỗi pixel trắng, xem các lân cận đã được quét, tức là bên trái và hàng phía trên:
 
-- Nếu không lân cận nào trắng, pixel nhận một nhãn tạm mới.
-- Nếu có, pixel nhận nhãn nhỏ nhất trong số đó (code bên dưới dùng gốc nhỏ nhất của các nhãn này, kết quả cuối như nhau). Các nhãn khác nhau cùng xuất hiện được ghi là tương đương, vì chúng thuộc cùng một thành phần.
+1. Nếu không có lân cận nào trắng, gán một nhãn mới.
+2. Nếu có, gán nhãn nhỏ nhất trong số nhãn của chúng.
+3. Nếu các lân cận mang nhiều nhãn khác nhau, ghi lại rằng các nhãn đó tương đương.
 
-Ở lượt hai, mỗi nhãn tạm được thay bằng nhãn đại diện cho nhóm tương đương của nó, rồi đánh số lại thành $1, 2, 3, \dots$
+**Lượt hai.** Thay mỗi nhãn bằng nhãn đại diện của nhóm tương đương, rồi đánh số lại từ $1$.
 
-### Union-find
-
-Để quản lý các nhãn tương đương, ta dùng cấu trúc **union-find**. Mỗi nhãn $a$ có một cha `parent[a]`. Đi theo cha cho tới nhãn tự làm cha của mình thì gặp **gốc**, là đại diện của nhóm.
-
-- `find(a)` trả về gốc của $a$. Trên đường đi, ta nối mỗi nhãn lên ông của nó để lần sau đi ngắn hơn.
-- `union(a, b)` nối gốc lớn hơn vào gốc nhỏ hơn.
-
-Chi phí mỗi thao tác rất nhỏ so với việc quét ảnh, nên thời gian chạy gần như tỉ lệ với số pixel $MN$.
-
-### Chạy tay trên ma trận nhỏ
-
-Xét ảnh $4 \times 6$ với liên thông 8:
+**Ví dụ.** Ảnh ở hình 1 với liên thông 8:
 
 $$
 f = \begin{bmatrix} 1&0&1&0&0&0 \\ 1&0&1&0&0&1 \\ 1&1&1&0&1&0 \\ 0&0&0&0&0&0 \end{bmatrix}
 $$
 
-Các bước đáng chú ý của lượt một, với tọa độ $(x, y)$:
+| Pixel (cột, hàng) | Nhãn của lân cận đã quét | Việc làm |
+|---|---|---|
+| $(0, 0)$ | không có | nhãn mới 1 |
+| $(2, 0)$ | không có | nhãn mới 2 |
+| $(0, 1)$ | 1 | gán 1 |
+| $(2, 1)$ | 2 | gán 2 |
+| $(5, 1)$ | không có | nhãn mới 3 |
+| $(0, 2)$ | 1 | gán 1 |
+| $(1, 2)$ | 1 và 2 | gán 1, ghi 1 và 2 tương đương |
+| $(2, 2)$ | 1 và 2 | gán 1 |
+| $(4, 2)$ | 3 | gán 3 |
 
-| Pixel | Nhãn của các lân cận đã quét | Nhãn gán | Ghi tương đương |
+![Hình 2: nhãn sau lượt một và sau lượt hai. Nhãn 2 được thay bằng 1, nhãn 3 được đánh số lại thành 2.](figures/components-twopass.png)
+
+Hai nhánh của hình chữ U nhận hai nhãn khác nhau, vì khi quét hàng đầu chưa biết chúng nối nhau ở phía dưới. Bước ghi tương đương giải quyết trường hợp này.
+
+### Union-find
+
+**Union-find** là cấu trúc dữ liệu dùng để ghi các nhãn tương đương. Mỗi nhãn trỏ tới một nhãn cha. Nhãn tự trỏ tới chính mình là đại diện của nhóm. Có hai thao tác:
+
+- `find(a)`: đi theo cha từ `a` cho tới đại diện, dùng để biết `a` thuộc nhóm nào.
+- `union(a, b)`: cho đại diện lớn hơn trỏ tới đại diện nhỏ hơn, dùng để gộp hai nhóm.
+
+**Ví dụ.** Trong ảnh trên, sau khi gộp 1 và 2:
+
+| Nhãn | 1 | 2 | 3 |
 |---|---|---|---|
-| $(0, 0)$ | không có | 1 mới | |
-| $(2, 0)$ | không có | 2 mới | |
-| $(5, 1)$ | không có | 3 mới | |
-| $(1, 2)$ | 1 (trái), 1 (trên trái), 2 (trên phải) | 1 | $2 \to 1$ |
-| $(2, 2)$ | 1 (trái), 2 (trên) | 1 | đã cùng nhóm |
-| $(4, 2)$ | 3 (trên phải) | 3 | |
+| Cha | 1 | 1 | 3 |
 
-Hai nhánh của hình chữ U nhận hai nhãn khác nhau vì lúc quét hàng đầu chưa biết chúng nối với nhau ở dưới. Sau lượt một và lượt hai:
+`find(2)` trả về 1 và `find(3)` trả về 3, nên có hai nhóm.
 
-$$
-\begin{bmatrix} 1&0&2&0&0&0 \\ 1&0&2&0&0&3 \\ 1&1&1&0&3&0 \\ 0&0&0&0&0&0 \end{bmatrix} \quad\longrightarrow\quad \begin{bmatrix} 1&0&1&0&0&0 \\ 1&0&1&0&0&2 \\ 1&1&1&0&2&0 \\ 0&0&0&0&0&0 \end{bmatrix}
-$$
+## Đo từng vật
 
-Kết quả có hai thành phần. Với liên thông 4, hai pixel chéo ở bên phải tách nhau, được ba thành phần.
+Khi mỗi vật đã có nhãn riêng, các số đo được tính từ tập pixel $S_k$ mang nhãn $k$:
 
-![Hình 1: ma trận nhỏ sau lượt một với ba nhãn tạm, sau lượt hai theo liên thông 8 có hai thành phần, và theo liên thông 4 có ba thành phần.](figures/components-twopass.png)
+| Số đo | Cách tính | Cho biết |
+|---|---|---|
+| Diện tích $A_k$ | số pixel trong $S_k$ | vật to hay nhỏ |
+| Trọng tâm $(\bar x_k, \bar y_k)$ | trung bình của $x$ và của $y$ trong $S_k$ | vị trí của vật |
+| Khung bao | $x$, $y$ nhỏ nhất và lớn nhất trong $S_k$ | vùng ảnh chứa vật |
+| Đường kính tương đương | $2\sqrt{A_k/\pi}$ | đường kính hình tròn có cùng diện tích |
 
-## Bảng thống kê và trọng tâm
+**Ví dụ.** Vật số 2 ở hình 2 gồm hai pixel $(5, 1)$ và $(4, 2)$. Diện tích là $2$, trọng tâm là $(4{,}5;\ 1{,}5)$, khung bao rộng 2 và cao 2.
 
-Có ảnh nhãn rồi thì đo từng vật chỉ còn là gom pixel theo nhãn. Với thành phần $k$, gọi $S_k = \{(x, y) : \ell(x, y) = k\}$. **Diện tích** là số pixel, **trọng tâm** (centroid) là trung bình tọa độ:
-
-$$
-A_k = \lvert S_k \rvert, \qquad \bar{x}_k = \frac{1}{A_k}\sum_{(x, y) \in S_k} x, \qquad \bar{y}_k = \frac{1}{A_k}\sum_{(x, y) \in S_k} y.
-$$
-
-**Khung bao** (bounding box) là hình chữ nhật nhỏ nhất chứa $S_k$, xác định bởi $x, y$ nhỏ nhất và lớn nhất. Với vật gần tròn, một số đo dễ hiểu là **đường kính tương đương** $d_k = 2\sqrt{A_k/\pi}$, đường kính của hình tròn có cùng diện tích.
-
-**Ví dụ.** Thành phần 2 ở trên gồm $(5, 1)$ và $(4, 2)$: $A = 2$, trọng tâm $(4{,}5;\ 1{,}5)$, khung bao rộng 2 và cao 2.
-
-Hàm `cv2.connectedComponentsWithStats` trả về bốn thứ: số nhãn $n$ (tính cả nền), ảnh nhãn kiểu `int32`, bảng `stats` cỡ $n \times 5$ và mảng `centroids` cỡ $n \times 2$. Mỗi dòng của `stats` ứng với một nhãn, gồm trái, trên, rộng, cao và diện tích. Dòng 0 là nền.
+Hàm `cv2.connectedComponentsWithStats` làm cả hai việc, đánh nhãn và đo.
 
 ## Lọc theo diện tích
 
-Đốm nhiễu thường nhỏ hơn nhiều so với vật thật. Ta bỏ mọi thành phần có $A_k < A_{\min}$. Cách làm không cần vòng lặp trên pixel: lập một **bảng tra** `keep` có $n$ phần tử, `keep[k]` đúng nếu giữ thành phần $k$, rồi lấy `keep[labels]`. Khi chỉ số là một mảng, NumPy trả về mảng cùng shape, mỗi nhãn được thay bằng giá trị tra được.
+**Lọc theo diện tích** bỏ mọi thành phần có diện tích nhỏ hơn một ngưỡng $A_{\min}$. Nó dùng để xóa đốm nhiễu mà không làm thay đổi hình dạng của các vật còn lại.
 
-**Ví dụ.** Ảnh nhãn $2 \times 4$ với ba thành phần có diện tích $3, 1, 2$ và $A_{\min} = 2$:
+1. Đánh nhãn và đo diện tích của từng thành phần.
+2. Lập bảng cho biết nhãn nào được giữ, là các nhãn có $A_k \ge A_{\min}$. Nhãn $0$ của nền luôn bị bỏ.
+3. Tra bảng cho mọi pixel: nhãn được giữ thành trắng, nhãn bị bỏ thành đen.
+
+**Ví dụ.** Ba thành phần có diện tích $3, 1, 2$ và $A_{\min} = 2$. Nhãn 1 và 3 được giữ, nhãn 2 bị bỏ:
 
 $$
-\ell = \begin{bmatrix} 1&1&0&2 \\ 1&0&3&3 \end{bmatrix}, \qquad \text{keep} = [\text{F}, \text{T}, \text{F}, \text{T}], \qquad \text{keep}[\ell] = \begin{bmatrix} \text{T}&\text{T}&\text{F}&\text{F} \\ \text{T}&\text{F}&\text{T}&\text{T} \end{bmatrix}.
+\begin{bmatrix} 1&1&0&2 \\ 1&0&3&3 \end{bmatrix} \quad\longrightarrow\quad \begin{bmatrix} 255&255&0&0 \\ 255&0&255&255 \end{bmatrix}.
 $$
 
-Phần tử `keep[0]` phải đặt là sai. Nền thường rất lớn nên qua được điều kiện diện tích, và khi đó mọi pixel nền thành trắng.
+Phép mở cũng xóa được đốm nhỏ nhưng theo tiêu chuẩn khác:
+
+| | Phép mở | Lọc theo diện tích |
+|---|---|---|
+| Xóa vùng khi | không chứa nổi phần tử cấu trúc | có quá ít pixel |
+| Đường mảnh và dài | bị xóa | được giữ |
+| Hình dạng vật còn lại | có thể bị gọt góc | không đổi |
+
+### Lấp lỗ
+
+Lỗ là một vùng nền bị vật bao kín, nên cũng tìm được bằng thành phần liên thông: đánh nhãn cho **nền** theo liên thông 4, thành phần nào không chạm biên ảnh là lỗ, rồi tô trắng nó. So với phép đóng, cách này lấp được lỗ có kích thước bất kỳ và không nối nhầm hai vật nằm gần nhau, nhưng không lấp được khe hở thông ra ngoài.
 
 ## Đếm đồng xu
 
-### Kết quả đo
+Ghép ba bài lại, quy trình đếm đồng xu gồm bốn bước:
 
-Đếm thành phần liên thông (8) trên các mặt nạ của ảnh `coins`:
+1. Chuẩn hóa ánh sáng để nền đều.
+2. Phân ngưỡng bằng Otsu để tách đồng xu khỏi nền.
+3. Đóng rồi mở để lấp lỗ và xóa đốm.
+4. Đánh nhãn, đếm và đo.
 
-| Mặt nạ | Số thành phần | Lớn nhất (pixel) |
+![Hình 3: bốn bước của quy trình trên ảnh coins.](figures/components-pipeline.png)
+
+Số thành phần đếm được sau mỗi mức xử lý:
+
+| Ảnh nhị phân | Số thành phần | Lớn nhất (pixel) |
 |---|---|---|
 | Otsu trên ảnh gốc | 96 | 8792 |
-| Chia nền rồi Otsu | 32 | 2955 |
-| Thêm đóng rồi mở (elip $5$) | 24 | 3091 |
+| Chuẩn hóa ánh sáng rồi Otsu | 32 | 2955 |
+| Thêm đóng rồi mở | **24** | 3091 |
 
-Mặt nạ cuối cho đúng 24 thành phần, bằng số đồng xu trong ảnh. Diện tích của chúng từ $1090$ đến $3091$ pixel, ứng với đường kính tương đương từ $37$ đến $63$ pixel.
+Kết quả cuối đúng bằng số đồng xu. Diện tích của chúng từ $1090$ đến $3091$ pixel, ứng với đường kính tương đương từ $37$ đến $63$ pixel.
 
-![Hình 2: 24 đồng xu, mỗi đồng một màu, có khung bao và số nhãn.](figures/components-coins.png)
+![Hình 4: 24 đồng xu với khung bao và số nhãn.](figures/components-coins.png)
 
-Số đếm đúng chưa đảm bảo mặt nạ đúng: một đồng xu bị mất và một đốm còn sót cũng cho tổng là 24. Vì vậy nên xem thêm khoảng diện tích và vẽ khung bao lên ảnh. Trên ảnh chưa dọn, 32 thành phần chia thành hai nhóm tách hẳn nhau: 8 đốm không quá 4 pixel và 24 vùng từ hơn 1000 pixel. Mọi $A_{\min}$ nằm giữa hai nhóm, chẳng hạn $100$, đều cho 24.
+Có thể thay bước 3 bằng lọc theo diện tích rồi lấp lỗ. Để chọn $A_{\min}$, ta xếp diện tích của 32 thành phần sau bước 2 theo thứ tự tăng dần. Có 8 đốm không quá 4 pixel và 24 vùng trên 1000 pixel, giữa hai nhóm không có gì, nên $A_{\min} = 100$ tách được chúng và cũng cho 24.
 
-![Hình 3: diện tích 32 thành phần trước khi dọn, trục tung thang logarit, với khoảng trống lớn giữa đốm nhiễu và đồng xu.](figures/components-area.png)
+![Hình 5: diện tích của 32 thành phần, trục dọc theo thang log. Tám đốm nhiễu nằm tách hẳn khỏi 24 đồng xu.](figures/components-area.png)
 
-### Đồng xu dính nhau và chạm biên
+### Vật dính nhau và vật chạm biên
 
-Trong mặt nạ cuối không đồng nào dính nhau hay chạm biên ảnh. Với ảnh khác thì hai trường hợp này hay xảy ra.
+Ảnh `coins` không có hai trường hợp này, nhưng chúng thường gặp ở ảnh khác.
 
-Nếu hai vật chạm nhau, dù chỉ qua một cầu nối mảnh, chúng thành một thành phần, có diện tích xấp xỉ tổng hai vật. Ta phát hiện được nhờ diện tích hoặc tỉ lệ khung bao bất thường. Khi cầu nối hẹp hơn nhiều so với vật, có thể co mặt nạ bằng phần tử đủ lớn để cắt cầu, đánh nhãn, rồi giãn lại từng nhãn. Trong thử nghiệm ở mục code, hai đĩa bán kính 20 đặt chồng nhẹ cho một thành phần, sau khi co bằng elip $21$ thì thành hai. Phép co như vậy có thể xóa mất vật nhỏ, và không tách được hai vật chồng lên nhau nhiều. Khi đó người ta dùng thuật toán **watershed** trên ảnh khoảng cách tới nền.
+**Vật dính nhau** bị đếm thành một, có diện tích gần bằng tổng của chúng. Nếu chỗ dính hẹp, dùng phép co để cắt nó ra rồi mới đánh nhãn. Nếu hai vật chồng lên nhau nhiều thì cần thuật toán khác, thường là **watershed**.
 
-Vật chạm biên bị cắt mất một phần nên diện tích và trọng tâm đo được đều sai. Thông thường ta vẫn đếm chúng nhưng loại khỏi phép đo kích thước, hoặc loại khỏi cả hai nếu chỉ thống kê các vật nằm trọn trong ảnh. Nhận biết bằng khung bao: trái hoặc trên bằng $0$, hoặc trái cộng rộng bằng $M$, hoặc trên cộng cao bằng $N$.
-
-## Lọc diện tích và phép mở
-
-Cả hai đều xóa được đốm trắng nhỏ, nhưng theo tiêu chuẩn khác nhau.
-
-| | Phép mở | Lọc diện tích |
-|---|---|---|
-| Xóa một vùng khi | không đặt trọn được $B$ vào trong | diện tích nhỏ hơn $A_{\min}$ |
-| Đường dài mảnh hơn $B$ | bị xóa | được giữ nếu đủ pixel |
-| Hình dạng vật được giữ | bị gọt góc, chỗ mỏng | không đổi |
-| Lỗ bên trong vật | không lấp | không lấp |
-
-Trên mặt nạ chưa dọn, lọc diện tích với $A_{\min} = 100$ cho ngay 24 thành phần, còn riêng phép mở elip $5$ cho 30, vì một số đồng xu nhiều lỗ bị vỡ. Lọc diện tích không lấp lỗ, nhưng bài toán lỗ cũng giải được bằng thành phần liên thông: đánh nhãn **nền** theo liên thông 4, thành phần nền nào không chạm biên ảnh là lỗ, và ta tô trắng nó.
-
-Hai bước đó, lọc đốm rồi lấp lỗ, cho 24 vùng với tổng diện tích $38\,626$ pixel, gần bằng $38\,711$ pixel của cách đóng rồi mở. Trên ảnh này hai cách cho kết quả tương đương. Chúng khác nhau khi mép vật có khe hở: khe thông ra nền không được tính là lỗ, còn phép đóng thì lấp được khe hẹp hơn phần tử cấu trúc. Phép đóng cũng có thể nối hai vật ở gần nhau, điều mà lọc diện tích và lấp lỗ không làm.
+**Vật chạm biên** bị cắt mất một phần nên diện tích và trọng tâm đo được đều sai. Khi đo kích thước nên loại các vật này. Nhận ra chúng bằng khung bao có cạnh trùng với mép ảnh.
 
 ## Code Python
 
@@ -366,7 +368,7 @@ tổng diện tích: 38626 | đóng rồi mở: 38711
 - `lab[0]`, `lab[-1]`, `lab[:, 0]`, `lab[:, -1]`: bốn cạnh của ảnh nhãn.
 - `outside[lab]`: đúng ở phần nền nối ra biên. Mọi pixel còn lại, gồm vật và lỗ, thành trắng.
 
-### Mặt nạ Otsu, vật dính nhau, vật chạm biên
+### Vật dính nhau và vật chạm biên
 
 ```python
 _, otsu = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -404,12 +406,13 @@ cắt còn 340 cột: 24 vùng, chạm biên 4
 - `n` do OpenCV trả về tính cả nền, số vật là `n - 1`. Khi tính min, max, trung bình diện tích phải bỏ dòng 0 của `stats`.
 - Mọi pixel khác 0 đều được coi là vật. Đối tượng tối trên nền sáng phải đảo mặt nạ trước, nếu không ta đếm các vùng nền.
 - `connectedComponents` mặc định liên thông 8. `scipy.ndimage.label` mặc định liên thông 4, hai hàm có thể cho số đếm khác nhau trên cùng mặt nạ.
+- Đếm đúng 24 chưa chắc mọi vùng đều đúng: mất một đồng xu và còn sót một đốm cũng cho tổng là 24. Nên xem thêm khoảng diện tích và vẽ khung bao lên ảnh.
 - Đưa ảnh xám chưa phân ngưỡng vào thì gần như cả ảnh là một thành phần, vì rất ít pixel đúng bằng 0.
 - Số thứ tự nhãn không ổn định giữa các thư viện. Muốn chỉ một vật cụ thể thì dựa vào trọng tâm hoặc khung bao.
 
 ## Bài tiếp theo
 
-Qua ba bài, Otsu tự tính được ngưỡng, còn $\sigma$, cỡ cửa sổ, phần tử cấu trúc và $A_{\min}$ đều do ta chọn bằng tay cho ảnh đồng xu, và ảnh khác có thể cần bộ số khác. Mạng tích chập giữ phép trượt kernel trên ảnh nhưng học trọng số của kernel từ dữ liệu.
+Trong ba bài về ảnh đồng xu, $\sigma$, cỡ cửa sổ, phần tử cấu trúc và $A_{\min}$ đều được chọn bằng tay, và ảnh khác có thể cần bộ số khác. Mạng tích chập giữ phép trượt kernel trên ảnh nhưng học trọng số của kernel từ dữ liệu.
 
 ## Tham khảo
 
