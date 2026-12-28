@@ -4,7 +4,6 @@ date: '2026-12-28'
 summary: 'Ảnh âm bản, kéo giãn tương phản, hàm log, mũ, gamma, histogram, cân bằng và đặc tả histogram, CLAHE: mỗi phép là gì, dùng khi nào, công thức và thuật toán.'
 lessons:
 - intensity-transforms
-- histogram
 tags:
 - xử lý ảnh
 - histogram

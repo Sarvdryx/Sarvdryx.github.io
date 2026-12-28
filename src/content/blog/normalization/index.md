@@ -4,7 +4,6 @@ date: '2026-12-28'
 summary: Tác dụng của normalization qua thí nghiệm trên ảnh chữ số viết tay, công thức chuẩn hóa và năm loại norm thường gặp.
 lessons:
 - batchnorm
-- other-norms
 tags:
 - normalization
 - batchnorm

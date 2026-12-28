@@ -4,7 +4,6 @@ date: '2026-12-27'
 summary: 'So sánh sigmoid, tanh, ReLU, GELU và softmax: công thức, đạo hàm, vì sao gradient biến mất và nên chọn hàm nào.'
 lessons:
 - activations
-- vanishing-gradients
 tags:
 - neural network
 - activation

@@ -4,10 +4,6 @@ date: '2026-12-28'
 summary: Ảnh số là gì, các định dạng BMP, PNG, GIF, JPEG, WebP lưu ảnh theo ý tưởng nào, các hệ màu RGB, xám, HSV, quan hệ giữa các pixel và ba đặc trưng màu, kết cấu, hình dạng.
 lessons:
 - digital-image
-- image-formats
-- color-layout
-- pixel-relations
-- image-features
 tags:
 - xử lý ảnh
 - ảnh số

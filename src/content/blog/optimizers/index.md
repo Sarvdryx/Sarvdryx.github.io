@@ -4,7 +4,6 @@ date: '2026-12-27'
 summary: 'SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW: mỗi optimizer sửa khuyết điểm nào của cái trước, kèm công thức và code.'
 lessons:
 - momentum
-- adam
 tags:
 - tối ưu
 - SGD

@@ -4,7 +4,6 @@ date: '2026-12-27'
 summary: Vì sao không được khởi tạo trọng số bằng 0, và công thức Xavier, He giữ cho tín hiệu không tắt cũng không nổ qua nhiều lớp.
 lessons:
 - weight-init
-- vanishing-gradients
 tags:
 - neural network
 - khởi tạo trọng số

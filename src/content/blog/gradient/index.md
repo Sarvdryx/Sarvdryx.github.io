@@ -4,8 +4,6 @@ date: '2026-12-21'
 summary: Chào các bạn đã đến với blog đầu tay của mình!!! Đây một chuỗi các bài viết để giúp mình vừa học, vừa ôn tập và cũng là nơi chia sẻ kiến thức về Deep Learning đến với mọi người. Với bài viết hôm nay,…
 lessons:
 - gradient
-- chain-rule
-- jacobian
 tags:
 - giải tích
 - gradient

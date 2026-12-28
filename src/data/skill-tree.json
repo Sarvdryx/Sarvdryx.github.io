@@ -63,26 +63,8 @@
      "lessons": [
       {
        "id": "gradient",
-       "en": "Partial derivatives and the gradient",
-       "vi": "Đạo hàm riêng và gradient",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "chain-rule",
-       "en": "Chain rule",
-       "vi": "Chain rule",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "jacobian",
-       "en": "Jacobians and matrix derivatives",
-       "vi": "Jacobian và đạo hàm theo ma trận",
+       "en": "Partial derivatives, gradient, chain rule and Jacobian",
+       "vi": "Đạo hàm riêng, gradient, chain rule và Jacobian",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -105,17 +87,8 @@
      "lessons": [
       {
        "id": "distributions",
-       "en": "Probability distributions: Bernoulli, categorical, Gaussian",
-       "vi": "Phân phối xác suất: Bernoulli, categorical, Gaussian",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "expectation-bayes",
-       "en": "Expectation, variance, Bayes' theorem",
-       "vi": "Kỳ vọng, phương sai, định lý Bayes",
+       "en": "Distributions, expectation, variance and Bayes' rule",
+       "vi": "Phân phối xác suất, kỳ vọng, phương sai và định lý Bayes",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -142,8 +115,8 @@
      ]
     },
     {
-     "en": "Other (tools)",
-     "vi": "Khác (công cụ)",
+     "en": "Python and NumPy",
+     "vi": "Python và NumPy",
      "lessons": [
       {
        "id": "python-syntax",
@@ -152,15 +125,6 @@
        "core": true,
        "status": "done",
        "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "python-envs",
-       "en": "Virtual environments and packages: venv, conda, uv",
-       "vi": "Môi trường ảo và quản lý package: venv, conda, uv",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
        "temp": false
       },
       {
@@ -200,6 +164,21 @@
        "temp": false
       },
       {
+       "id": "opencv",
+       "en": "OpenCV for reading, writing and transforming images",
+       "vi": "OpenCV cho đọc, ghi và biến đổi ảnh",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "PyTorch and libraries",
+     "vi": "PyTorch và thư viện",
+     "lessons": [
+      {
        "id": "torch-tensors",
        "en": "PyTorch tensors, device and dtype",
        "vi": "PyTorch tensor, device và dtype",
@@ -236,6 +215,21 @@
        "temp": true
       },
       {
+       "id": "timm",
+       "en": "Pretrained models: torchvision, timm, Hugging Face",
+       "vi": "Dùng mô hình pretrained: torchvision, timm, Hugging Face",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Working tools",
+     "vi": "Công cụ làm việc",
+     "lessons": [
+      {
        "id": "git",
        "en": "Git and GitHub",
        "vi": "Git và GitHub",
@@ -245,45 +239,18 @@
        "temp": false
       },
       {
+       "id": "python-envs",
+       "en": "Virtual environments and packages: venv, conda, uv",
+       "vi": "Môi trường ảo và quản lý package: venv, conda, uv",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
        "id": "linux-shell",
-       "en": "Linux shell basics",
-       "vi": "Linux shell cơ bản",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "opencv",
-       "en": "OpenCV for reading, writing and transforming images",
-       "vi": "OpenCV cho đọc, ghi và biến đổi ảnh",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "timm",
-       "en": "torchvision and timm: pretrained models",
-       "vi": "torchvision và timm: mô hình pretrained",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "albumentations",
-       "en": "Albumentations: augmentation",
-       "vi": "Albumentations: augmentation",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "huggingface",
-       "en": "Hugging Face: transformers, datasets, tokenizers",
-       "vi": "Hugging Face: transformers, datasets, tokenizers",
+       "en": "Linux: shell, SSH, environment variables, secrets",
+       "vi": "Linux: shell, SSH, biến môi trường, secret",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -291,21 +258,12 @@
       },
       {
        "id": "yaml-config",
-       "en": "Config in YAML and fixed seeds",
-       "vi": "Config bằng YAML và cố định seed",
+       "en": "Managing experiments: YAML config, seeds, TensorBoard, Weights & Biases",
+       "vi": "Quản lý thí nghiệm: config YAML, seed, TensorBoard, Weights & Biases",
        "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": true
-      },
-      {
-       "id": "experiment-tracking",
-       "en": "Experiment tracking: TensorBoard, Weights & Biases",
-       "vi": "Theo dõi thí nghiệm: TensorBoard, Weights & Biases",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     }
@@ -331,18 +289,9 @@
        "temp": false
       },
       {
-       "id": "train-val-test",
-       "en": "Train/val/test, cross-validation, touching test once",
-       "vi": "Train/val/test, cross-validation và vì sao test chỉ chạm một lần",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
        "id": "knn",
-       "en": "kNN and L1/L2 distance",
-       "vi": "kNN và khoảng cách L1/L2",
+       "en": "kNN, train/val/test and cross-validation",
+       "vi": "kNN, train/val/test và cross-validation",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -368,17 +317,8 @@
       },
       {
        "id": "linear-classifier",
-       "en": "Linear classifier: score function, SVM and hinge loss",
-       "vi": "Linear classifier: score function, SVM và hinge loss",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "softmax",
-       "en": "Softmax classifier and cross-entropy loss",
-       "vi": "Softmax classifier và cross-entropy loss",
+       "en": "Linear classifier: SVM, softmax and L2 regularization",
+       "vi": "Linear classifier: SVM, softmax và regularization L2",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -388,15 +328,6 @@
        "id": "hyperparameters",
        "en": "Choosing hyperparameters on validation",
        "vi": "Chọn hyperparameter trên validation",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "regularization-l2",
-       "en": "L2 (and L1) regularization",
-       "vi": "Regularization L2 (và L1)",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -422,17 +353,8 @@
       },
       {
        "id": "kmeans",
-       "en": "k-means",
-       "vi": "k-means",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "tsne-umap",
-       "en": "t-SNE and UMAP for visualizing embeddings",
-       "vi": "t-SNE và UMAP để trực quan embedding",
+       "en": "Unsupervised learning: k-means, t-SNE, UMAP",
+       "vi": "Học không giám sát: k-means, t-SNE, UMAP",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -446,26 +368,8 @@
      "lessons": [
       {
        "id": "classification-metrics",
-       "en": "Confusion matrix, accuracy, precision, recall, F1",
-       "vi": "Confusion matrix, accuracy, precision, recall, F1",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "averaging",
-       "en": "Macro, micro, weighted averages for imbalanced classes",
-       "vi": "Macro, micro, weighted average khi lớp mất cân bằng",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "pr-curve",
-       "en": "Decision threshold and the PR curve",
-       "vi": "Ngưỡng quyết định và PR curve",
+       "en": "Confusion matrix, precision, recall, F1, averaging and the PR curve",
+       "vi": "Confusion matrix, precision, recall, F1, cách lấy trung bình và PR curve",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -481,18 +385,9 @@
        "temp": true
       },
       {
-       "id": "leakage",
-       "en": "Data leakage",
-       "vi": "Data leakage",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
        "id": "splits",
-       "en": "Dataset splits: stratified, grouped, subsets",
-       "vi": "Chia dữ liệu: stratified, theo nhóm, tập con",
+       "en": "Splitting data and data leakage",
+       "vi": "Chia dữ liệu và data leakage",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -536,8 +431,8 @@
    "vi": "Tầng 2: Neural network",
    "groups": [
     {
-     "en": "From perceptron to a full training loop",
-     "vi": "Từ perceptron tới training loop đầy đủ",
+     "en": "From perceptron to backpropagation",
+     "vi": "Từ perceptron đến backpropagation",
      "lessons": [
       {
        "id": "perceptron",
@@ -568,17 +463,8 @@
       },
       {
        "id": "activations",
-       "en": "Activations: sigmoid, tanh, ReLU and variants, GELU",
-       "vi": "Hàm kích hoạt: sigmoid, tanh, ReLU và biến thể, GELU",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "vanishing-gradients",
-       "en": "Vanishing and exploding gradients",
-       "vi": "Vanishing và exploding gradient",
+       "en": "Activation functions and vanishing gradients",
+       "vi": "Hàm kích hoạt và vanishing gradient",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -612,36 +498,24 @@
        "temp": false
       },
       {
-       "id": "gradient-check",
-       "en": "Numerical vs analytic gradient, gradient check",
-       "vi": "Gradient số và gradient giải tích, gradient check",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
        "id": "backprop",
-       "en": "Computational graphs and backpropagation",
-       "vi": "Computational graph và backpropagation",
+       "en": "Gradient check, computational graph and backpropagation",
+       "vi": "Gradient check, computational graph và backpropagation",
        "core": true,
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Optimizers and learning rate",
+     "vi": "Optimizer và learning rate",
+     "lessons": [
       {
        "id": "momentum",
-       "en": "SGD with momentum and Nesterov",
-       "vi": "SGD với momentum và Nesterov",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "adam",
-       "en": "AdaGrad, RMSProp, Adam, AdamW",
-       "vi": "AdaGrad, RMSProp, Adam, AdamW",
+       "en": "Optimizers: momentum, Nesterov, RMSProp, Adam, AdamW",
+       "vi": "Optimizer: momentum, Nesterov, RMSProp, Adam, AdamW",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -655,20 +529,17 @@
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Regularization and normalization",
+     "vi": "Regularization và normalization",
+     "lessons": [
       {
        "id": "weight-decay",
-       "en": "Weight decay and early stopping",
-       "vi": "Weight decay và early stopping",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "dropout",
-       "en": "Dropout",
-       "vi": "Dropout",
+       "en": "Regularization: weight decay, early stopping, dropout",
+       "vi": "Regularization: weight decay, early stopping, dropout",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -676,8 +547,8 @@
       },
       {
        "id": "augmentation",
-       "en": "Data augmentation and label smoothing",
-       "vi": "Data augmentation và label smoothing",
+       "en": "Data augmentation with Albumentations, label smoothing",
+       "vi": "Data augmentation với Albumentations, label smoothing",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -685,22 +556,19 @@
       },
       {
        "id": "batchnorm",
-       "en": "BatchNorm",
-       "vi": "BatchNorm",
+       "en": "Normalization: BatchNorm, LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
+       "vi": "Normalization: BatchNorm, LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
        "core": true,
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
-      {
-       "id": "other-norms",
-       "en": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
-       "vi": "LayerNorm, GroupNorm, InstanceNorm, RMSNorm",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Training in practice",
+     "vi": "Huấn luyện trên thực tế",
+     "lessons": [
       {
        "id": "training-loop",
        "en": "Full training loop: validation, checkpoint, resume",
@@ -709,15 +577,6 @@
        "status": "todo",
        "hasNote": false,
        "temp": true
-      },
-      {
-       "id": "mixed-precision",
-       "en": "Mixed precision: FP16, BF16",
-       "vi": "Mixed precision: FP16, BF16",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       },
       {
        "id": "grad-accumulation",
@@ -729,18 +588,18 @@
        "temp": false
       },
       {
-       "id": "transfer-learning",
-       "en": "Transfer learning: frozen backbone, linear probe",
-       "vi": "Transfer learning: đóng băng backbone, linear probe",
+       "id": "mixed-precision",
+       "en": "Mixed precision: FP16, BF16, autocast",
+       "vi": "Mixed precision: FP16, BF16, autocast",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "fine-tuning",
-       "en": "Full fine-tuning and layer-wise learning rates",
-       "vi": "Fine-tuning toàn phần và learning rate theo lớp",
+       "id": "transfer-learning",
+       "en": "Transfer learning and fine-tuning",
+       "vi": "Transfer learning và fine-tuning",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -762,45 +621,9 @@
      "lessons": [
       {
        "id": "digital-image",
-       "en": "Image formation, sampling, quantization and the image function",
-       "vi": "Ảnh được tạo ra thế nào: lấy mẫu, lượng tử hóa, hàm ảnh",
+       "en": "Digital images: formation, formats, color models, pixel relations, basic features",
+       "vi": "Ảnh số: cấu tạo, định dạng file, hệ màu, quan hệ giữa các pixel, đặc trưng cơ bản",
        "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "image-formats",
-       "en": "Image formats: PNG, JPEG, WebP",
-       "vi": "Định dạng ảnh: PNG, JPEG, WebP",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "color-layout",
-       "en": "Color models (RGB, HSV, grayscale) and image layout (HWC/CHW, BGR/RGB)",
-       "vi": "Hệ màu (RGB, HSV, ảnh xám) và cách lưu ảnh (HWC/CHW, BGR/RGB)",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "pixel-relations",
-       "en": "Spatial relationships between pixels: neighbourhoods and distances",
-       "vi": "Quan hệ không gian giữa các pixel: lân cận và khoảng cách",
-       "core": false,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "image-features",
-       "en": "Basic image features: color, texture, shape",
-       "vi": "Đặc trưng cơ bản của ảnh: màu, texture, hình dạng",
-       "core": false,
        "status": "done",
        "hasNote": true,
        "temp": false
@@ -813,17 +636,8 @@
      "lessons": [
       {
        "id": "intensity-transforms",
-       "en": "Intensity transforms: linear, log, exponential, gamma",
-       "vi": "Biến đổi mức xám: tuyến tính, log, mũ, gamma",
-       "core": false,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "histogram",
-       "en": "Histograms, equalization, specification and CLAHE",
-       "vi": "Histogram, cân bằng và đặc tả histogram, CLAHE",
+       "en": "Intensity transforms, histogram equalization, CLAHE",
+       "vi": "Biến đổi mức xám, cân bằng histogram, CLAHE",
        "core": false,
        "status": "done",
        "hasNote": true,
@@ -929,26 +743,8 @@
      "lessons": [
       {
        "id": "conv-layer",
-       "en": "Convolution layer: kernel, stride, padding, output size",
-       "vi": "Convolution layer: kernel, stride, padding, công thức output size",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "parameter-sharing",
-       "en": "Parameter sharing and counting parameters",
-       "vi": "Parameter sharing và đếm số tham số",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
-       "id": "pooling",
-       "en": "Pooling and receptive field",
-       "vi": "Pooling và receptive field",
+       "en": "Convolution, parameter sharing, pooling and receptive field",
+       "vi": "Convolution, parameter sharing, pooling và receptive field",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -956,26 +752,8 @@
       },
       {
        "id": "conv-1x1",
-       "en": "1×1 and depthwise convolutions",
-       "vi": "Conv 1×1 và depthwise conv",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "dilated-conv",
-       "en": "Dilated (atrous) convolution",
-       "vi": "Dilated (atrous) conv",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "transposed-conv",
-       "en": "Transposed convolution and upsampling",
-       "vi": "Transposed conv và upsampling",
+       "en": "Convolution variants: 1×1, depthwise, dilated, transposed",
+       "vi": "Các biến thể của convolution: 1×1, depthwise, dilated, transposed",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -989,17 +767,8 @@
      "lessons": [
       {
        "id": "lenet",
-       "en": "LeNet-5: the conv → pool → FC template",
-       "vi": "LeNet-5: khuôn mẫu conv → pool → FC",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "alexnet",
-       "en": "AlexNet: ReLU, dropout, augmentation, GPU training",
-       "vi": "AlexNet: ReLU, dropout, augmentation, train trên GPU",
+       "en": "LeNet-5 and AlexNet",
+       "vi": "LeNet-5 và AlexNet",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1007,26 +776,8 @@
       },
       {
        "id": "vgg",
-       "en": "VGG: stacked 3×3 convolutions",
-       "vi": "VGG: chồng conv 3×3 thay kernel lớn",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "inception",
-       "en": "GoogLeNet / Inception: parallel branches, 1×1 bottlenecks",
-       "vi": "GoogLeNet / Inception: nhiều nhánh song song, conv 1×1 giảm kênh",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "batchnorm-cnn",
-       "en": "BatchNorm in CNNs (Inception v2)",
-       "vi": "BatchNorm trong CNN (Inception v2)",
+       "en": "VGG and Inception, BatchNorm in CNNs",
+       "vi": "VGG và Inception, BatchNorm trong CNN",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1043,26 +794,8 @@
       },
       {
        "id": "resnext",
-       "en": "ResNeXt: grouped convolution",
-       "vi": "ResNeXt: grouped conv",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "densenet",
-       "en": "DenseNet: dense connections",
-       "vi": "DenseNet: nối mọi lớp",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "senet",
-       "en": "SE-Net: channel attention",
-       "vi": "SE-Net: channel attention",
+       "en": "After ResNet: ResNeXt, DenseNet, SE-Net",
+       "vi": "Sau ResNet: ResNeXt, DenseNet, SE-Net",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1070,18 +803,9 @@
       },
       {
        "id": "mobilenet",
-       "en": "MobileNet V1/V2: depthwise separable conv, inverted residuals",
-       "vi": "MobileNet V1/V2: depthwise separable conv, inverted residual",
+       "en": "Lightweight CNNs: MobileNet, EfficientNet",
+       "vi": "CNN nhẹ: MobileNet, EfficientNet",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "efficientnet",
-       "en": "EfficientNet: compound scaling",
-       "vi": "EfficientNet: compound scaling",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1103,36 +827,18 @@
      "lessons": [
       {
        "id": "vit",
-       "en": "ViT: patch embedding, position embedding, CLS token",
-       "vi": "ViT: patch embedding, position embedding, CLS token",
+       "en": "ViT and DeiT: patch embedding, CLS token, distillation token",
+       "vi": "ViT và DeiT: patch embedding, CLS token, distillation token",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "deit",
-       "en": "DeiT: distillation token",
-       "vi": "DeiT: distillation token",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "swin-v1",
-       "en": "Swin Transformer V1: shifted window attention",
-       "vi": "Swin Transformer V1: shifted window attention",
+       "en": "Swin Transformer V1 and V2",
+       "vi": "Swin Transformer V1 và V2",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "swin-v2",
-       "en": "Swin Transformer V2",
-       "vi": "Swin Transformer V2",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1163,18 +869,9 @@
      "lessons": [
       {
        "id": "simclr",
-       "en": "SimCLR and the InfoNCE loss",
-       "vi": "SimCLR và InfoNCE loss",
+       "en": "Contrastive learning: SimCLR, MoCo, InfoNCE loss",
+       "vi": "Contrastive learning: SimCLR, MoCo, InfoNCE loss",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "moco",
-       "en": "MoCo: momentum encoder, queue",
-       "vi": "MoCo: momentum encoder, queue",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1199,26 +896,17 @@
       },
       {
        "id": "clip",
-       "en": "CLIP: joint image–text learning, zero-shot",
-       "vi": "CLIP: học chung ảnh–văn bản, zero-shot",
+       "en": "CLIP and SigLIP: joint image–text learning, zero-shot",
+       "vi": "CLIP và SigLIP: học chung ảnh–văn bản, zero-shot",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "siglip",
-       "en": "SigLIP",
-       "vi": "SigLIP",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "blip-llava",
-       "en": "BLIP and LLaVA: vision–language models",
-       "vi": "BLIP và LLaVA: vision–language model",
+       "en": "Vision–language models: BLIP, LLaVA, connecting ViT/CLIP to an LLM",
+       "vi": "Vision–language model: BLIP, LLaVA, nối ViT/CLIP vào LLM",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1249,8 +937,8 @@
       },
       {
        "id": "fine-grained",
-       "en": "Fine-grained recognition",
-       "vi": "Fine-grained recognition",
+       "en": "Fine-grained and open-set recognition",
+       "vi": "Fine-grained và open-set recognition",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1264,15 +952,6 @@
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "open-set",
-       "en": "Open-set recognition",
-       "vi": "Open-set recognition",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     },
@@ -1282,17 +961,8 @@
      "lessons": [
       {
        "id": "iou-anchors",
-       "en": "Bounding boxes, IoU and anchors",
-       "vi": "Bounding box, IoU và anchor",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "nms",
-       "en": "Non-maximum suppression (NMS)",
-       "vi": "Non-maximum suppression (NMS)",
+       "en": "Bounding boxes, IoU, anchors and NMS",
+       "vi": "Bounding box, IoU, anchor và NMS",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1308,27 +978,9 @@
        "temp": false
       },
       {
-       "id": "rcnn",
-       "en": "R-CNN and Fast R-CNN",
-       "vi": "R-CNN và Fast R-CNN",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "faster-rcnn",
-       "en": "Faster R-CNN: RPN, RoI Align",
-       "vi": "Faster R-CNN: RPN, RoI Align",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "fpn",
-       "en": "Feature Pyramid Network (FPN)",
-       "vi": "Feature Pyramid Network (FPN)",
+       "en": "The R-CNN family: R-CNN, Fast R-CNN, Faster R-CNN",
+       "vi": "Họ R-CNN: R-CNN, Fast R-CNN, Faster R-CNN",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1336,26 +988,17 @@
       },
       {
        "id": "yolo",
-       "en": "YOLO: from v1 to the current version",
-       "vi": "YOLO: từ v1 tới bản hiện hành",
+       "en": "One-stage detectors: SSD and YOLO",
+       "vi": "Detector một giai đoạn: SSD và YOLO",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "ssd",
-       "en": "SSD",
-       "vi": "SSD",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "retinanet",
-       "en": "RetinaNet and focal loss",
-       "vi": "RetinaNet và focal loss",
+       "en": "FPN, RetinaNet and focal loss",
+       "vi": "FPN, RetinaNet và focal loss",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1372,36 +1015,9 @@
       },
       {
        "id": "detr",
-       "en": "DETR: set prediction, Hungarian matching",
-       "vi": "DETR: set prediction, Hungarian matching",
+       "en": "The DETR family: DETR, Deformable DETR, DINO, RT-DETR",
+       "vi": "Họ DETR: DETR, Deformable DETR, DINO, RT-DETR",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "deformable-detr",
-       "en": "Deformable DETR",
-       "vi": "Deformable DETR",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "dino-detector",
-       "en": "DINO detector",
-       "vi": "DINO detector",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "rt-detr",
-       "en": "RT-DETR",
-       "vi": "RT-DETR",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1422,18 +1038,9 @@
      "vi": "Segmentation",
      "lessons": [
       {
-       "id": "fcn",
-       "en": "FCN",
-       "vi": "FCN",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "unet",
-       "en": "U-Net: encoder–decoder and skip connections",
-       "vi": "U-Net: encoder–decoder và skip connection",
+       "en": "FCN and U-Net",
+       "vi": "FCN và U-Net",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1459,35 +1066,17 @@
       },
       {
        "id": "miou-dice",
-       "en": "Metrics: mIoU and Dice",
-       "vi": "Metric: mIoU và Dice",
+       "en": "Segmentation metrics: mIoU, Dice, HD95, NSD",
+       "vi": "Metric cho segmentation: mIoU, Dice, HD95, NSD",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "hd95-nsd",
-       "en": "Boundary metrics: HD95 and NSD",
-       "vi": "Metric theo biên: HD95 và NSD",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "mask-rcnn",
-       "en": "Mask R-CNN: instance segmentation",
-       "vi": "Mask R-CNN: instance segmentation",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "mask2former",
-       "en": "Mask2Former: panoptic and universal segmentation",
-       "vi": "Mask2Former: panoptic và universal segmentation",
+       "en": "Instance and panoptic segmentation: Mask R-CNN, Mask2Former",
+       "vi": "Instance và panoptic segmentation: Mask R-CNN, Mask2Former",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1495,27 +1084,24 @@
       },
       {
        "id": "sam",
-       "en": "SAM",
-       "vi": "SAM",
+       "en": "SAM and SAM 2",
+       "vi": "SAM và SAM 2",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "sam2",
-       "en": "SAM 2",
-       "vi": "SAM 2",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Medical image segmentation",
+     "vi": "Segmentation ảnh y tế",
+     "lessons": [
       {
        "id": "medical-3d",
-       "en": "3D medical images: voxel spacing, DICOM, NIfTI",
-       "vi": "Ảnh y tế 3D: voxel spacing, DICOM, NIfTI",
-       "core": false,
+       "en": "3D medical images: DICOM, NIfTI, voxel spacing",
+       "vi": "Ảnh y tế 3D: DICOM, NIfTI, voxel spacing",
+       "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1530,18 +1116,9 @@
        "temp": false
       },
       {
-       "id": "unet-2d-3d",
-       "en": "2D vs 3D U-Net",
-       "vi": "2D U-Net so với 3D U-Net",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "nnunet",
-       "en": "nnU-Net",
-       "vi": "nnU-Net",
+       "en": "2D U-Net, 3D U-Net and nnU-Net",
+       "vi": "2D U-Net, 3D U-Net và nnU-Net",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1563,18 +1140,9 @@
        "temp": false
       },
       {
-       "id": "hungarian",
-       "en": "Hungarian matching",
-       "vi": "Hungarian matching",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "sort",
-       "en": "SORT",
-       "vi": "SORT",
+       "en": "SORT and Hungarian matching",
+       "vi": "SORT và Hungarian matching",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1582,17 +1150,8 @@
       },
       {
        "id": "deepsort",
-       "en": "DeepSORT: re-identification",
-       "vi": "DeepSORT: re-identification",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "bytetrack",
-       "en": "ByteTrack and BoT-SORT",
-       "vi": "ByteTrack và BoT-SORT",
+       "en": "DeepSORT, ByteTrack, BoT-SORT",
+       "vi": "DeepSORT, ByteTrack, BoT-SORT",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1615,27 +1174,9 @@
      "lessons": [
       {
        "id": "metric-learning",
-       "en": "Embeddings and metric learning",
-       "vi": "Embedding và metric learning",
+       "en": "Metric learning: contrastive loss, triplet loss, hard negatives",
+       "vi": "Metric learning: contrastive loss, triplet loss, hard negative",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "triplet-loss",
-       "en": "Contrastive and triplet losses",
-       "vi": "Contrastive loss và triplet loss",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "hard-negatives",
-       "en": "Hard negative mining",
-       "vi": "Hard negative mining",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -1650,18 +1191,9 @@
        "temp": false
       },
       {
-       "id": "retrieval-metrics",
-       "en": "Retrieval metrics: Recall@K, mAP",
-       "vi": "Metric retrieval: Recall@K, mAP",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "clip-retrieval",
-       "en": "Text-to-image retrieval with CLIP",
-       "vi": "Text-to-image retrieval bằng CLIP",
+       "en": "Text-to-image retrieval with CLIP, Recall@K and mAP",
+       "vi": "Tìm ảnh bằng văn bản với CLIP, metric Recall@K và mAP",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1684,17 +1216,8 @@
       },
       {
        "id": "density-map",
-       "en": "Density map regression: CSRNet",
-       "vi": "Density map regression: CSRNet",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "class-agnostic-counting",
-       "en": "Class-agnostic counting",
-       "vi": "Class-agnostic counting",
+       "en": "Counting by density maps (CSRNet) and class-agnostic counting",
+       "vi": "Đếm bằng density map (CSRNet) và class-agnostic counting",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1717,26 +1240,8 @@
       },
       {
        "id": "3d-cnn",
-       "en": "3D CNNs: C3D, I3D",
-       "vi": "3D CNN: C3D, I3D",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "slowfast",
-       "en": "Two-stream and SlowFast",
-       "vi": "Two-stream và SlowFast",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "video-transformers",
-       "en": "TimeSformer and VideoMAE",
-       "vi": "TimeSformer và VideoMAE",
+       "en": "Video models: 3D CNN, SlowFast, TimeSformer, VideoMAE",
+       "vi": "Mô hình cho video: 3D CNN, SlowFast, TimeSformer, VideoMAE",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1744,17 +1249,8 @@
       },
       {
        "id": "action-recognition",
-       "en": "Action recognition",
-       "vi": "Action recognition",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "temporal-localization",
-       "en": "Temporal action localization",
-       "vi": "Temporal action localization",
+       "en": "Action recognition and temporal localization",
+       "vi": "Action recognition và temporal localization",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1767,18 +1263,9 @@
      "vi": "Generating",
      "lessons": [
       {
-       "id": "autoencoder",
-       "en": "Autoencoders",
-       "vi": "Autoencoder",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "vae",
-       "en": "VAE: reparameterization trick, ELBO",
-       "vi": "VAE: reparameterization trick, ELBO",
+       "en": "Autoencoder and VAE",
+       "vi": "Autoencoder và VAE",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1786,80 +1273,35 @@
       },
       {
        "id": "gan",
-       "en": "GAN: generator, discriminator, mode collapse",
-       "vi": "GAN: generator, discriminator, mode collapse",
+       "en": "GANs: GAN, DCGAN, StyleGAN",
+       "vi": "GAN, DCGAN và StyleGAN",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "stylegan",
-       "en": "DCGAN and StyleGAN",
-       "vi": "DCGAN và StyleGAN",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "ddpm",
-       "en": "DDPM",
-       "vi": "DDPM",
+       "en": "Diffusion models: DDPM and DDIM",
+       "vi": "Diffusion model: DDPM và DDIM",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "ddim",
-       "en": "DDIM",
-       "vi": "DDIM",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "latent-diffusion",
-       "en": "Latent diffusion (Stable Diffusion)",
-       "vi": "Latent diffusion (Stable Diffusion)",
+       "en": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
+       "vi": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "cfg",
-       "en": "Classifier-free guidance",
-       "vi": "Classifier-free guidance",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "dit",
-       "en": "Diffusion Transformer (DiT)",
-       "vi": "Diffusion Transformer (DiT)",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "flow-matching",
-       "en": "Flow matching",
-       "vi": "Flow matching",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "controlnet",
-       "en": "ControlNet",
-       "vi": "ControlNet",
+       "en": "Diffusion Transformer (DiT) and flow matching",
+       "vi": "Diffusion Transformer (DiT) và flow matching",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1873,17 +1315,8 @@
      "lessons": [
       {
        "id": "camera-model",
-       "en": "Camera model and the intrinsic matrix K",
-       "vi": "Mô hình camera và ma trận nội tại K",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "stereo",
-       "en": "Epipolar geometry and stereo",
-       "vi": "Epipolar geometry và stereo",
+       "en": "Camera model, epipolar geometry and stereo",
+       "vi": "Mô hình camera, epipolar geometry và stereo",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1900,17 +1333,8 @@
       },
       {
        "id": "nerf",
-       "en": "NeRF",
-       "vi": "NeRF",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "gaussian-splatting",
-       "en": "3D Gaussian Splatting",
-       "vi": "3D Gaussian Splatting",
+       "en": "NeRF and 3D Gaussian Splatting",
+       "vi": "NeRF và 3D Gaussian Splatting",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1940,45 +1364,18 @@
      "vi": "Biểu diễn văn bản",
      "lessons": [
       {
-       "id": "text-preprocessing",
-       "en": "Text preprocessing, bag-of-words, TF-IDF",
-       "vi": "Tiền xử lý văn bản, bag-of-words, TF-IDF",
-       "core": false,
+       "id": "distributional",
+       "en": "Text as vectors: one-hot, bag-of-words, TF-IDF, distributional semantics",
+       "vi": "Biểu diễn văn bản bằng vector: one-hot, bag-of-words, TF-IDF, distributional semantics",
+       "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "tokenizers",
-       "en": "Tokenizers: word, character, subword",
-       "vi": "Tokenizer: word, character, subword",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "bpe",
-       "en": "BPE and byte-level BPE",
-       "vi": "BPE và byte-level BPE",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "wordpiece",
-       "en": "WordPiece and Unigram / SentencePiece",
-       "vi": "WordPiece và Unigram / SentencePiece",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "distributional",
-       "en": "One-hot and distributional semantics",
-       "vi": "One-hot và ý tưởng distributional semantics",
+       "en": "Tokenizers: BPE, WordPiece, Unigram / SentencePiece",
+       "vi": "Tokenizer: BPE, WordPiece, Unigram / SentencePiece",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -1986,18 +1383,9 @@
       },
       {
        "id": "word2vec",
-       "en": "word2vec: skip-gram, CBOW, negative sampling",
-       "vi": "word2vec: skip-gram, CBOW, negative sampling",
+       "en": "Word embeddings: word2vec, GloVe, fastText",
+       "vi": "Word embedding: word2vec, GloVe, fastText",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "glove",
-       "en": "GloVe and fastText",
-       "vi": "GloVe và fastText",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -2019,8 +1407,8 @@
      "lessons": [
       {
        "id": "rnn",
-       "en": "RNN and backpropagation through time",
-       "vi": "RNN và backpropagation through time",
+       "en": "RNN, backpropagation through time, bidirectional and stacked RNNs",
+       "vi": "RNN, backpropagation through time, RNN hai chiều và nhiều lớp",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2028,45 +1416,18 @@
       },
       {
        "id": "lstm",
-       "en": "LSTM: cell state and three gates",
-       "vi": "LSTM: cell state và ba cổng",
+       "en": "LSTM and GRU",
+       "vi": "LSTM và GRU",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "gru",
-       "en": "GRU",
-       "vi": "GRU",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "birnn",
-       "en": "Bidirectional and stacked RNNs",
-       "vi": "Bidirectional và stacked RNN",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "seq2seq",
-       "en": "Seq2seq: encoder–decoder, teacher forcing",
-       "vi": "Seq2seq: encoder–decoder, teacher forcing",
+       "en": "Seq2seq: encoder–decoder, teacher forcing, beam search",
+       "vi": "Seq2seq: encoder–decoder, teacher forcing, beam search",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "beam-search",
-       "en": "Beam search",
-       "vi": "Beam search",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -2088,17 +1449,8 @@
       },
       {
        "id": "self-attention",
-       "en": "Scaled dot-product attention and self-attention",
-       "vi": "Scaled dot-product attention và self-attention",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "multi-head",
-       "en": "Multi-head attention",
-       "vi": "Multi-head attention",
+       "en": "Self-attention, multi-head attention and their O(n²) cost",
+       "vi": "Self-attention, multi-head attention và độ phức tạp O(n²)",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2115,27 +1467,9 @@
       },
       {
        "id": "transformer-block",
-       "en": "Transformer block: LayerNorm, residual, FFN",
-       "vi": "Transformer block: LayerNorm, residual, FFN",
+       "en": "The full Transformer: encoder and decoder blocks, masking, cross-attention",
+       "vi": "Transformer hoàn chỉnh: block encoder và decoder, masking, cross-attention",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "cross-attention",
-       "en": "Masking, the decoder and cross-attention",
-       "vi": "Masking, decoder và cross-attention",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "attention-complexity",
-       "en": "O(n²) cost in sequence length",
-       "vi": "Độ phức tạp O(n²) theo độ dài chuỗi",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -2148,35 +1482,17 @@
      "lessons": [
       {
        "id": "bert",
-       "en": "BERT: masked LM, [CLS], fine-tuning for classification and NER",
-       "vi": "BERT: masked LM, [CLS], fine-tune cho phân loại và NER",
+       "en": "BERT, RoBERTa, DistilBERT",
+       "vi": "BERT, RoBERTa, DistilBERT",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "roberta",
-       "en": "RoBERTa and DistilBERT",
-       "vi": "RoBERTa và DistilBERT",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "gpt2",
-       "en": "GPT-1 and GPT-2: causal language models",
-       "vi": "GPT-1 và GPT-2: causal language model",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "gpt3",
-       "en": "GPT-3: in-context learning and scaling laws",
-       "vi": "GPT-3: in-context learning và scaling laws",
+       "en": "From GPT-1 to GPT-3: causal language models, in-context learning, scaling laws",
+       "vi": "Từ GPT-1 đến GPT-3: causal language model, in-context learning, scaling laws",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2225,9 +1541,9 @@
        "temp": false
       },
       {
-       "id": "rmsnorm-swiglu",
-       "en": "RMSNorm, SwiGLU, pre-norm",
-       "vi": "RMSNorm, SwiGLU, pre-norm",
+       "id": "llama",
+       "en": "LLaMA architecture: RMSNorm, SwiGLU, pre-norm",
+       "vi": "Kiến trúc LLaMA: RMSNorm, SwiGLU, pre-norm",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2235,35 +1551,17 @@
       },
       {
        "id": "kv-cache",
-       "en": "KV cache",
-       "vi": "KV cache",
+       "en": "KV cache, multi-query and grouped-query attention",
+       "vi": "KV cache, multi-query và grouped-query attention",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "gqa",
-       "en": "Multi-query and grouped-query attention",
-       "vi": "Multi-query và grouped-query attention",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "flash-attention",
-       "en": "FlashAttention",
-       "vi": "FlashAttention",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "long-context",
-       "en": "Long context and sliding window attention",
-       "vi": "Long context và sliding window attention",
+       "en": "FlashAttention, long context and sliding window attention",
+       "vi": "FlashAttention, long context và sliding window attention",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2271,27 +1569,9 @@
       },
       {
        "id": "moe",
-       "en": "Mixture of Experts: router, top-k gating, load balancing",
-       "vi": "Mixture of Experts: router, top-k gating, load balancing",
+       "en": "Mixture of Experts: router, load balancing, Switch, Mixtral, DeepSeekMoE",
+       "vi": "Mixture of Experts: router, load balancing, Switch, Mixtral, DeepSeekMoE",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "moe-models",
-       "en": "Switch Transformer, Mixtral, DeepSeekMoE",
-       "vi": "Switch Transformer, Mixtral, DeepSeekMoE",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "llama",
-       "en": "Reading the full LLaMA architecture",
-       "vi": "Đọc kiến trúc LLaMA đầy đủ",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -2313,53 +1593,17 @@
       },
       {
        "id": "lora",
-       "en": "LoRA",
-       "vi": "LoRA",
+       "en": "LoRA, QLoRA, adapters, prefix tuning",
+       "vi": "LoRA, QLoRA, adapter, prefix tuning",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "peft",
-       "en": "QLoRA, adapters, prefix tuning",
-       "vi": "QLoRA, adapter, prefix tuning",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "rlhf",
-       "en": "RLHF: reward model, PPO (InstructGPT)",
-       "vi": "RLHF: reward model, PPO (InstructGPT)",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "dpo",
-       "en": "DPO",
-       "vi": "DPO",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "grpo",
-       "en": "GRPO and reasoning models",
-       "vi": "GRPO và mô hình suy luận",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "vlm",
-       "en": "VLMs: connecting ViT/CLIP to an LLM (LLaVA)",
-       "vi": "VLM: nối ViT/CLIP vào LLM (LLaVA)",
+       "en": "Learning from preferences: RLHF, DPO, GRPO",
+       "vi": "Học từ phản hồi: RLHF, DPO, GRPO",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2376,23 +1620,14 @@
    "vi": "LLM ứng dụng và RAG",
    "groups": [
     {
-     "en": "Applied LLMs and RAG",
-     "vi": "LLM ứng dụng và RAG",
+     "en": "LLM and RAG foundations",
+     "vi": "Nền tảng LLM ứng dụng và RAG",
      "lessons": [
       {
        "id": "prompting",
-       "en": "Prompting: system prompts, few-shot, chain-of-thought",
-       "vi": "Prompting: system prompt, few-shot, chain-of-thought",
+       "en": "Prompting: few-shot, chain-of-thought, structured output",
+       "vi": "Prompting: few-shot, chain-of-thought, structured output",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "structured-output",
-       "en": "Structured output and JSON schema",
-       "vi": "Structured output và JSON schema",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -2408,44 +1643,32 @@
       },
       {
        "id": "rag-basic",
-       "en": "A basic RAG pipeline written without a framework",
-       "vi": "Pipeline RAG cơ bản, tự viết không dùng framework",
+       "en": "A basic RAG pipeline: chunking, vector database, no framework",
+       "vi": "Pipeline RAG cơ bản: chunking, vector database, tự viết không dùng framework",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "chunking",
-       "en": "Chunking",
-       "vi": "Chunking",
-       "core": true,
+       "id": "rag-vs-finetune",
+       "en": "When to use RAG, when to fine-tune",
+       "vi": "Khi nào RAG, khi nào fine-tune",
+       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "vector-db",
-       "en": "Vector databases and HNSW, IVF indexes",
-       "vi": "Vector database và chỉ mục HNSW, IVF",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Better RAG",
+     "vi": "Nâng chất lượng RAG",
+     "lessons": [
       {
        "id": "hybrid-search",
-       "en": "BM25 and hybrid search",
-       "vi": "BM25 và hybrid search",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "reranker",
-       "en": "Cross-encoder rerankers",
-       "vi": "Reranker bằng cross-encoder",
+       "en": "Hybrid search (BM25) and rerankers",
+       "vi": "Hybrid search (BM25) và reranker",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2453,35 +1676,8 @@
       },
       {
        "id": "query-rewriting",
-       "en": "Query rewriting, HyDE, multi-query",
-       "vi": "Query rewriting, HyDE, multi-query",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "graphrag",
-       "en": "Parent-document retrieval and GraphRAG",
-       "vi": "Parent-document retrieval và GraphRAG",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "rag-retrieval-eval",
-       "en": "Evaluating retrieval: Recall@K, MRR",
-       "vi": "Đánh giá retrieval: Recall@K, MRR",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "rag-generation-eval",
-       "en": "Evaluating generation: faithfulness, answer relevance, RAGAS",
-       "vi": "Đánh giá generation: faithfulness, answer relevance, RAGAS",
+       "en": "Query rewriting, HyDE, parent-document retrieval, GraphRAG",
+       "vi": "Query rewriting, HyDE, parent-document retrieval, GraphRAG",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2497,18 +1693,24 @@
        "temp": false
       },
       {
-       "id": "agents",
-       "en": "Function calling and agents",
-       "vi": "Function calling và agent",
+       "id": "rag-retrieval-eval",
+       "en": "Evaluating RAG: Recall@K, MRR, faithfulness, RAGAS",
+       "vi": "Đánh giá RAG: Recall@K, MRR, faithfulness, RAGAS",
        "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Agents and frameworks",
+     "vi": "Agent và framework",
+     "lessons": [
       {
-       "id": "mcp",
-       "en": "MCP",
-       "vi": "MCP",
+       "id": "agents",
+       "en": "Function calling, agents and MCP",
+       "vi": "Function calling, agent và MCP",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2518,15 +1720,6 @@
        "id": "langchain",
        "en": "LangChain and LlamaIndex",
        "vi": "LangChain và LlamaIndex",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "rag-vs-finetune",
-       "en": "When to use RAG, when to fine-tune",
-       "vi": "Khi nào RAG, khi nào fine-tune",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2548,17 +1741,8 @@
      "lessons": [
       {
        "id": "model-cost",
-       "en": "Parameters, FLOPs, memory, latency, throughput",
-       "vi": "Số tham số, FLOPs, bộ nhớ, latency, throughput",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "latency-measurement",
-       "en": "Measuring latency properly: warm-up, batch, pre/post-processing",
-       "vi": "Đo latency đúng cách: warm-up, batch, tách tiền và hậu xử lý",
+       "en": "Parameters, FLOPs, memory, and measuring latency correctly",
+       "vi": "Số tham số, FLOPs, bộ nhớ và cách đo latency",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2571,18 +1755,9 @@
      "vi": "Quantization",
      "lessons": [
       {
-       "id": "number-formats",
-       "en": "Number formats: FP32, FP16, BF16, INT8, INT4, FP8",
-       "vi": "Biểu diễn số: FP32, FP16, BF16, INT8, INT4, FP8",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "quant-scale",
-       "en": "Scale, zero-point, per-tensor and per-channel",
-       "vi": "Scale, zero-point, per-tensor và per-channel",
+       "en": "Number formats (FP32 to INT4), scale and zero-point",
+       "vi": "Biểu diễn số (FP32 đến INT4), scale và zero-point",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2590,17 +1765,8 @@
       },
       {
        "id": "ptq",
-       "en": "Post-training quantization and calibration",
-       "vi": "Post-training quantization và calibration",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "qat",
-       "en": "Quantization-aware training",
-       "vi": "Quantization-aware training",
+       "en": "Post-training quantization and quantization-aware training",
+       "vi": "Post-training quantization và quantization-aware training",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2618,22 +1784,13 @@
      ]
     },
     {
-     "en": "Pruning",
-     "vi": "Pruning",
+     "en": "Pruning and distillation",
+     "vi": "Pruning và distillation",
      "lessons": [
       {
        "id": "unstructured-pruning",
-       "en": "Unstructured (magnitude) pruning",
-       "vi": "Unstructured pruning (magnitude pruning)",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "structured-pruning",
-       "en": "Structured pruning: channels, heads, layers",
-       "vi": "Structured pruning: kênh, head, lớp",
+       "en": "Pruning: unstructured and structured",
+       "vi": "Pruning: unstructured và structured",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2641,74 +1798,32 @@
       },
       {
        "id": "lottery-ticket",
-       "en": "Lottery ticket hypothesis",
-       "vi": "Lottery ticket hypothesis",
+       "en": "Lottery ticket hypothesis and 2:4 sparsity",
+       "vi": "Lottery ticket hypothesis và sparsity 2:4",
        "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "sparsity-24",
-       "en": "2:4 sparsity on NVIDIA GPUs",
-       "vi": "Sparsity 2:4 trên GPU NVIDIA",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      }
-     ]
-    },
-    {
-     "en": "Knowledge distillation",
-     "vi": "Knowledge distillation",
-     "lessons": [
-      {
        "id": "distillation",
-       "en": "Knowledge distillation: soft labels, temperature, KL loss",
-       "vi": "Knowledge distillation: soft label, temperature, KL loss",
+       "en": "Knowledge distillation: soft labels, features, DistilBERT, DeiT",
+       "vi": "Knowledge distillation: soft label, feature, DistilBERT, DeiT",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "feature-distillation",
-       "en": "Feature distillation",
-       "vi": "Feature distillation",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "distillation-practice",
-       "en": "Distillation in practice: DistilBERT, DeiT, small LLMs",
-       "vi": "Distillation trên thực tế: DistilBERT, DeiT, LLM nhỏ",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     },
     {
-     "en": "Other",
-     "vi": "Khác",
+     "en": "Fast inference",
+     "vi": "Tăng tốc suy luận",
      "lessons": [
       {
        "id": "low-rank",
-       "en": "Low-rank factorization and weight sharing",
-       "vi": "Low-rank factorization và weight sharing",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "repvgg",
-       "en": "Re-parameterization: RepVGG",
-       "vi": "Re-parameterization: RepVGG",
+       "en": "Low-rank factorization, weight sharing, re-parameterization (RepVGG)",
+       "vi": "Low-rank factorization, weight sharing, re-parameterization (RepVGG)",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2716,17 +1831,8 @@
       },
       {
        "id": "speculative-decoding",
-       "en": "Speculative decoding",
-       "vi": "Speculative decoding",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "paged-attention",
-       "en": "Continuous batching and PagedAttention",
-       "vi": "Continuous batching và PagedAttention",
+       "en": "Faster LLM inference: speculative decoding, continuous batching, PagedAttention",
+       "vi": "Tăng tốc LLM: speculative decoding, continuous batching, PagedAttention",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2752,22 +1858,13 @@
    "vi": "GPU và CUDA",
    "groups": [
     {
-     "en": "GPUs and CUDA",
-     "vi": "GPU và CUDA",
+     "en": "Using GPUs well",
+     "vi": "Dùng GPU hiệu quả",
      "lessons": [
       {
        "id": "gpu-architecture",
-       "en": "GPU architecture: SIMT, Tensor Cores",
-       "vi": "Kiến trúc GPU: SIMT, Tensor Core",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "roofline",
-       "en": "GPU memory and the roofline: compute-bound vs memory-bound",
-       "vi": "Bộ nhớ GPU và roofline: compute-bound so với memory-bound",
+       "en": "GPU architecture, memory and the roofline model",
+       "vi": "Kiến trúc GPU, bộ nhớ và mô hình roofline",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2784,44 +1881,32 @@
       },
       {
        "id": "pytorch-gpu",
-       "en": "PyTorch on GPU: device, synchronization, pin memory, num_workers",
-       "vi": "PyTorch trên GPU: device, đồng bộ hóa, pin memory, num_workers",
+       "en": "PyTorch on the GPU and profiling",
+       "vi": "PyTorch trên GPU và profiling",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "autocast",
-       "en": "Mixed precision with autocast",
-       "vi": "Mixed precision với autocast",
-       "core": true,
+       "id": "ddp",
+       "en": "Multi-GPU training: DDP, FSDP / ZeRO, NCCL",
+       "vi": "Train nhiều GPU: DDP, FSDP / ZeRO, NCCL",
+       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "CUDA programming",
+     "vi": "Lập trình CUDA",
+     "lessons": [
       {
        "id": "cuda-model",
-       "en": "CUDA programming model: kernel, thread, block, grid, warp",
-       "vi": "Mô hình lập trình CUDA: kernel, thread, block, grid, warp",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "tiled-matmul",
-       "en": "A tiled matrix multiplication kernel",
-       "vi": "Kernel nhân ma trận có tiling",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "kernel-optimization",
-       "en": "Memory coalescing, shared memory, kernel fusion",
-       "vi": "Memory coalescing, shared memory, kernel fusion",
+       "en": "CUDA programming: thread, block, grid, tiled matmul, kernel optimization",
+       "vi": "Lập trình CUDA: thread, block, grid, nhân ma trận có tiling, tối ưu kernel",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2829,44 +1914,8 @@
       },
       {
        "id": "triton",
-       "en": "Triton and torch.compile",
-       "vi": "Triton và torch.compile",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "profiling",
-       "en": "Profiling: PyTorch Profiler, Nsight Systems",
-       "vi": "Profiling: PyTorch Profiler, Nsight Systems",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "cudnn",
-       "en": "cuDNN, cuBLAS, NCCL",
-       "vi": "cuDNN, cuBLAS, NCCL",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "ddp",
-       "en": "DDP",
-       "vi": "DDP",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "fsdp",
-       "en": "FSDP / ZeRO, tensor and pipeline parallelism",
-       "vi": "FSDP / ZeRO, tensor và pipeline parallelism",
+       "en": "Triton, torch.compile, cuDNN and cuBLAS",
+       "vi": "Triton, torch.compile, cuDNN và cuBLAS",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2897,26 +1946,8 @@
       },
       {
        "id": "label-formats",
-       "en": "CV labels: COCO JSON, YOLO txt, Pascal VOC XML",
-       "vi": "Nhãn CV: COCO JSON, YOLO txt, Pascal VOC XML",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "mask-formats",
-       "en": "Masks: PNG and RLE",
-       "vi": "Mask: PNG và RLE",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "medical-formats",
-       "en": "Medical images: DICOM and NIfTI",
-       "vi": "Ảnh y tế: DICOM và NIfTI",
+       "en": "CV labels: COCO JSON, YOLO txt, Pascal VOC XML, PNG and RLE masks",
+       "vi": "Nhãn CV: COCO JSON, YOLO txt, Pascal VOC XML, mask PNG và RLE",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -2924,35 +1955,17 @@
       },
       {
        "id": "tabular-formats",
-       "en": "CSV, JSON, JSONL",
-       "vi": "CSV, JSON, JSONL",
+       "en": "Text formats: CSV, JSON, JSONL, YAML, TOML",
+       "vi": "Định dạng văn bản: CSV, JSON, JSONL, YAML, TOML",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "parquet",
-       "en": "Parquet and Arrow",
-       "vi": "Parquet và Arrow",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
        "id": "large-data-formats",
-       "en": "HDF5, WebDataset, LMDB",
-       "vi": "HDF5, WebDataset, LMDB",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "config-formats",
-       "en": "YAML, TOML, pyproject.toml",
-       "vi": "YAML, TOML, pyproject.toml",
+       "en": "Large data: Parquet, Arrow, HDF5, WebDataset, LMDB",
+       "vi": "Dữ liệu lớn: Parquet, Arrow, HDF5, WebDataset, LMDB",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -2974,17 +1987,8 @@
      "lessons": [
       {
        "id": "python-project",
-       "en": "Python project structure: packages, config, logging",
-       "vi": "Cấu trúc project Python: package, config, logging",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "pytest",
-       "en": "Unit tests with pytest",
-       "vi": "Unit test với pytest",
+       "en": "Python project structure and unit tests with pytest",
+       "vi": "Cấu trúc project Python và unit test với pytest",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -3001,27 +2005,9 @@
       },
       {
        "id": "docker",
-       "en": "Docker: images, containers, Dockerfile",
-       "vi": "Docker: image, container, Dockerfile",
+       "en": "Docker: image, container, Dockerfile, GPU",
+       "vi": "Docker: image, container, Dockerfile, GPU",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "docker-gpu",
-       "en": "Docker with GPUs",
-       "vi": "Docker với GPU",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "linux-server",
-       "en": "Linux servers, SSH, environment variables, secrets",
-       "vi": "Linux server, SSH, biến môi trường, secret",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -3034,17 +2020,17 @@
      "lessons": [
       {
        "id": "mlflow",
-       "en": "MLflow or Weights & Biases and a model registry",
-       "vi": "MLflow hoặc Weights & Biases và model registry",
+       "en": "Versioning models and data: MLflow, model registry, DVC",
+       "vi": "Quản lý phiên bản mô hình và dữ liệu: MLflow, model registry, DVC",
        "core": true,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
-       "id": "dvc",
-       "en": "DVC: data versioning",
-       "vi": "DVC: quản lý phiên bản dữ liệu",
+       "id": "labeling-tools",
+       "en": "Labeling (Label Studio, CVAT) and active learning",
+       "vi": "Gán nhãn (Label Studio, CVAT) và active learning",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -3058,24 +2044,6 @@
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
-      {
-       "id": "labeling-tools",
-       "en": "Labeling: Label Studio, CVAT",
-       "vi": "Gán nhãn: Label Studio, CVAT",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "active-learning",
-       "en": "Active learning",
-       "vi": "Active learning",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     },
@@ -3085,8 +2053,8 @@
      "lessons": [
       {
        "id": "inference-modes",
-       "en": "Online and batch inference, dynamic batching",
-       "vi": "Online và batch inference, dynamic batching",
+       "en": "Online, batch and asynchronous inference: dynamic batching, queues",
+       "vi": "Suy luận online, theo batch và bất đồng bộ: dynamic batching, hàng đợi",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -3094,54 +2062,18 @@
       },
       {
        "id": "onnx-runtime",
-       "en": "ONNX Runtime",
-       "vi": "ONNX Runtime",
+       "en": "ONNX Runtime, Triton Inference Server, TorchServe",
+       "vi": "ONNX Runtime, Triton Inference Server, TorchServe",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "triton-server",
-       "en": "NVIDIA Triton Inference Server",
-       "vi": "NVIDIA Triton Inference Server",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "torchserve",
-       "en": "TorchServe",
-       "vi": "TorchServe",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
       },
       {
        "id": "vllm",
-       "en": "vLLM and TGI",
-       "vi": "vLLM và TGI",
+       "en": "Serving LLMs: vLLM, TGI, llama.cpp, Ollama",
+       "vi": "Phục vụ LLM: vLLM, TGI, llama.cpp, Ollama",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "ollama",
-       "en": "llama.cpp and Ollama",
-       "vi": "llama.cpp và Ollama",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "queues",
-       "en": "Async queues: Redis, Celery, Kafka",
-       "vi": "Hàng đợi bất đồng bộ: Redis, Celery, Kafka",
-       "core": false,
        "status": "todo",
        "hasNote": false,
        "temp": false
@@ -3172,17 +2104,8 @@
       },
       {
        "id": "monitoring",
-       "en": "System monitoring: Prometheus, Grafana",
-       "vi": "Giám sát hệ thống: Prometheus, Grafana",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "drift",
-       "en": "Data drift and concept drift",
-       "vi": "Data drift và concept drift",
+       "en": "Monitoring systems and data drift",
+       "vi": "Giám sát hệ thống và data drift",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -3199,17 +2122,8 @@
       },
       {
        "id": "kubernetes",
-       "en": "Kubernetes: pods, services, autoscaling",
-       "vi": "Kubernetes: pod, service, autoscaling",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "cloud-ml",
-       "en": "Cloud: AWS SageMaker, GCP Vertex AI",
-       "vi": "Cloud: AWS SageMaker, GCP Vertex AI",
+       "en": "Kubernetes and cloud: SageMaker, Vertex AI",
+       "vi": "Kubernetes và cloud: SageMaker, Vertex AI",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -3232,26 +2146,8 @@
      "lessons": [
       {
        "id": "privacy",
-       "en": "Data security and privacy",
-       "vi": "Bảo mật và quyền riêng tư dữ liệu",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "prompt-injection",
-       "en": "Prompt injection in LLM systems",
-       "vi": "Prompt injection trong hệ thống LLM",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "fairness",
-       "en": "Fairness",
-       "vi": "Fairness",
+       "en": "Data privacy and prompt injection",
+       "vi": "Bảo mật dữ liệu và prompt injection",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -3259,8 +2155,8 @@
       },
       {
        "id": "explainability",
-       "en": "Explaining models: Grad-CAM, attribution",
-       "vi": "Giải thích mô hình: Grad-CAM, attribution",
+       "en": "Explainability (Grad-CAM) and fairness",
+       "vi": "Giải thích mô hình (Grad-CAM) và fairness",
        "core": false,
        "status": "todo",
        "hasNote": false,

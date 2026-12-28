@@ -3,7 +3,6 @@ title: Gradient check, computational graph và backpropagation
 date: '2026-12-28'
 summary: 'Tính gradient của loss theo mọi trọng số chỉ trong một lượt đi ngược: từ computational graph của một neuron, tới dạng ma trận và code PyTorch.'
 lessons:
-- gradient-check
 - backprop
 tags:
 - neural network

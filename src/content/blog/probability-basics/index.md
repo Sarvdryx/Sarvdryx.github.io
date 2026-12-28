@@ -4,7 +4,6 @@ date: '2026-12-27'
 summary: 'Ôn lại nền tảng xác suất cho deep learning: biến ngẫu nhiên, kỳ vọng, phương sai, hiệp phương sai, các phân phối thường gặp và định lý Bayes.'
 lessons:
 - distributions
-- expectation-bayes
 tags:
 - xác suất
 - phân phối

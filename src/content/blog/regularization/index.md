@@ -4,7 +4,6 @@ date: '2026-12-28'
 summary: 'Ba kỹ thuật giúp mô hình không học thuộc tập train: công thức, lý do hoạt động và code PyTorch ghép cả ba vào một vòng train.'
 lessons:
 - weight-decay
-- dropout
 tags:
 - regularization
 - overfitting
