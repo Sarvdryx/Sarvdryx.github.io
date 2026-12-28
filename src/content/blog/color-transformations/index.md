@@ -62,7 +62,7 @@ Nếu lấy $f_1, f_2$ là giá trị nhỏ nhất và lớn nhất của ảnh 
 
 Kết quả của $a f + b$ có thể vượt ra ngoài $[0, 255]$. Ta **cắt** (clip) về biên: giá trị âm thành 0, giá trị trên 255 thành 255. Mọi mức vượt biên nhận cùng một giá trị, nên chi tiết trong đó mất và không khôi phục được.
 
-Nếu quên cắt mà tính thẳng trên `uint8`, số bị quay vòng như ở bài trước, một pixel rất sáng trở thành tối. Cách đúng là tính bằng số thực, cắt, rồi mới đổi về `uint8`. Hàm `cv2.add` cũng tự cắt ở 255.
+Nếu quên cắt mà tính thẳng trên `uint8`, số bị quay vòng theo modulo 256: $200 + 100$ thành 44, một pixel rất sáng trở thành tối. Cách đúng là tính bằng số thực, cắt, rồi mới đổi về `uint8`. Hàm `cv2.add` cũng tự cắt ở 255.
 
 ## Biến đổi phi tuyến
 
