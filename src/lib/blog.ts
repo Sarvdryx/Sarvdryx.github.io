@@ -1,15 +1,30 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n';
-import { groupsOf } from '../data/tags';
+import { sections } from '../data/tree';
+import { TOPICS, MATHS, OTHER } from '../data/tags';
+import { existsSync } from 'node:fs';
 
 export type Post = CollectionEntry<'blog'>;
 
 export const slugOf = (p: Post) => p.id.replace(/\/index$/, '');
 
+// Where each lesson sits in the skill tree: its position in reading order and its topic.
+const place = new Map<string, { at: number; topic: string }>();
+for (const s of sections) for (const g of s.groups) for (const l of g.lessons) {
+  const key = s.id === 'tier-0' && !MATHS.includes(g.en) ? 'tier-0-tools' : s.id;
+  place.set(l.id, { at: place.size, topic: TOPICS[key] ?? s.vi });
+}
+const placeOf = (p: Post) => p.data.lessons.map((id) => place.get(id)).find(Boolean);
+
+/** Newest first; posts of the same day follow the order of the skill tree. */
 export async function posts(): Promise<Post[]> {
   const all = await getCollection('blog');
-  return all.sort((a, b) => +b.data.date - +a.data.date);
+  return all.sort((a, b) => +b.data.date - +a.data.date || readingOrder(a, b));
 }
+export const readingOrder = (a: Post, b: Post) => (placeOf(a)?.at ?? Infinity) - (placeOf(b)?.at ?? Infinity) || a.id.localeCompare(b.id);
+
+/** Cover drawn by scripts/covers.py, or undefined when the post has none yet. */
+export const coverOf = (p: Post) => (existsSync(`public/covers/${slugOf(p)}.jpg`) ? `/covers/${slugOf(p)}.jpg` : undefined);
 
 /** Rough reading time: about 200 words a minute, ignoring code and display formulas. */
 export const readMinutes = (body = '') => {
@@ -34,14 +49,15 @@ export const plainText = (md = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Topic groups of a post (see data/tags.ts): what the site shows and filters by instead of the raw tags. */
-export const groupsOfPost = (p: Post) => groupsOf(p.data.tags);
+/** The topic of a post, from the branch of the skill tree it belongs to. */
+export const topicOf = (p: Post) => placeOf(p)?.topic ?? OTHER;
 
-/** Every topic group with the number of posts in it, most used first. */
-export const tagCounts = (list: Post[]) => {
+/** Topics that have posts, in the order of the skill tree, with the number of posts. */
+export const topicCounts = (list: Post[]) => {
+  const order = [...Object.values(TOPICS), OTHER];
   const m = new Map<string, number>();
-  for (const p of list) for (const t of groupsOfPost(p)) m.set(t, (m.get(t) ?? 0) + 1);
-  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi')).map(([tag, n]) => ({ tag, n }));
+  for (const p of list) m.set(topicOf(p), (m.get(topicOf(p)) ?? 0) + 1);
+  return [...m].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([tag, n]) => ({ tag, n }));
 };
 
 export const fmtDate = (d: Date, lang: Lang) =>

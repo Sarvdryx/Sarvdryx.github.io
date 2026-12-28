@@ -1,10 +1,10 @@
 # sarvdryx.github.io
 
-Personal site of Nguyen Nhut Huy, built with [Astro](https://astro.build) and hosted on GitHub Pages.
+Personal site of Nguyễn Nhựt Huy, built with [Astro](https://astro.build) and hosted on GitHub Pages.
 
 - `/`: home page
 - `/roadmap/`: AI skill tree with learning progress
-- `/blog/`: blog posts with formulas rendered by KaTeX, search and tag filter (old `/vi/...` links redirect here)
+- `/blog/`: blog posts with formulas rendered by KaTeX, search and topic filter (old `/vi/...` links redirect here)
 
 ## Where the data comes from
 
@@ -13,6 +13,12 @@ Personal site of Nguyen Nhut Huy, built with [Astro](https://astro.build) and ho
 ## Blog posts
 
 `src/content/blog/<slug>/index.md` (plus the images next to it) is generated from the private `cv-notes` repo. Do not edit it here. A note in cv-notes becomes a post only when its front matter says `public: true`; the same workflow that sends the tree runs `python scripts/build.py --export-blog` and pushes the result here. A post lists the skill-tree lessons it covers (`lessons:` in the front matter) and links to them. Remove `public: true` from a note and the post disappears from the site at the next sync (it stays in git history, so never mark a note public if it must not be seen).
+
+### Covers
+
+Every post has a cover in `public/covers/<slug>.jpg`, shown on the cards, at the top of the post and in link previews. `scripts/covers.py` draws them, together with the pictures inside the lens on the home page (`public/hero/`). For a new post, add a function named after its slug and run `python scripts/covers.py <slug>`. Without a cover the site shows a coloured panel with the topic name.
+
+The topic of a post and the previous/next links come from its place in the skill tree (`src/data/tags.ts`, `src/lib/blog.ts`), not from the tags in the note.
 
 Formulas use `remark-math` + `rehype-katex`; the KaTeX stylesheet and fonts live in `public/katex/` so their URLs never change between deploys.
 
@@ -41,7 +47,7 @@ src/
 ├── content/blog/          generated blog posts, do not edit
 ├── content.config.ts      schema of the blog posts
 ├── lib/blog.ts            list posts, reading time, dates
-├── components/            Home, Roadmap, Tree, Sky, BlogIndex, BlogPost, PostCard
+├── components/            Home, Lens, Roadmap, Tree, Sky, BlogIndex, BlogPost, PostCard, Cover
 └── pages/                 pages (Vietnamese)
 ```
 

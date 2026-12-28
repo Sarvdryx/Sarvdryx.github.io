@@ -1,0 +1,94 @@
+---
+import { ui, href, type Lang } from '../i18n';
+import { posts, slugOf } from '../lib/blog';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const online = new Set((await posts()).map(slugOf));
+// Pictures in public/hero are drawn by scripts/covers.py with the methods the posts explain.
+const ops = [
+  { id: 'sobel', name: 'Sobel', post: 'edge-detection', text: 'Đo mức xám đổi nhanh cỡ nào tại mỗi pixel. Màu cho biết hướng của sự thay đổi.' },
+  { id: 'canny', name: 'Canny', post: 'edge-detection', text: 'Chỉ giữ lại những đường cạnh mảnh và liền.' },
+  { id: 'otsu', name: 'Otsu', post: 'thresholding', text: 'Tự chọn một ngưỡng để chia ảnh thành hai phần, sáng và tối.' },
+  { id: 'clahe', name: 'CLAHE', post: 'color-transformations', text: 'Tăng tương phản riêng cho từng vùng nhỏ của ảnh.' },
+  { id: 'fourier', name: 'Fourier', post: 'fourier', text: 'Bỏ các tần số thấp, chỉ còn chi tiết mịn như lông và ria.' },
+  { id: 'gaussian', name: 'Gaussian', post: 'image-smoothing', text: 'Lấy trung bình có trọng số với các pixel xung quanh để giảm nhiễu.' },
+].map((o) => ({ ...o, url: online.has(o.post) ? href(lang, `/blog/${o.post}/`) : '' }));
+---
+<section class="lens" id="lens">
+  <img src="/hero/goc.jpg" alt={t.heroAlt} width="1600" height="900" fetchpriority="high" draggable="false" />
+  {ops.map((o, i) => (
+    <img class:list={['op', { on: i === 0 }]} data-op={o.id} alt="" draggable="false"
+      src={i === 0 ? `/hero/${o.id}.jpg` : undefined} data-src={i === 0 ? undefined : `/hero/${o.id}.jpg`} />
+  ))}
+  <div class="ring" aria-hidden="true"></div>
+  <div class="title"><div class="wrap"><h1>{t.heroTitle}</h1></div></div>
+</section>
+<section class="lens-info">
+  <div>
+    <div class="ops" role="group" aria-label={t.pickOp}>
+      {ops.map((o, i) => <button type="button" data-pick={o.id} data-text={o.text} data-url={o.url} aria-pressed={String(i === 0)}>{o.name}</button>)}
+    </div>
+    <p class="op-text" aria-live="polite"><strong id="op-name">{ops[0].name}.</strong> <span id="op-desc">{ops[0].text}</span> <a id="op-link" href={ops[0].url || undefined} hidden={!ops[0].url}>{t.readThis}</a></p>
+  </div>
+  <p>{t.heroText}</p>
+</section>
+
+<script>
+  const lens = document.getElementById('lens')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at: [number, number] | null = null;
+  const place = (x: number, y: number) => {
+    at = [x, y];
+    lens.style.setProperty('--x', `${x}px`);
+    lens.style.setProperty('--y', `${y}px`);
+  };
+
+  // The lens follows the pointer or a finger, and drifts on its own the rest of the time.
+  let held = false, seen = true, t0 = performance.now(), raf = 0;
+  const follow = (e: PointerEvent) => {
+    const r = lens.getBoundingClientRect();
+    held = true;
+    place(e.clientX - r.left, e.clientY - r.top);
+  };
+  const release = () => { held = false; t0 = performance.now(); };
+  lens.addEventListener('pointermove', follow);
+  lens.addEventListener('pointerdown', follow);
+  lens.addEventListener('pointerleave', release);
+  lens.addEventListener('pointercancel', release);
+
+  const drift = (now: number) => {
+    raf = 0;
+    if (!seen || still.matches) return;
+    if (!held) {
+      const w = lens.offsetWidth, h = lens.offsetHeight, s = (now - t0) / 1000;
+      const x = w * (0.42 + 0.22 * Math.sin(s * 0.5 - 0.3)), y = h * (0.38 + 0.1 * Math.sin(s * 0.83));
+      const [a, b] = at ?? [w * 0.4, h * 0.38];
+      place(a + (x - a) * 0.03, b + (y - b) * 0.03);
+    }
+    raf = requestAnimationFrame(drift);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(drift); };
+  new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(lens);
+  still.addEventListener('change', wake);
+  addEventListener('resize', () => { at = null; });
+
+  // Switch the method inside the lens.
+  const layers = [...lens.querySelectorAll<HTMLImageElement>('.op')];
+  const load = (im: HTMLImageElement) => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } };
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const link = document.getElementById('op-link') as HTMLAnchorElement;
+  buttons.forEach((b) => {
+    const mine = layers.find((im) => im.dataset.op === b.dataset.pick)!;
+    b.addEventListener('pointerenter', () => load(mine));
+    b.addEventListener('click', () => {
+      load(mine);
+      layers.forEach((im) => im.classList.toggle('on', im === mine));
+      buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      document.getElementById('op-name')!.textContent = `${b.textContent}.`;
+      document.getElementById('op-desc')!.textContent = b.dataset.text!;
+      link.hidden = !b.dataset.url;
+      if (b.dataset.url) link.href = b.dataset.url;
+    });
+  });
+</script>

@@ -1,21 +1,21 @@
 ---
 import { ui, type Lang } from '../i18n';
-import { posts, slugOf, norm, plainText, tagCounts, groupsOfPost } from '../lib/blog';
-import { aliasOf } from '../data/tags';
+import { posts, slugOf, norm, plainText, topicCounts, topicOf } from '../lib/blog';
+import { OLD_TOPICS } from '../data/tags';
 import PostCard from './PostCard.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const list = await posts();
-const tags = tagCounts(list);
+const tags = topicCounts(list);
 // Search index: accent-free text of each post (title, summary, tags and body) plus its tags.
 const index = list.map((p) => ({
   slug: slugOf(p),
-  tags: groupsOfPost(p),
+  tags: [topicOf(p)],
   text: norm([p.data.title, p.data.summary, p.data.tags.join(' '), plainText(p.body)].join(' ')),
 }));
-// Old links used a raw tag (?tag=giải tích); this maps each raw tag to its topic group.
-const alias = Object.fromEntries(list.flatMap((p) => p.data.tags).map((raw) => [raw, aliasOf(raw)]));
+// Old links used a raw tag (?tag=giải tích) or an old topic name; both open the topic of today.
+const alias = { ...Object.fromEntries(list.flatMap((p) => p.data.tags.map((raw) => [raw, topicOf(p)]))), ...OLD_TOPICS };
 ---
 <div class="hero">
   <h1>{t.blogTitle}</h1>
@@ -39,7 +39,7 @@ const alias = Object.fromEntries(list.flatMap((p) => p.data.tags).map((raw) => [
 )}
 
 <div class="post-list" id="posts">
-  {list.length === 0 ? <p class="lead">{t.noPosts}</p> : list.map((p) => <PostCard lang={lang} post={p} />)}
+  {list.length === 0 ? <p class="lead">{t.noPosts}</p> : list.map((p, i) => <PostCard lang={lang} post={p} eager={i < 6} />)}
 </div>
 <div id="no-match" class="no-match card" hidden>
   <p>{t.noMatch}</p>

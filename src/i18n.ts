@@ -1,12 +1,11 @@
 export type Lang = 'vi';
 export type Status = 'done' | 'review' | 'temp' | 'todo';
 
-export const NAME = 'Nguyen Nhut Huy';
+export const NAME = 'Nguyễn Nhựt Huy';
 export const GITHUB = 'https://github.com/Sarvdryx';
 
 export const ui = {
   vi: {
-    home: 'Trang chủ',
     roadmap: 'Lộ trình',
     themeToggle: 'Chuyển giao diện sáng/tối',
     searchPlaceholder: 'Tìm bài viết...',
@@ -18,25 +17,28 @@ export const ui = {
     postsWord: 'bài',
     noMatch: 'Không có bài nào khớp. Thử bỏ bớt từ khóa hoặc chọn "Tất cả".',
     clearFilter: 'Xóa bộ lọc',
-    blog: 'Blog',
-    blogTitle: 'Blog',
+    blog: 'Bài viết',
+    blogTitle: 'Bài viết',
     blogIntro: 'Đây là những bài viết mình ghi ra trong lộ trình học Deep Learning từ con số 0 của mình.',
-    latestPosts: 'Bài viết mới',
+    latestPosts: 'Bài viết',
     allPosts: 'Tất cả bài viết',
+    prevPost: 'Bài trước',
+    nextPost: 'Bài sau',
     minRead: 'phút đọc',
     lessonsIn: 'Các mục trong lộ trình mà bài này trình bày',
     onThisPage: 'Trong bài này',
     noPosts: 'Chưa có bài viết nào.',
-    heroTitle: 'Web theo dõi lộ trình học AI',
+    siteTitle: 'Nguyễn Nhựt Huy · Blog Computer Vision và AI',
+    siteText: 'Blog học Computer Vision và AI từ con số 0: công thức, ví dụ tính tay, hình minh họa và code.',
+    heroTitle: 'Máy tính nhìn thấy gì trong tấm ảnh này?',
     heroText:
-      'Lộ trình chú trọng vào Computer Vision trước, sau đó là NLP. Trang này sẽ là trang bắt đầu theo dõi cây kĩ năng của mình trong lĩnh vực Computer Vision nói riêng và AI nói chung. Sau này mình sẽ phát triển nó thành một web portfolio.',
-    treeStory:
-      'Mình dùng một cây kĩ năng, giống trong game, để minh họa bộ kĩ năng AI của mình. Mỗi ô lục giác là một nhánh kiến thức, các đường nối cho thấy nhánh nào mở ra nhánh nào, và các viên kim cương quanh ô là từng bài. Rê chuột vào để xem cụ thể mình đã học được những gì.',
-    progress: 'Tiến độ',
+      'Mình là Nguyễn Nhựt Huy, đang học Computer Vision từ con số 0 và viết lại từng bài. Mỗi phép trong ống kính là một bài có công thức, ví dụ và code.',
+    heroAlt: 'Ảnh cận mặt một con mèo vằn, mắt xanh vàng',
+    pickOp: 'Chọn phép xử lý',
+    readThis: 'Đọc bài này',
+    learning: 'Đang học',
+    openRoadmap: 'Mở cây kĩ năng',
     lessonsDone: 'bài đã nắm',
-    coreDone: 'bài nền tảng (★)',
-    openRoadmap: 'Xem lộ trình',
-    nextUp: 'Bài nền tảng tiếp theo của từng nhánh',
     roadmapTitle: 'Cây kĩ năng AI',
     roadmapIntro:
       'Mọi bài mình định học, xếp theo bài nào xây trên bài nào. Không có lịch: mình chọn bất kỳ bài nào mà các bài trước nó đã xong. Một bài được tính là đã nắm khi mình giải thích được mà không nhìn note, viết được phần lõi và trả lời được câu “vì sao không dùng X thay vì Y”.',

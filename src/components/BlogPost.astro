@@ -2,12 +2,18 @@
 import { render } from 'astro:content';
 import { ui, href, type Lang } from '../i18n';
 import { sections, shown } from '../data/tree';
-import { readMinutes, fmtDate, groupsOfPost, type Post } from '../lib/blog';
+import { readMinutes, fmtDate, topicOf, posts, readingOrder, slugOf, type Post } from '../lib/blog';
+import Cover from './Cover.astro';
 interface Props { lang: Lang; entry: Post }
 const { lang, entry } = Astro.props;
 const t = ui[lang];
 const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth <= 3);
+// Neighbours in the order of the skill tree.
+const order = (await posts()).sort(readingOrder);
+const here = order.findIndex((p) => p.id === entry.id);
+const around = [{ p: order[here - 1], label: t.prevPost, cls: 'prev' }, { p: order[here + 1], label: t.nextPost, cls: 'next' }].filter((x) => x.p);
+const topic = topicOf(entry);
 // Lessons of the skill tree that this post covers, with the section they live in (for the link).
 const covered = entry.data.lessons.flatMap((id) => {
   for (const s of sections) for (const g of s.groups) for (const l of g.lessons) if (l.id === id) return [{ l, s }];
@@ -21,11 +27,12 @@ const covered = entry.data.lessons.flatMap((id) => {
     <header class="post-head">
       <h1>{entry.data.title}</h1>
       <div class="post-meta">
-        <time class="num" datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time>
-        <span class="num">{readMinutes(entry.body)} {t.minRead}</span>
-        {groupsOfPost(entry).map((x) => <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(x)}`}>{x}</a>)}
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time>
+        <span>{readMinutes(entry.body)} {t.minRead}</span>
+        <a class="tag" href={`${href(lang, '/blog/')}?tag=${encodeURIComponent(topic)}`}>{topic}</a>
       </div>
     </header>
+    <Cover post={entry} eager morph class="post-cover" />
       {toc.length > 1 && (
         <details class="toc-mobile">
           <summary>{t.onThisPage}</summary>
@@ -48,6 +55,11 @@ const covered = entry.data.lessons.flatMap((id) => {
           </ul>
         </aside>
       )}
+      <nav class="post-nav" aria-label={`${t.prevPost}, ${t.nextPost}`}>
+        {around.map(({ p, label, cls }) => (
+          <a class={cls} href={href(lang, `/blog/${slugOf(p)}/`)}><Cover post={p} /><span><small>{label}</small>{p.data.title}</span></a>
+        ))}
+      </nav>
     </div>
 
     {toc.length > 1 && (

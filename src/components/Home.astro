@@ -1,81 +1,48 @@
 ---
-import { ui, href, NAME, type Lang } from '../i18n';
-import { stats, allLessons, tracks } from '../data/tree';
+import { ui, href, type Lang } from '../i18n';
+import { stats, allLessons } from '../data/tree';
 import { treeWithPosts } from '../lib/tree';
-import Tree from './Tree.astro';
+import { posts, topicOf, type Post } from '../lib/blog';
+import Lens from './Lens.astro';
 import PostCard from './PostCard.astro';
-import { posts } from '../lib/blog';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
+
+// Six recent posts, at most two per topic so the page shows the range of the blog.
+// The post behind the lens leads while it is among the newest ones.
+const all = await posts();
+const picked: Post[] = [];
+const newest = all.filter((p) => +p.data.date === +all[0]?.data.date);
+const lead = newest.find((p) => p.id.startsWith('edge-detection')) ?? all[0];
+if (lead) picked.push(lead);
+for (const p of all) {
+  if (picked.length === 6) break;
+  if (!picked.includes(p) && picked.filter((x) => topicOf(x) === topicOf(p)).length < 2) picked.push(p);
+}
+
+// The branch being learned: the last one in the tree that is started and not finished.
 const sections = await treeWithPosts();
 const total = stats(allLessons(sections));
-const latest = (await posts()).slice(0, 3);
-// First unfinished core lesson of each section, in tree order.
-const next = sections
-  .map((s) => ({ s, l: s.groups.flatMap((g) => g.lessons).find((l) => l.core && l.status !== 'done') }))
-  .filter((x) => x.l)
-  .slice(0, 7);
+const now = sections.filter((s) => { const x = stats(allLessons([s])); return x.done > 0 && x.done < x.total; }).at(-1);
+const next = now ? allLessons([now]).filter((l) => l.core && l.status !== 'done').slice(0, 2) : [];
 ---
-<div class="hero">
-  <p class="track-tag" style="--c: var(--accent)">{NAME}</p>
-  <h1>{t.heroTitle}</h1>
-  <p class="lead">{t.heroText}</p>
-  <p class="lead" style="margin-top:12px">{t.treeStory}</p>
-</div>
-<div class="card tree-card home-tree reveal"><Tree lang={lang} interactive={false} link={href(lang, '/roadmap/')} /></div>
-<div class="home-grid">
-  <div class="card panel reveal">
-    <h2>{t.progress}</h2>
-    <div class="big-pct num">{total.pct}%</div>
-    <div style="color: var(--muted); margin-top: 6px" class="num">{total.done}/{total.total} {t.lessonsDone}</div>
-    <div class="track-rows">
-      {tracks.map((tr) => {
-        const st = stats(allLessons(sections.filter((s) => s.track === tr)));
-        return (
-          <div class="track-row" style={`--c: var(--${tr})`}>
-            <span>{t.tracks[tr]}</span>
-            <div class="bar"><span style={`width:${st.pct}%; background: var(--c)`}></span></div>
-            <span class="n num">{st.done}/{st.total}</span>
-          </div>
-        );
-      })}
-    </div>
-    <a class="btn" href={href(lang, '/roadmap/')}>{t.openRoadmap} →</a>
-  </div>
-  <div class="card panel reveal">
-    <h2>{t.nextUp}</h2>
-    <ol class="next">
-      {next.map(({ l, s }) => <li>{l![lang]}<span class="where">{s[lang]}</span></li>)}
-    </ol>
-  </div>
-</div>
-{latest.length > 0 && (
-  <section class="home-posts">
+<Lens lang={lang} />
+
+{picked.length > 0 && (
+  <section>
     <div class="section-head">
       <h2>{t.latestPosts}</h2>
-      <a href={href(lang, '/blog/')}>{t.allPosts} →</a>
+      <a href={href(lang, '/blog/')}>Xem cả {all.length} bài</a>
     </div>
-    <div class="post-list">{latest.map((p) => <PostCard lang={lang} post={p} />)}</div>
+    <div class="post-list home-list">{picked.map((p) => <PostCard lang={lang} post={p} />)}</div>
   </section>
 )}
 
-<script>
-  // Count the big percentage up from 0 when it comes into view (skipped when motion is reduced).
-  const big = document.querySelector<HTMLElement>('.big-pct');
-  if (big && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const to = parseInt(big.textContent ?? '0', 10) || 0;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        const k = Math.min(1, (now - t0) / 1100);
-        big.textContent = `${Math.round(to * (1 - (1 - k) ** 3))}%`;
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    io.observe(big);
-  }
-</script>
+<section class="now">
+  <div>
+    {now && <h2>{t.learning} {now[lang]}</h2>}
+    <p>Đã xong {total.done} trên {total.total} bài.{next.length > 0 && ` Tiếp theo: ${next.map((l) => l[lang]).join('; ')}.`}</p>
+  </div>
+  <a href={href(lang, '/roadmap/')}>{t.openRoadmap}</a>
+</section>

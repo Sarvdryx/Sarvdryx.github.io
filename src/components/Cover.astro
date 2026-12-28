@@ -1,0 +1,13 @@
+---
+import { coverOf, slugOf, topicOf, type Post } from '../lib/blog';
+interface Props { post: Post; eager?: boolean; morph?: boolean; class?: string }
+const { post, eager = false, morph = false, class: cls } = Astro.props;
+const src = coverOf(post);
+// `morph`: the browser moves the cover from the card to the top of the post when the page changes.
+const style = morph ? `view-transition-name: cover-${slugOf(post)}` : undefined;
+---
+<span class:list={['cover', cls]} style={style}>
+  {src
+    ? <img src={src} alt="" width="960" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    : <span class="no-cover">{topicOf(post)}</span>}
+</span>
