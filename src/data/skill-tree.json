@@ -231,8 +231,17 @@
      "lessons": [
       {
        "id": "git",
-       "en": "Git and GitHub",
-       "vi": "Git và GitHub",
+       "en": "Git basics",
+       "vi": "Git cơ bản",
+       "core": true,
+       "status": "review",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "github-workflow",
+       "en": "Working with GitHub: pull requests, CI, code review",
+       "vi": "Quy trình làm việc với GitHub: pull request, CI, code review",
        "core": true,
        "status": "review",
        "hasNote": true,
