@@ -26,6 +26,8 @@ export const COVER_NOTES: Record<string, Note> = {
   regularization: { text: 'Khoảng 30% số ô của ảnh bị đặt về 0 một cách ngẫu nhiên, như dropout làm với các nút của mạng.', by: un('TJ Holowaychuk') },
   normalization: { text: 'Nửa trái bị dồn vào một khoảng giá trị hẹp. Nửa phải đã trừ mean và chia cho độ lệch chuẩn.', by: un('Nattu Adnan') },
   'gradient-accumulation-checkpointing': { text: 'Vệt sao có được nhờ cộng dồn ánh sáng trong thời gian dài, như cộng dồn gradient của nhiều batch nhỏ.', by: un('Ahmadreza Sajadi') },
+  'git-basics': { text: 'Các cánh hoa tách ra từ cùng một gốc, giống các branch tách ra từ một commit chung.', by: un('Martin Adams') },
+  'github-workflow': { text: 'Từng tấm ván nối nhau ra tới cuối cầu, như một thay đổi đi qua từng bước trước khi tới người dùng.', by: un('Paul Carmona') },
   'digital-image': { text: 'Cùng một ảnh với pixel to dần từ trái sang phải.', by: 'Stefan van der Walt / scikit-image' },
   'color-transformations': { text: 'Trái là ảnh gốc thiếu sáng, phải là ảnh sau CLAHE.', by: 'Unsplash' },
   'geometric-transformations': { text: 'Ảnh Monument Valley sau phép biến đổi tọa độ cực: đường chân trời bị uốn thành vòng tròn.', by: un('Jasper van der Meij') },
@@ -34,6 +36,7 @@ export const COVER_NOTES: Record<string, Note> = {
   thresholding: { text: 'Nửa phải là ảnh sau khi chia bằng ngưỡng Otsu.', by: un('Benjamin Voros') },
   morphology: { text: 'Chữ viết trên đèn lồng giấy. Phần cam là các pixel được thêm vào sau phép giãn nở.', by: un('Mr. Lee') },
   'connected-components': { text: 'Mỗi đồng xu là một thành phần liên thông, tô một màu theo nhãn.', by: 'scikit-image' },
+  'convolutional-networks': { text: 'Từ trái sang phải: ảnh gốc, feature map của nhân lọc tìm cạnh dọc, của nhân lọc tìm cạnh ngang, và feature map cạnh ngang sau 5 lần max pooling 2x2.', by: un('Benjamin Voros') },
   fourier: { text: 'Trái là mặt tòa nhà, phải là phổ Fourier của nó. Mỗi nhóm đường song song cho một vệt sáng vuông góc với nó.', by: un('Samuel Zeller') },
   'karhunen-loeve': { text: 'Tinh vân Bong Bóng dựng lại từ 1, 4, 16 và toàn bộ thành phần của phép biến đổi Karhunen-Loève.', by: 'NASA / Unsplash' },
 };

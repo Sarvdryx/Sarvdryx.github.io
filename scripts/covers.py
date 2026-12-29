@@ -124,6 +124,10 @@ def lr_schedule_warmup_clipping(): return photo(ELEMENTARY + "Snow-Capped Mounta
 def gradient_accumulation_checkpointing(): return photo(POP + "ahmadreza-sajadi-10140-edit.jpg", x=0.6)
 
 
+def git_basics(): return photo(ELEMENTARY + "Martin Adams.jpg", x=0.0, y=1.0)
+def github_workflow(): return photo(ELEMENTARY + "Sunset by the Pier.jpg", y=0.6)
+
+
 def weight_initialization(): return photo(POP + "ng-32703.jpg", y=0.4)
 
 
@@ -136,6 +140,22 @@ def probability_basics():
 def edge_detection():
     im = photo(POP + "ferdinand-stohr-149422.jpg", zoom=1.35)
     return split(im, cv2.dilate(cv2.Canny(cv2.GaussianBlur(gray(im), (0, 0), 2), 25, 60), np.ones((2, 2), np.uint8)))
+
+
+def convolutional_networks():
+    """The photo, its feature maps from two 3 x 3 filters (after ReLU), and the second map after five 2 x 2 max pools."""
+    im = photo(ELEMENTARY + "Canazei Granite Ridges.jpg", y=0.45)
+    g = cv2.GaussianBlur(gray(im), (0, 0), 1.6).astype(np.float32)
+    k = np.float32([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+    fmap = lambda f: np.maximum(cv2.filter2D(g, -1, f), 0)  # filter2D is correlation, as in a CONV layer
+    paint = lambda a, cmap: cv2.applyColorMap(np.clip(a / np.percentile(a, 99) * 255, 0, 255).astype(np.uint8), cmap)
+    a, b = fmap(k), fmap(k.T)
+    pooled = b
+    for _ in range(5):
+        h, w = pooled.shape
+        pooled = pooled.reshape(h // 2, 2, w // 2, 2).max((1, 3))
+    pooled = cv2.resize(pooled, (W, H), interpolation=cv2.INTER_NEAREST)
+    return strips([im, paint(a, cv2.COLORMAP_INFERNO), paint(b, cv2.COLORMAP_INFERNO), paint(pooled, cv2.COLORMAP_INFERNO)])
 
 
 def thresholding():
