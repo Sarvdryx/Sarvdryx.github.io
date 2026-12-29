@@ -234,8 +234,8 @@
        "en": "Git and GitHub",
        "vi": "Git và GitHub",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
