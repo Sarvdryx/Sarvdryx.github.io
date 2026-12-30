@@ -187,7 +187,6 @@ main:has(.lens) { padding-top: 0; }
 .edge.soft .line { stroke-dasharray: 7 7; }
 .edge .flow { fill: none; stroke: #fff; stroke-opacity: 0.9; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1 26; animation: flow 2.4s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -27; } }
-.edge .note { font-size: 12.5px; fill: var(--muted); font-style: italic; }
 
 /* hubs: hexagon + ring of lesson diamonds */
 .hub { outline: none; }

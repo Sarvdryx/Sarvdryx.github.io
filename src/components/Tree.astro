@@ -1,7 +1,7 @@
 ---
 import { shown, stats, allLessons } from '../data/tree';
 import { treeWithPosts } from '../lib/tree';
-import { GEO, EDGES as ALL_EDGES, CROSS, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
+import { GEO, EDGES as ALL_EDGES, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
 import { ui, type Lang } from '../i18n';
 import Sky from './Sky.astro';
 interface Props { lang: Lang; interactive?: boolean; link?: string }
@@ -49,13 +49,11 @@ const Tag = link ? 'a' : 'div';
             const to = state[e.to], from = hubs[e.from];
             const cls = to === 'active' || to === 'done' ? 'lit' : from.started ? 'ready' : 'locked';
             const d = edgePath(g, e);
-            const [x1, y1] = g.pos[e.from], [x2, y2] = g.pos[e.to];
             return (
               <g class={`edge ${cls}${e.soft ? ' soft' : ''}`} style={`--c: var(--${hubs[e.to].s.track})`}>
                 <path class="glow" d={d} filter={`url(#glow-${kind})`} />
                 <path class="line" d={d} />
                 {cls === 'lit' && <path class="flow" d={d} />}
-                {`${e.from}>${e.to}` === CROSS && <text class="note" x={(x1 + x2) / 2} y={y1 - 8} text-anchor="middle">{t.vitNote}</text>}
               </g>
             );
           })}

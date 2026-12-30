@@ -23,16 +23,17 @@ export const EDGES: Edge[] = [
   { from: 'image-processing', to: 'cv-architectures' },
   { from: 'tier-2', to: 'cv-architectures' },
   { from: 'cv-architectures', to: 'cv-tasks' },
+  { from: 'cv-architectures', to: 'cv-modern' },
+  { from: 'cv-modern', to: 'cv-tasks', soft: true },
   { from: 'tier-2', to: 'nlp' },
   { from: 'nlp', to: 'rag' },
   { from: 'tier-2', to: 'compression' },
   { from: 'tier-2', to: 'gpu' },
   { from: 'compression', to: 'formats', soft: true },
   { from: 'gpu', to: 'deployment', soft: true },
-  // ViT needs the Transformer from the NLP branch.
-  { from: 'nlp', to: 'cv-architectures', soft: true },
+  // Attention for images needs the Transformer from the NLP branch.
+  { from: 'nlp', to: 'cv-modern' },
 ];
-export const CROSS = 'nlp>cv-architectures';
 
 export const GEO: Record<Kind, Geo> = {
   wide: {
@@ -40,21 +41,22 @@ export const GEO: Record<Kind, Geo> = {
     pos: {
       'tier-0': [500, 85], 'tier-1': [500, 255], 'tier-2': [500, 425],
       'image-processing': [130, 425],
-      'cv-architectures': [130, 650], nlp: [380, 650], compression: [650, 650], gpu: [880, 650],
-      'cv-tasks': [130, 835], rag: [380, 835], formats: [650, 835], deployment: [880, 835],
+      'cv-architectures': [130, 650], nlp: [400, 650], compression: [670, 650], gpu: [880, 650],
+      'cv-tasks': [110, 835], 'cv-modern': [305, 835], rag: [500, 835], formats: [700, 835], deployment: [885, 835],
     },
   },
   narrow: {
-    w: 390, h: 1255, hub: 22, minRing: 32, gap: 3.9, gem: [1.6, 2.3], font: 12.5, sub: 10.5,
+    w: 390, h: 1430, hub: 22, minRing: 32, gap: 3.9, gem: [1.6, 2.3], font: 12.5, sub: 10.5,
     pos: {
       'tier-0': [195, 70], 'tier-1': [195, 210], 'tier-2': [195, 350],
       'image-processing': [95, 510],
       'cv-architectures': [95, 680], nlp: [295, 680],
-      'cv-tasks': [95, 855], rag: [295, 855],
-      compression: [95, 1015], gpu: [295, 1015],
-      formats: [95, 1165], deployment: [295, 1165],
+      'cv-modern': [95, 855], rag: [295, 855],
+      'cv-tasks': [95, 1030],
+      compression: [95, 1190], gpu: [295, 1190],
+      formats: [95, 1340], deployment: [295, 1340],
     },
-    lanes: { 'tier-0>image-processing': 5, 'tier-2>compression': -25, 'tier-2>gpu': 415 },
+    lanes: { 'tier-0>image-processing': 5, 'cv-architectures>cv-tasks': -20, 'tier-2>compression': -25, 'tier-2>gpu': 415 },
   },
 };
 
@@ -63,7 +65,8 @@ export const SHORT: Record<string, { en: string; vi: string }> = {
   'tier-1': { en: 'Tier 1 · ML basics', vi: 'Tầng 1 · ML cơ bản' },
   'tier-2': { en: 'Tier 2 · Neural networks', vi: 'Tầng 2 · Neural network' },
   'image-processing': { en: 'CV · Image processing', vi: 'CV · Xử lý ảnh' },
-  'cv-architectures': { en: 'CV · Architectures', vi: 'CV · Kiến trúc' },
+  'cv-architectures': { en: 'CV · Classic', vi: 'CV · Cổ điển' },
+  'cv-modern': { en: 'CV · Modern', vi: 'CV · Hiện đại' },
   'cv-tasks': { en: 'CV · Tasks', vi: 'CV · Bài toán' },
   nlp: { en: 'NLP · Language models', vi: 'NLP · Mô hình ngôn ngữ' },
   rag: { en: 'LLM apps & RAG', vi: 'LLM ứng dụng & RAG' },
