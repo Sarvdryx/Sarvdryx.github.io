@@ -366,6 +366,95 @@ def regularization():
     return im * ~np.kron(drop, np.ones((40, 40), bool))[..., None]
 
 
+# ---------- CNN lessons ----------
+def conv_variants():
+    """One 3 x 3 edge filter with dilation 1, 4, 8 and 16."""
+    im = photo(POP + "tony-webster-97532.jpg", y=0.6)
+    g = cv2.GaussianBlur(gray(im), (0, 0), 1.6).astype(np.float32)
+    out = []
+    for d in (1, 4, 8, 16):
+        k = np.zeros((2 * d + 1, 2 * d + 1), np.float32)
+        k[::d, ::d] = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]
+        a = np.maximum(cv2.filter2D(g, -1, k), 0)  # ReLU
+        out.append(cv2.applyColorMap(np.clip(a / np.percentile(a, 99) * 255, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO))
+    return strips(out)
+
+
+def boxes(im, items):
+    """Draw (x1, y1, x2, y2, colour) boxes with a dark outline."""
+    im = im.copy()
+    for w, dark in ((14, True), (7, False)):
+        for x1, y1, x2, y2, c in items:
+            cv2.rectangle(im, (int(x1), int(y1)), (int(x2), int(y2)), (30, 25, 20) if dark else c, w, cv2.LINE_AA)
+    return im
+
+
+def image_datasets():
+    """Two bounding boxes, in pixels of the original 600 x 400 photo."""
+    k, dy = W / 600, (400 * W / 600 - H) / 2
+    im = cv2.resize(data.coffee()[:, :, ::-1], (W, int(400 * k)), interpolation=cv2.INTER_CUBIC)[int(dy):int(dy) + H]
+    at = lambda x, y, w, h, c: (x * k, y * k - dy, (x + w) * k, (y + h) * k - dy, c)
+    return boxes(im, [at(172, 16, 238, 292, (255, 170, 70)), at(326, 66, 98, 258, (60, 210, 255))])
+
+
+def benchmarks():
+    """The five 224 x 224 crops of a 10-crop test, on an image whose short side is 256."""
+    im = photo(ELEMENTARY + "Snow-Capped Mountain.jpg", x=0.45, y=0.5)
+    s = H * 224 // 256
+    corners = ((0, 0, (255, 170, 70)), (W - s, 0, (80, 150, 255)), (0, H - s, (110, 200, 110)), (W - s, H - s, (150, 90, 230)),
+               ((W - s) // 2, (H - s) // 2, (60, 210, 255)))
+    return boxes(im, [(x + 6, y + 6, x + s - 6, y + s - 6, c) for x, y, c in corners])
+
+
+def lenet_alexnet():
+    """Handwritten digits, and the same digits after one 3 x 3 edge filter and ReLU, pixel by pixel."""
+    from sklearn.datasets import load_digits
+    b = 16  # one pixel of a digit; every 8 x 8 digit gets a border of one pixel
+    rows, cols = H // (b * 10), W // (b * 10)
+    tiles = [np.pad(d.astype(np.float32), 1) for d in load_digits().images[: rows * cols]]
+    k = np.float32([[1, 2, 1], [0, 0, 0], [-1, -2, -1]])
+    maps = [np.maximum(cv2.filter2D(t, -1, k), 0) for t in tiles]
+    grid = lambda ts: np.kron(np.vstack([np.hstack(ts[r * cols:(r + 1) * cols]) for r in range(rows)]), np.ones((b, b)))
+    to8 = lambda a: np.clip(a / np.percentile(a, 99.5) * 255, 0, 255).astype(np.uint8)
+    return split(to8(grid(tiles)), cv2.applyColorMap(to8(grid(maps)), cv2.COLORMAP_INFERNO))
+
+
+def vgg_inception():
+    """The photo, then its responses to a small, a medium and a large filter."""
+    im = photo(POP + "jasper-van-der-meij-97274-edit.jpg", y=0.35)
+    g = gray(im).astype(np.float32)
+    out = [im]
+    for s in (1.5, 5, 16):
+        a = np.abs(cv2.GaussianBlur(g, (0, 0), s) - cv2.GaussianBlur(g, (0, 0), s * 1.6))
+        out.append(cv2.applyColorMap(np.clip(a / np.percentile(a, 98.5) * 255, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO))
+    return strips(out)
+
+
+def resnet():
+    """x is a blurred photo, F(x) is what it lacks, x + F(x) is the photo."""
+    im = photo(ELEMENTARY + "Photo of Valley.jpg").astype(np.float32)
+    x = cv2.GaussianBlur(im, (0, 0), 14)
+    f = np.clip(128 + (im - x) * 1.3, 0, 255)
+    return strips([x.astype(np.uint8), f.astype(np.uint8), im.astype(np.uint8)])
+
+
+def resnext_densenet_senet():
+    """The red, green and blue channel on their own, then the three together."""
+    im = photo(ELEMENTARY + "Nattu Adnan.jpg", y=0.4)
+    return strips([im * np.uint8([c == k for c in range(3)]) for k in (2, 1, 0)] + [im])
+
+
+def mobilenet_efficientnet():
+    """Frames that grow by 1.15 each time, the image-size step of EfficientNet."""
+    im = photo(ELEMENTARY + "Tj Holowaychuk.jpg", x=0.3)
+    h = np.array([H * 0.86 / 1.15 ** k for k in range(5)])
+    out = im.astype(np.float32) * 0.45
+    for k, s in enumerate(h):
+        y1, x1 = int((H - s) / 2), int((W - s) / 2)
+        out[y1:y1 + int(s), x1:x1 + int(s)] = im[y1:y1 + int(s), x1:x1 + int(s)] * (0.6 + 0.1 * k)
+    return boxes(out.astype(np.uint8), [((W - s) / 2, (H - s) / 2, (W + s) / 2, (H + s) / 2, (60, 210, 255)) for s in h])
+
+
 if __name__ == "__main__":
     slugs = sorted(d.name for d in (PUBLIC.parent / "src/content/blog").iterdir() if d.is_dir())
     want = sys.argv[1:] or slugs
