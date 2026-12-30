@@ -43,14 +43,13 @@ export const ui = {
     roadmapIntro:
       'Mọi bài mình định học, xếp theo bài nào xây trên bài nào. Không có lịch: mình chọn bất kỳ bài nào mà các bài trước nó đã xong. Một bài được tính là đã nắm khi mình giải thích được mà không nhìn note, viết được phần lõi và trả lời được câu “vì sao không dùng X thay vì Y”.',
     path: 'Các nhánh nối với nhau thế nào',
-    pathNote: 'Tầng 0–2 là phần chung. Sau đó CV và NLP chạy song song; ViT cần Transformer của nhánh NLP. Nhánh hệ thống học được bất cứ lúc nào sau Tầng 2.',
+    pathNote: 'Tầng 0–2 là phần chung. Sau đó CV và NLP chạy song song; nhánh kiến trúc hiện đại cần attention và Transformer của nhánh NLP. Nhánh hệ thống học được bất cứ lúc nào sau Tầng 2.',
     treeIntro:
       'Mỗi ô lục giác là một nhánh kiến thức, nối với nhau theo thứ tự nên học. Quanh ô là các viên kim cương, mỗi viên là một bài; viên sáng xanh là bài mình đã giải thích được mà không cần nhìn note. Không có lịch cố định: mình chọn bất kỳ bài nào mà các bài trước nó đã xong.',
     treeHint: 'Rê chuột vào một viên kim cương để xem tên bài; bấm vào viên xanh để đọc bài đó, bấm vào ô lục giác để xem hết các bài bên trong.',
     readPost: 'bấm để đọc',
     noPost: 'chưa đăng bài',
     treeLabel: 'Cây kĩ năng',
-    vitNote: 'ViT cần Transformer',
     hub: { done: 'Đã hoàn thành', active: 'Đang học', ready: 'Sẵn sàng', locked: 'Chưa mở khóa' },
     coreShort: 'bài ★',
     filters: 'Lọc',

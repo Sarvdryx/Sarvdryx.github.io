@@ -9,7 +9,8 @@ export const TOPICS: Record<string, string> = {
   'tier-1': 'Machine learning',
   'tier-2': 'Neural network',
   'image-processing': 'Xử lý ảnh',
-  'cv-architectures': 'Kiến trúc CV',
+  'cv-architectures': 'Kiến trúc cổ điển',
+  'cv-modern': 'Kiến trúc hiện đại',
   'cv-tasks': 'Bài toán CV',
   nlp: 'NLP',
   rag: 'LLM và RAG',
@@ -28,4 +29,5 @@ export const OLD_TOPICS: Record<string, string> = {
   'Giải tích & tối ưu': 'Toán',
   'Giảm chiều & nén': 'Toán',
   'Deep learning': 'Neural network',
+  'Kiến trúc CV': 'Kiến trúc cổ điển',
 };
