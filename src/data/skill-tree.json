@@ -743,8 +743,8 @@
   {
    "id": "cv-architectures",
    "track": "cv",
-   "en": "CV: Architectures",
-   "vi": "Nhánh CV: Chuỗi kiến trúc",
+   "en": "CV: Classic architectures",
+   "vi": "Nhánh CV: Kiến trúc cổ điển",
    "groups": [
     {
      "en": "Building blocks of CNNs",
@@ -761,26 +761,50 @@
       },
       {
        "id": "conv-1x1",
-       "en": "Convolution variants: 1×1, depthwise, dilated, transposed",
-       "vi": "Các biến thể của convolution: 1×1, depthwise, dilated, transposed",
+       "en": "Convolution variants: 1×1, grouped, depthwise, dilated, transposed",
+       "vi": "Các biến thể của convolution: 1×1, grouped, depthwise, dilated, transposed",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       }
      ]
     },
     {
-     "en": "Classic to modern CNNs",
-     "vi": "Chuỗi CNN cổ điển → hiện đại",
+     "en": "Data and benchmarks",
+     "vi": "Dữ liệu và benchmark",
+     "lessons": [
+      {
+       "id": "image-datasets",
+       "en": "Image datasets: ground truth, labelling and label formats",
+       "vi": "Dataset ảnh: ground truth, cách đánh nhãn và định dạng nhãn",
+       "core": true,
+       "status": "review",
+       "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "benchmarks",
+       "en": "Benchmarks: standard data, metrics and reading result tables",
+       "vi": "Benchmark: dữ liệu chuẩn, độ đo và cách đọc bảng kết quả",
+       "core": true,
+       "status": "review",
+       "hasNote": true,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Classic CNNs",
+     "vi": "Các mạng CNN cổ điển",
      "lessons": [
       {
        "id": "lenet",
        "en": "LeNet-5 and AlexNet",
        "vi": "LeNet-5 và AlexNet",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -788,8 +812,8 @@
        "en": "VGG and Inception, BatchNorm in CNNs",
        "vi": "VGG và Inception, BatchNorm trong CNN",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -797,8 +821,8 @@
        "en": "ResNet: residual and bottleneck blocks",
        "vi": "ResNet: residual block và bottleneck block",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -806,8 +830,8 @@
        "en": "After ResNet: ResNeXt, DenseNet, SE-Net",
        "vi": "Sau ResNet: ResNeXt, DenseNet, SE-Net",
        "core": false,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -815,24 +839,23 @@
        "en": "Lightweight CNNs: MobileNet, EfficientNet",
        "vi": "CNN nhẹ: MobileNet, EfficientNet",
        "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "convnext",
-       "en": "ConvNeXt: a CNN modernized after Transformers",
-       "vi": "ConvNeXt: CNN hiện đại hóa theo Transformer",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "cv-modern",
+   "track": "cv",
+   "en": "CV: Modern architectures",
+   "vi": "Nhánh CV: Kiến trúc hiện đại",
+   "groups": [
     {
-     "en": "Transformers for images (needs Transformer from NLP)",
-     "vi": "Sang Transformer cho ảnh (cần Transformer ở nhánh NLP)",
+     "en": "Attention for images (needs Transformer from NLP)",
+     "vi": "Cơ chế attention cho ảnh (cần Transformer ở nhánh NLP)",
      "lessons": [
       {
        "id": "vit",
@@ -850,6 +873,15 @@
        "core": true,
        "status": "todo",
        "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "convnext",
+       "en": "ConvNeXt: a CNN modernized after Transformers",
+       "vi": "ConvNeXt: CNN hiện đại hóa theo Transformer",
+       "core": false,
+       "status": "review",
+       "hasNote": true,
        "temp": false
       },
       {
@@ -902,7 +934,13 @@
        "status": "todo",
        "hasNote": false,
        "temp": false
-      },
+      }
+     ]
+    },
+    {
+     "en": "Multimodal: images and text",
+     "vi": "Multimodal: ảnh và văn bản",
+     "lessons": [
       {
        "id": "clip",
        "en": "CLIP and SigLIP: joint image–text learning, zero-shot",
@@ -914,8 +952,68 @@
       },
       {
        "id": "blip-llava",
-       "en": "Vision–language models: BLIP, LLaVA, connecting ViT/CLIP to an LLM",
-       "vi": "Vision–language model: BLIP, LLaVA, nối ViT/CLIP vào LLM",
+       "en": "Vision–language models: Flamingo, BLIP, LLaVA, connecting ViT/CLIP to an LLM",
+       "vi": "Vision–language model: Flamingo, BLIP, LLaVA, nối ViT/CLIP vào LLM",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      }
+     ]
+    },
+    {
+     "en": "Generative models",
+     "vi": "Generative model",
+     "lessons": [
+      {
+       "id": "autoregressive-images",
+       "en": "Autoregressive image models: PixelRNN, PixelCNN, discrete latents",
+       "vi": "Autoregressive model cho ảnh: PixelRNN, PixelCNN, latent rời rạc",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "vae",
+       "en": "Autoencoder and VAE",
+       "vi": "Autoencoder và VAE",
+       "core": true,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "gan",
+       "en": "GANs: GAN, DCGAN, StyleGAN",
+       "vi": "GAN, DCGAN và StyleGAN",
+       "core": true,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "ddpm",
+       "en": "Diffusion models: DDPM and DDIM",
+       "vi": "Diffusion model: DDPM và DDIM",
+       "core": true,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "latent-diffusion",
+       "en": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
+       "vi": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
+       "core": true,
+       "status": "todo",
+       "hasNote": false,
+       "temp": false
+      },
+      {
+       "id": "dit",
+       "en": "Diffusion Transformer (DiT) and flow matching",
+       "vi": "Diffusion Transformer (DiT) và flow matching",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -1260,57 +1358,6 @@
        "id": "action-recognition",
        "en": "Action recognition and temporal localization",
        "vi": "Action recognition và temporal localization",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      }
-     ]
-    },
-    {
-     "en": "Generating",
-     "vi": "Generating",
-     "lessons": [
-      {
-       "id": "vae",
-       "en": "Autoencoder and VAE",
-       "vi": "Autoencoder và VAE",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "gan",
-       "en": "GANs: GAN, DCGAN, StyleGAN",
-       "vi": "GAN, DCGAN và StyleGAN",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "ddpm",
-       "en": "Diffusion models: DDPM and DDIM",
-       "vi": "Diffusion model: DDPM và DDIM",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "latent-diffusion",
-       "en": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
-       "vi": "Stable Diffusion: latent diffusion, classifier-free guidance, ControlNet",
-       "core": true,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "dit",
-       "en": "Diffusion Transformer (DiT) and flow matching",
-       "vi": "Diffusion Transformer (DiT) và flow matching",
        "core": false,
        "status": "todo",
        "hasNote": false,
