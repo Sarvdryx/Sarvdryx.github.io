@@ -11,7 +11,6 @@ tags:
 - COCO
 - YOLO
 - Pascal VOC
-- pytorch
 lang: vi
 ---
 
@@ -130,68 +129,7 @@ $$
 
 Tọa độ chuẩn hóa không đổi khi phóng to hay thu nhỏ ảnh, nên không cần sửa file nhãn khi resize ảnh. Đổi lại, muốn ra pixel thì phải biết kích thước ảnh.
 
-**Code.** Phần này chỉ dùng Python thuần. Mỗi khung là một tuple 4 số.
-
-```python
-def xyxy_to_xywh(box):
-    x1, y1, x2, y2 = box
-    return (x1, y1, x2 - x1, y2 - y1)
-
-def xywh_to_yolo(box, W, H):
-    x, y, w, h = box
-    return ((x + w / 2) / W, (y + h / 2) / H, w / W, h / H)
-
-def yolo_to_xyxy(box, W, H):
-    cx, cy, w, h = box
-    return ((cx - w / 2) * W, (cy - h / 2) * H, (cx + w / 2) * W, (cy + h / 2) * H)
-
-W, H = 600, 400
-spoon = (326, 66, 424, 324)
-xywh = xyxy_to_xywh(spoon)
-yolo = xywh_to_yolo(xywh, W, H)
-back = yolo_to_xyxy(yolo, W, H)
-print("xywh:", xywh)
-print("yolo:", [round(v, 4) for v in yolo])
-print("về lại xyxy:", [round(v, 6) for v in back])
-```
-
-Kết quả:
-
-```text
-xywh: (326, 66, 98, 258)
-yolo: [0.625, 0.4875, 0.1633, 0.645]
-về lại xyxy: [326.0, 66.0, 424.0, 324.0]
-```
-
-- `x1, y1, x2, y2 = box`: tách tuple 4 phần tử ra 4 biến.
-- Đổi đi rồi đổi về phải ra đúng khung ban đầu. Đây là cách kiểm tra nhanh nhất khi viết hàm chuyển đổi.
-
 Đọc nhầm định dạng thường không báo lỗi. Bộ số $(326, 66, 98, 258)$ là xywh, nếu hiểu nhầm là xyxy thì $x_2 = 98$ nhỏ hơn $x_1 = 326$, còn thấy được là vô lý. Nhưng với vật ở gần góc trên trái như $(10, 10, 50, 80)$, cả hai cách hiểu đều cho khung hợp lệ và chỉ có vẽ lên ảnh mới phát hiện ra.
-
-```python
-def iou(a, b):
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    inter = max(0, w) * max(0, h)
-    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
-    return inter / (area(a) + area(b) - inter)
-
-print(f"{iou(spoon, (322, 60, 428, 326)):.2f}")
-print(f"{iou(spoon, (326, 196, 406, 324)):.2f}")
-```
-
-Kết quả:
-
-```text
-0.90
-0.40
-```
-
-- `iou` nhận hai khung dạng xyxy. Phần chung bắt đầu từ mép trái nằm xa hơn (`max`) và kết thúc ở mép phải nằm gần hơn (`min`).
-- `max(0, w)`: hai khung không chạm nhau thì `w` âm, lúc đó phần chung bằng 0.
-- `lambda r: ...`: định nghĩa một hàm ngắn trên một dòng.
-
-Hai số in ra khớp với phần tính tay ở hình 2.
 
 ## Định dạng nhãn
 
@@ -206,22 +144,7 @@ Hai số in ra khớp với phần tính tay ở hình 2.
 | YOLO | một file txt cho mỗi ảnh | detection | cxcywh, chuẩn hóa |
 | Mask PNG | một ảnh PNG cho mỗi ảnh | segmentation | |
 
-Các đoạn code dưới đây ghi cùng hai vật trong hình 1 ra từng định dạng.
-
-```python
-import csv
-import json
-import tempfile
-import xml.etree.ElementTree as ET
-from pathlib import Path
-
-root = Path(tempfile.mkdtemp())
-objects = [("cup", (172, 16, 410, 308)), ("spoon", (326, 66, 424, 324))]     # tên lớp, khung xyxy
-```
-
-- `csv`, `json`, `xml.etree.ElementTree`: các thư viện có sẵn của Python để đọc và ghi ba loại file này.
-- `Path`: kiểu dữ liệu cho đường dẫn. `root / "a.txt"` ghép đường dẫn, `.write_text()` và `.read_text()` ghi và đọc cả file.
-- `tempfile.mkdtemp()`: tạo một thư mục tạm.
+Các mục dưới đây ghi cùng hai vật trong hình 1 ra từng định dạng.
 
 ### Thư mục theo lớp
 
@@ -236,22 +159,13 @@ train/
     001.png
 ```
 
-Không cần file nhãn, mở thư mục ra là thấy nhãn. Hạn chế là mỗi ảnh chỉ nằm được trong một thư mục nên chỉ có một nhãn, và không ghi được vị trí vật. Phần code đọc `ImageFolder` nằm ở [cuối bài](#code-đọc-dataset-bằng-pytorch).
+Không cần file nhãn, mở thư mục ra là thấy nhãn. Hạn chế là mỗi ảnh chỉ nằm được trong một thư mục nên chỉ có một nhãn, và không ghi được vị trí vật.
 
 ### CSV
 
 **CSV** là file bảng dạng chữ, mỗi dòng một bản ghi, các cột cách nhau bằng dấu phẩy. Không có chuẩn chung cho cột, nên phải đọc mô tả của từng tập.
 
-```python
-with open(root / "labels.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["file_name", "label", "x1", "y1", "x2", "y2"])
-    for name, box in objects:
-        writer.writerow(["coffee.png", name, *box])
-print((root / "labels.csv").read_text())
-```
-
-Kết quả:
+Ví dụ:
 
 ```text
 file_name,label,x1,y1,x2,y2
@@ -259,29 +173,11 @@ coffee.png,cup,172,16,410,308
 coffee.png,spoon,326,66,424,324
 ```
 
-`*box` trải 4 số trong tuple thành 4 phần tử của danh sách.
-
 ### Pascal VOC
 
 **XML** là định dạng chữ lồng nhau bằng các cặp thẻ `<tên>...</tên>`. Pascal VOC dùng một file XML cho mỗi ảnh, mỗi vật là một thẻ `<object>`.
 
-```python
-ann = ET.Element("annotation")
-ET.SubElement(ann, "filename").text = "coffee.png"
-size = ET.SubElement(ann, "size")
-for tag, v in (("width", W), ("height", H), ("depth", 3)):
-    ET.SubElement(size, tag).text = str(v)
-for name, box in objects:
-    obj = ET.SubElement(ann, "object")
-    ET.SubElement(obj, "name").text = name
-    bnd = ET.SubElement(obj, "bndbox")
-    for tag, v in zip(("xmin", "ymin", "xmax", "ymax"), box):
-        ET.SubElement(bnd, tag).text = str(v)
-ET.indent(ann)
-print(ET.tostring(ann, encoding="unicode"))
-```
-
-Kết quả:
+Ví dụ:
 
 ```text
 <annotation>
@@ -312,9 +208,6 @@ Kết quả:
 </annotation>
 ```
 
-- `ET.SubElement(cha, "tên")`: thêm một thẻ con vào thẻ cha. `.text` là nội dung giữa hai thẻ.
-- `ET.indent`: thụt dòng cho dễ đọc.
-
 Tập Pascal VOC gốc đánh số pixel từ 1, còn COCO đánh số từ 0. Khi đọc file VOC gốc, nhiều chương trình trừ 1 ở `xmin` và `ymin` để đưa về hệ bắt đầu từ 0. Ví dụ ở đây ghi thẳng theo hệ từ 0 để dễ so giữa các định dạng.
 
 ### COCO
@@ -334,134 +227,40 @@ Câu "dữ liệu ở định dạng COCO" nghĩa là file nhãn có cấu trúc
 - **`categories`:** mỗi lớp một dòng.
 - **`annotations`:** mỗi **vật** một dòng. Ảnh có 2 vật thì có 2 dòng cùng `image_id`.
 
-```python
-coco = {
-    "images": [{"id": 1, "file_name": "coffee.png", "width": W, "height": H}],
-    "categories": [{"id": 47, "name": "cup"}, {"id": 50, "name": "spoon"}],
-    "annotations": [],
-}
-cat_id = {c["name"]: c["id"] for c in coco["categories"]}
-for i, (name, box) in enumerate(objects, start=1):
-    x, y, w, h = xyxy_to_xywh(box)
-    coco["annotations"].append({"id": i, "image_id": 1, "category_id": cat_id[name],
-                                "bbox": [x, y, w, h], "area": w * h, "iscrowd": 0})
-(root / "instances.json").write_text(json.dumps(coco))
-for a in coco["annotations"]:
-    print(a)
-```
-
-Kết quả:
+Ví dụ hai dòng trong `annotations`:
 
 ```text
-{'id': 1, 'image_id': 1, 'category_id': 47, 'bbox': [172, 16, 238, 292], 'area': 69496, 'iscrowd': 0}
-{'id': 2, 'image_id': 1, 'category_id': 50, 'bbox': [326, 66, 98, 258], 'area': 25284, 'iscrowd': 0}
+{"id": 1, "image_id": 1, "category_id": 47, "bbox": [172, 16, 238, 292], "area": 69496, "iscrowd": 0}
+{"id": 2, "image_id": 1, "category_id": 50, "bbox": [326, 66, 98, 258], "area": 25284, "iscrowd": 0}
 ```
 
-- `{c["name"]: c["id"] for c in ...}`: tạo dict tra từ tên lớp ra `id`.
-- `json.dumps(coco)`: đổi dict thành chuỗi JSON.
-- `"area"`: diện tích vật. Trong tập COCO đây là diện tích vùng segmentation. Ở đây chưa có mask nên lấy tạm diện tích khung.
-- `"iscrowd": 0`: một vật riêng lẻ. Giá trị 1 dành cho một đám nhiều vật không tách được, ví dụ khán đài đông người.
+`area` là diện tích vật, trong tập COCO là diện tích vùng segmentation (ví dụ trên lấy tạm diện tích khung). `iscrowd` bằng 0 là một vật riêng lẻ, bằng 1 là một đám nhiều vật không tách được, ví dụ khán đài đông người.
 
 Nhãn segmentation và keypoint thêm vào chính các dòng đó:
 
 - **`"segmentation"`:** danh sách các đa giác, mỗi đa giác là dãy `[x1, y1, x2, y2, ...]`. Vật bị che thành hai mảnh như cái muỗng thì có hai đa giác. Với `iscrowd` bằng 1, mask được ghi bằng **RLE** (run-length encoding): ghi độ dài các đoạn pixel liên tiếp giống nhau, ví dụ `0 0 0 1 1` thành `3 2`.
 - **`"keypoints"`:** dãy `[x1, y1, v1, x2, y2, v2, ...]`. Cờ `v` bằng 0 là không gán, 1 là có gán nhưng bị che, 2 là nhìn thấy. Điểm "giữa cán" ở hình 1 có `v = 1`.
 
-Đọc ngược lại, việc hay làm nhất là gom các vật theo ảnh:
-
-```python
-data = json.loads((root / "instances.json").read_text())
-names = {c["id"]: c["name"] for c in data["categories"]}
-by_image = {}
-for a in data["annotations"]:
-    by_image.setdefault(a["image_id"], []).append((names[a["category_id"]], a["bbox"]))
-for img in data["images"]:
-    print(img["file_name"], by_image.get(img["id"], []))
-```
-
-Kết quả:
-
-```text
-coffee.png [('cup', [172, 16, 238, 292]), ('spoon', [326, 66, 98, 258])]
-```
-
-- `setdefault(k, [])`: nếu khóa `k` chưa có thì tạo danh sách rỗng, rồi trả về danh sách đó.
-- `by_image.get(id, [])`: ảnh không có vật nào vẫn hợp lệ, lúc đó trả về danh sách rỗng.
-
-Số 47 và 50 là `id` thật của hai lớp này trong tập COCO. torchvision có lưu danh sách lớp nên kiểm được mà không cần tải tập:
-
-```python
-from torchvision.models.detection import FasterRCNN_ResNet50_FPN_Weights
-
-cats = FasterRCNN_ResNet50_FPN_Weights.COCO_V1.meta["categories"]
-print(cats[47], cats[50])
-print(len(cats), "ô, trong đó", cats.count("N/A"), "ô trống và 1 ô nền")
-```
-
-Kết quả:
-
-```text
-cup spoon
-91 ô, trong đó 10 ô trống và 1 ô nền
-```
-
-Trừ đi còn đúng 80 lớp, nhưng `id` chạy tới 90 vì có số bị bỏ trống. Ban đầu người ta định 91 lớp, bản phát hành chỉ dùng 80. Khi train, mô hình cần số thứ tự lớp liên tục từ 0, nên phải có một bảng đổi từ `category_id` sang chỉ số lớp.
+`id` của lớp trong tập COCO chạy tới 90 nhưng chỉ có 80 lớp, vì có số bị bỏ trống: ban đầu người ta định 91 lớp, bản phát hành chỉ dùng 80. Khi train, mô hình cần số thứ tự lớp liên tục từ 0, nên phải có một bảng đổi từ `category_id` sang chỉ số lớp.
 
 ### YOLO
 
 Mỗi ảnh một file `.txt` cùng tên, mỗi vật một dòng gồm 5 số: chỉ số lớp (bắt đầu từ 0), rồi `cx cy w h` chuẩn hóa.
 
-```python
-class_index = {"cup": 0, "spoon": 1}
-lines = []
-for name, box in objects:
-    values = xywh_to_yolo(xyxy_to_xywh(box), W, H)
-    lines.append(f"{class_index[name]} " + " ".join(f"{v:.6f}" for v in values))
-(root / "coffee.txt").write_text("\n".join(lines))
-print((root / "coffee.txt").read_text())
-```
-
-Kết quả:
+Ví dụ:
 
 ```text
 0 0.485000 0.405000 0.396667 0.730000
 1 0.625000 0.487500 0.163333 0.645000
 ```
 
-- `f"{v:.6f}"`: in số với 6 chữ số thập phân.
-- `"\n".join(lines)`: nối các dòng bằng ký tự xuống dòng.
-
 File không ghi tên lớp và kích thước ảnh. Tên lớp nằm trong một file cấu hình riêng. Nếu thứ tự lớp trong file cấu hình khác với lúc gán, toàn bộ nhãn bị hoán đổi mà không có lỗi nào hiện ra.
 
 ### Mask PNG
 
-Nhãn semantic segmentation thường lưu thành ảnh một kênh cùng cỡ với ảnh gốc, giá trị mỗi pixel là chỉ số lớp. Phải dùng PNG vì PNG nén không mất dữ liệu. Ví dụ dưới đây lưu cùng một mask ra PNG và JPEG rồi đọc lại:
+Nhãn semantic segmentation thường lưu thành ảnh một kênh cùng cỡ với ảnh gốc, giá trị mỗi pixel là chỉ số lớp. Phải dùng PNG vì PNG nén không mất dữ liệu.
 
-```python
-import numpy as np
-from PIL import Image
-
-mask = np.zeros((40, 60), dtype=np.uint8)       # 0 là nền
-mask[8:30, 10:35] = 1                           # 1 là cup
-mask[15:35, 38:44] = 2                          # 2 là spoon
-Image.fromarray(mask).save(root / "mask.png")
-Image.fromarray(mask).save(root / "mask.jpg")
-for name in ("mask.png", "mask.jpg"):
-    back = np.array(Image.open(root / name))
-    print(name, "giá trị:", np.unique(back), "| số pixel sai:", (back != mask).sum())
-```
-
-Kết quả:
-
-```text
-mask.png giá trị: [0 1 2] | số pixel sai: 0
-mask.jpg giá trị: [0 1 2] | số pixel sai: 221
-```
-
-- `dtype=np.uint8`: số nguyên từ 0 tới 255, kiểu của ảnh thường.
-- `np.unique(back)`: các giá trị khác nhau có trong mảng.
-
-PNG giữ nguyên mọi pixel. JPEG làm sai 221 trong 2 400 pixel, chủ yếu quanh biên vật. Các pixel sai vẫn mang giá trị 0, 1 hoặc 2 nên nhìn danh sách giá trị thì không phát hiện được.
+Lưu cùng một mask ra PNG rồi đọc lại thì mọi pixel được giữ nguyên. Lưu ra JPEG thì một số pixel bị sai, chủ yếu quanh biên vật. Các pixel sai vẫn mang giá trị của một lớp có sẵn nên nhìn danh sách giá trị thì không phát hiện được.
 
 Mở mask bằng phần mềm xem ảnh sẽ thấy gần như đen hoàn toàn, vì 1 và 2 rất gần 0 trên thang 0 tới 255. Muốn nhìn thì nhân giá trị lên hoặc gán màu cho từng lớp. Khi resize mask phải dùng nội suy `nearest` (lấy pixel gần nhất), vì lấy trung bình giữa lớp 0 và lớp 2 sẽ ra lớp 1, một lớp không có ở đó.
 
@@ -495,112 +294,6 @@ Nhãn của tập test COCO không được công bố. Muốn có điểm phả
 
 Với MNIST, hình 6 cho thấy số ảnh giữa các lớp chênh nhau không nhiều, từ 5 421 ảnh số 5 tới 6 742 ảnh số 1. Accuracy ở đây dùng được.
 
-### Code: đọc dataset bằng PyTorch
-
-Trong PyTorch, **`Dataset`** là một đối tượng trả lời hai câu hỏi: có bao nhiêu mẫu (`len(ds)`) và mẫu thứ `i` là gì (`ds[i]`, thường trả về một cặp ảnh và nhãn). **`DataLoader`** lấy các mẫu từ `Dataset` và gom thành từng batch.
-
-torchvision có sẵn lớp cho nhiều tập chuẩn, ví dụ `datasets.MNIST("data", train=True, download=True)`. Tham số `train` chọn đúng split của tập gốc. Đoạn code dưới đây không cần mạng: nó lấy các ảnh chữ số $8 \times 8$ có trong scikit-learn, ghi ra thư mục theo lớp, rồi đọc lại bằng `ImageFolder` như với dữ liệu của mình.
-
-```python
-from sklearn.datasets import load_digits
-
-digits = load_digits()
-for i in range(300):
-    split = "train" if i < 240 else "test"
-    folder = root / "digits" / split / str(digits.target[i])
-    folder.mkdir(parents=True, exist_ok=True)
-    pixels = (digits.images[i] / 16 * 255).astype(np.uint8)
-    Image.fromarray(pixels).save(folder / f"{i:03d}.png")
-print(sorted(p.name for p in (root / "digits" / "train").iterdir()))
-```
-
-Kết quả:
-
-```text
-['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
-```
-
-- `folder.mkdir(parents=True, exist_ok=True)`: tạo cả các thư mục cha nếu thiếu, và không báo lỗi nếu đã có.
-- `digits.images[i] / 16 * 255`: ảnh gốc có giá trị từ 0 tới 16, đổi về 0 tới 255.
-- `f"{i:03d}"`: số có 3 chữ số, ví dụ `007`.
-- `.iterdir()`: liệt kê những gì có trong thư mục.
-
-```python
-from collections import Counter
-from torchvision import datasets, transforms
-
-to_tensor = transforms.Compose([transforms.Grayscale(), transforms.ToTensor()])
-train_set = datasets.ImageFolder(root / "digits" / "train", transform=to_tensor)
-test_set = datasets.ImageFolder(root / "digits" / "test", transform=to_tensor)
-
-print("số ảnh:", len(train_set), len(test_set))
-print("tên lớp sang chỉ số:", train_set.class_to_idx)
-print("số ảnh mỗi lớp:", sorted(Counter(train_set.targets).items()))
-image, label = train_set[0]
-print(tuple(image.shape), image.min().item(), image.max().item(), "nhãn", label)
-```
-
-Kết quả:
-
-```text
-số ảnh: 240 60
-tên lớp sang chỉ số: {'0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9}
-số ảnh mỗi lớp: [(0, 25), (1, 26), (2, 23), (3, 26), (4, 23), (5, 24), (6, 25), (7, 24), (8, 21), (9, 23)]
-(1, 8, 8) 0.0 0.9372549057006836 nhãn 0
-```
-
-- `transforms.Compose([...])`: chạy lần lượt các phép biến đổi trên mỗi ảnh khi ảnh được lấy ra.
-- `Grayscale()`: `ImageFolder` luôn mở ảnh thành 3 kênh màu, phép này đưa về 1 kênh.
-- `ToTensor()`: đổi ảnh thành tensor dạng (số kênh, cao, rộng) và chia 255, giá trị nằm trong khoảng 0 tới 1.
-- `Counter(...)`: đếm số lần xuất hiện của mỗi giá trị. Đây là bước 3 ở trên.
-
-`ImageFolder` đánh chỉ số lớp theo **thứ tự chữ cái** của tên thư mục. Với tên thư mục là số có nhiều chữ số thì `"10"` đứng trước `"2"`, nên phải xem `class_to_idx` thay vì tự đoán. Nếu tập test thiếu một lớp thì chỉ số ở hai tập cũng lệch nhau, cần kiểm tra:
-
-```python
-assert train_set.class_to_idx == test_set.class_to_idx
-```
-
-`assert` dừng chương trình nếu điều kiện sai. Ở đây không có gì in ra, tức là hai tập khớp nhau.
-
-**Tự viết một `Dataset`.** Dữ liệu không theo cấu trúc nào có sẵn thì viết một lớp với ba hàm. Ví dụ đọc nhãn từ một file CSV hai cột:
-
-```python
-from torch.utils.data import DataLoader, Dataset
-
-with open(root / "digits.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["path", "label"])
-    writer.writerows((path, label) for path, label in train_set.samples)
-
-class CsvDataset(Dataset):
-    def __init__(self, csv_path, transform):
-        with open(csv_path, newline="") as f:
-            self.rows = list(csv.DictReader(f))
-        self.transform = transform
-
-    def __len__(self):
-        return len(self.rows)
-
-    def __getitem__(self, i):
-        row = self.rows[i]
-        return self.transform(Image.open(row["path"])), int(row["label"])
-
-ds = CsvDataset(root / "digits.csv", to_tensor)
-images, labels = next(iter(DataLoader(ds, batch_size=32, shuffle=True)))
-print(len(ds), tuple(images.shape), tuple(labels.shape))
-```
-
-Kết quả:
-
-```text
-240 (32, 1, 8, 8) (32,)
-```
-
-- `class CsvDataset(Dataset)`: lớp mới kế thừa `Dataset`.
-- `__init__` chạy một lần khi tạo, chỉ đọc danh sách file. `__len__` trả về số mẫu, được gọi bởi `len(ds)`. `__getitem__` mở một ảnh, được gọi bởi `ds[i]`. Ảnh chỉ được đọc khi cần, nên tập lớn hơn bộ nhớ vẫn dùng được.
-- `csv.DictReader(f)`: đọc mỗi dòng thành một dict với khóa là tên cột. Mọi giá trị đều là chuỗi nên phải `int(...)`.
-- `next(iter(loader))`: lấy batch đầu tiên.
-
 **Bài tiếp theo:** Benchmark: dữ liệu chuẩn, độ đo và cách đọc bảng kết quả. Bài đó nói về cách dùng dataset và ground truth để so sánh các mạng.
 
 ## Tham khảo
@@ -617,4 +310,3 @@ Kết quả:
 - Ultralytics, [định dạng nhãn YOLO](https://docs.ultralytics.com/datasets/detect/).
 - CVAT, [các định dạng xuất nhãn](https://docs.cvat.ai/docs/dataset_management/formats/).
 - Ảnh tách cà phê: Rachel Michetti, Pikolo Espresso Bar, CC0, lấy từ `skimage.data.coffee()`.
-- Code vẽ các hình: `figures/image_datasets_figures.py`.

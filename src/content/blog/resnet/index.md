@@ -1,7 +1,7 @@
 ---
 title: 'ResNet: residual block và bottleneck block'
 date: '2026-12-29'
-summary: Hiện tượng degradation khi xếp thêm lớp, phép identity và phần dư, gradient đi qua shortcut, residual block so với bottleneck block, kiến trúc ResNet-18 tới ResNet-152, và tự viết ResNet khớp số tham số với torchvision.
+summary: Hiện tượng degradation khi xếp thêm lớp, phép identity và phần dư, gradient đi qua shortcut, residual block so với bottleneck block, kiến trúc ResNet-18 tới ResNet-152.
 lessons:
 - resnet
 tags:
@@ -9,7 +9,6 @@ tags:
 - ResNet
 - residual
 - bottleneck
-- pytorch
 lang: vi
 ---
 
@@ -56,7 +55,7 @@ Trong lan truyền ngược, gradient bắt đầu từ loss rồi đi về lớ
 
 Các bài trước đã có những cách xử lý:
 
-- Bài Hàm kích hoạt đo vanishing gradient trên mạng 20 lớp, và cho thấy ReLU đỡ hơn sigmoid.
+- Bài Hàm kích hoạt giải thích vì sao sigmoid dễ gây vanishing gradient hơn ReLU.
 - Bài Khởi tạo trọng số chọn độ lớn trọng số ban đầu để tín hiệu không nhỏ dần hay lớn dần qua các lớp.
 - Bài Learning rate scheduling, warmup và gradient clipping cắt gradient về một ngưỡng tối đa, dùng cho exploding.
 - BatchNorm chuẩn hóa tín hiệu sau từng lớp.
@@ -160,7 +159,7 @@ Phép tính ở trên dễ dẫn tới kết luận rằng shortcut ra đời đ
 - Mạng thường 34 lớp trong thí nghiệm đã có BatchNorm. Các tác giả kiểm tra thấy gradient của nó có độ lớn bình thường, mà training error vẫn cao hơn mạng 18 lớp. Họ cho rằng vanishing gradient khó có thể là nguyên nhân.
 - Họ phỏng đoán mạng thường rất sâu hội tụ quá chậm, tức là bài toán tối ưu khó. Học $F(x)$ thay cho $H(x)$ làm bài toán này dễ hơn.
 
-Gradient đi thẳng qua shortcut là một lợi ích đi kèm. Phần [Code](#thử-hiện-tượng-degradation) có hai thí nghiệm nhỏ: một về degradation, một đo gradient.
+Gradient đi thẳng qua shortcut là một lợi ích đi kèm.
 
 ## Kiến trúc mạng
 
@@ -204,7 +203,7 @@ Mạng thường 34 lớp là 28,54%, nên cả ba kiểu đều hơn hẳn, và
 
 ### Toàn bộ mạng ResNet-18
 
-![Hình 5: sơ đồ các lớp của ResNet-18, đọc từ trái sang phải. Trong các khối, xanh nhạt là conv 3x3, trắng là BatchNorm, xanh đậm là ReLU. Khối ở giữa có conv 1x1 trên shortcut. Hình vẽ ReLU đầu tiên sau max pooling, còn code trong bài đặt trước; hai thứ tự cho cùng kết quả. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/resnet18-d2l.png)
+![Hình 5: sơ đồ các lớp của ResNet-18, đọc từ trái sang phải. Trong các khối, xanh nhạt là conv 3x3, trắng là BatchNorm, xanh đậm là ReLU. Khối ở giữa có conv 1x1 trên shortcut. Hình vẽ ReLU đầu tiên sau max pooling, còn thường gặp là đặt ReLU trước max pooling; hai thứ tự cho cùng kết quả. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/resnet18-d2l.png)
 
 Mạng có ba phần:
 
@@ -319,193 +318,21 @@ Gộp 6 mạng, ResNet đạt top-5 error 3,57% trên tập test và thắng ILS
 - **Phụ thuộc vào BatchNorm**, nên kém ổn định khi batch rất nhỏ. Lý do ở bài Normalization.
 - **Mở rộng vùng nhìn chậm.** Mỗi lớp conv $3 \times 3$ chỉ thêm một pixel ở mỗi phía của receptive field (tính trên feature map của lớp đó), nên muốn nhìn toàn ảnh phải qua nhiều lớp.
 
-## Code
+## Thí nghiệm về degradation
 
-### Viết hai loại khối
-
-```python
-import torch
-from torch import nn
-
-def conv_bn(c_in, c_out, k, stride=1):
-    return nn.Sequential(nn.Conv2d(c_in, c_out, k, stride, padding=k // 2, bias=False), nn.BatchNorm2d(c_out))
-
-class BasicBlock(nn.Module):
-    expansion = 1
-
-    def __init__(self, c_in, c, stride=1):
-        super().__init__()
-        self.f = nn.Sequential(conv_bn(c_in, c, 3, stride), nn.ReLU(), conv_bn(c, c, 3))
-        same = stride == 1 and c_in == c
-        self.shortcut = nn.Identity() if same else conv_bn(c_in, c, 1, stride)
-
-    def forward(self, x):
-        return torch.relu(self.f(x) + self.shortcut(x))
-```
-
-- `padding=k // 2`: `//` là phép chia lấy phần nguyên. Nhân lọc 3 thì padding 1, nhân lọc 1 thì padding 0.
-- `expansion`: số kênh ra gấp bao nhiêu lần `c`. Đây là thuộc tính của cả lớp, đọc được bằng `BasicBlock.expansion`.
-- `nn.Identity()`: lớp trả về đúng đầu vào, không có tham số.
-- `self.f(x) + self.shortcut(x)`: chính là $F(x) + x$. Khi kích thước đổi, shortcut là conv $1 \times 1$ (kiểu B).
-
-```python
-class Bottleneck(nn.Module):
-    expansion = 4
-
-    def __init__(self, c_in, c, stride=1):
-        super().__init__()
-        c_out = c * self.expansion
-        self.f = nn.Sequential(conv_bn(c_in, c, 1), nn.ReLU(),
-                               conv_bn(c, c, 3, stride), nn.ReLU(),
-                               conv_bn(c, c_out, 1))
-        same = stride == 1 and c_in == c_out
-        self.shortcut = nn.Identity() if same else conv_bn(c_in, c_out, 1, stride)
-
-    def forward(self, x):
-        return torch.relu(self.f(x) + self.shortcut(x))
-```
-
-Stride 2 đặt ở lớp $3 \times 3$ như `torchvision`. Paper gốc đặt ở lớp $1 \times 1$ đầu tiên. Lớp $1 \times 1$ có stride 2 bỏ qua ba phần tư số vị trí, trước khi lớp $3 \times 3$ kịp nhìn chúng.
-
-### Ghép thành ResNet
-
-```python
-def resnet(block, depths, classes=1000):
-    layers = [conv_bn(3, 64, 7, stride=2), nn.ReLU(), nn.MaxPool2d(3, 2, padding=1)]
-    c_in = 64
-    for i, n in enumerate(depths):
-        c = 64 * 2 ** i
-        for j in range(n):
-            stride = 2 if i > 0 and j == 0 else 1
-            layers.append(block(c_in, c, stride))
-            c_in = c * block.expansion
-    return nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(c_in, classes))
-```
-
-- `depths`: số khối của từng stage, ví dụ `[3, 4, 6, 3]`.
-- `2 ** i`: lũy thừa, cho số kênh 64, 128, 256, 512.
-- `stride = 2 if i > 0 and j == 0 else 1`: chỉ khối đầu của stage thứ hai, ba, tư mới giảm kích thước.
-- `nn.AdaptiveAvgPool2d(1)`: lấy trung bình cả feature map thành $1 \times 1$, với mọi kích thước đầu vào.
-
-```python
-from torchvision import models
-
-def count(model):
-    return sum(p.numel() for p in model.parameters())
-
-for name, block, depths in (("resnet18", BasicBlock, [2, 2, 2, 2]), ("resnet34", BasicBlock, [3, 4, 6, 3]),
-                            ("resnet50", Bottleneck, [3, 4, 6, 3]), ("resnet101", Bottleneck, [3, 4, 23, 3])):
-    mine, official = resnet(block, depths), getattr(models, name)(weights=None)
-    print(name, count(mine), "| torchvision:", count(official))
-print(tuple(resnet(Bottleneck, [3, 4, 6, 3])(torch.zeros(2, 3, 224, 224)).shape))
-```
-
-Kết quả:
-
-```text
-resnet18 11689512 | torchvision: 11689512
-resnet34 21797672 | torchvision: 21797672
-resnet50 25557032 | torchvision: 25557032
-resnet101 44549160 | torchvision: 44549160
-(2, 1000)
-```
-
-`getattr(models, name)` lấy hàm có tên là chuỗi `name` trong `models`. Số tham số trùng khớp với bản có sẵn ở cả bốn mạng.
-
-### Thử hiện tượng degradation
-
-Thử trên bộ chữ số `digits` cỡ $8 \times 8$ của scikit-learn: hai mạng giống nhau, chỉ khác ở phép cộng $x$.
-
-```python
-class PlainOrResidual(nn.Module):
-    def __init__(self, c, skip):
-        super().__init__()
-        self.skip = skip
-        self.f = nn.Sequential(conv_bn(c, c, 3), nn.ReLU(), conv_bn(c, c, 3))
-
-    def forward(self, x):
-        out = self.f(x)
-        return torch.relu(out + x if self.skip else out)
-
-def small_net(n, skip, c=16):
-    return nn.Sequential(conv_bn(1, c, 3), nn.ReLU(), *[PlainOrResidual(c, skip) for _ in range(n)],
-                         nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(c, 10))
-```
-
-Mạng có $n$ khối thì có $2n + 2$ lớp có trọng số.
-
-```python
-from sklearn.datasets import load_digits
-
-data = load_digits()
-X = torch.tensor(data.images / 16, dtype=torch.float32)[:1400, None]
-y = torch.tensor(data.target)[:1400]
-
-def final_loss(n, skip, epochs=20):
-    torch.manual_seed(0)
-    net = small_net(n, skip)
-    opt = torch.optim.SGD(net.parameters(), lr=0.05, momentum=0.9, weight_decay=1e-4)
-    for _ in range(epochs):
-        total = 0
-        for idx in torch.randperm(1400).split(100):
-            loss = nn.functional.cross_entropy(net(X[idx]), y[idx])
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
-            total += loss.item() * len(idx) / 1400
-    return total
-
-for skip in (False, True):
-    for n in (9, 27):
-        print(f"{'có shortcut' if skip else 'không shortcut':15s} {2 * n + 2} lớp: training loss {final_loss(n, skip):.3f}")
-```
-
-Kết quả:
-
-```text
-không shortcut  20 lớp: training loss 0.052
-không shortcut  56 lớp: training loss 1.221
-có shortcut     20 lớp: training loss 0.001
-có shortcut     56 lớp: training loss 0.003
-```
+Thử trên bộ chữ số `digits` cỡ $8 \times 8$ của scikit-learn: các mạng 20 và 56 lớp, có và không có shortcut, chỉ khác nhau ở phép cộng $x$.
 
 ![Hình 8: training loss của bốn mạng theo epoch. Không có shortcut, mạng 56 lớp học kém hơn hẳn mạng 20 lớp. Có shortcut, cả hai đều về gần 0.](figures/resnet-degradation.png)
 
-Không có shortcut, mạng 56 lớp có **training loss** cao hơn mạng 20 lớp, đúng với hiện tượng degradation. Thêm phép cộng $x$ thì mạng 56 lớp học được bình thường.
+Không có shortcut, mạng 56 lớp có training loss cao hơn mạng 20 lớp, đúng với hiện tượng degradation. Thêm phép cộng $x$ thì mạng 56 lớp học được bình thường.
 
-**Đo gradient ở lớp đầu.** Nếu mạng 56 lớp học kém vì vanishing gradient thì gradient ở lớp conv đầu tiên phải gần bằng 0. Ta đo độ lớn (chuẩn L2) của nó ngay sau khi khởi tạo, trên một batch 100 ảnh.
+Đo độ lớn gradient ở lớp conv đầu tiên ngay sau khi khởi tạo thì thấy:
 
-```python
-def first_grad(n, skip):
-    torch.manual_seed(0)
-    net = small_net(n, skip)
-    nn.functional.cross_entropy(net(X[:100]), y[:100]).backward()
-    return next(net.parameters()).grad.norm().item()
+- **Mạng thường 56 lớp không bị vanishing gradient.** Gradient ở lớp đầu rất xa 0, nên vanishing gradient không giải thích được việc mạng này học kém. Điểm này khớp với paper.
+- **Gradient của nó lại quá lớn**, gấp khoảng 350 lần mạng 20 lớp. Điểm này khác paper: mạng thường 34 lớp của họ có gradient bình thường.
+- **Có shortcut thì gradient ổn định hơn:** từ 20 lên 56 lớp chỉ tăng khoảng 4 lần.
 
-for skip in (False, True):
-    for n in (9, 27):
-        print(f"{'có shortcut' if skip else 'không shortcut':15s} {2 * n + 2} lớp: gradient lớp đầu {first_grad(n, skip):.2f}")
-```
-
-Kết quả:
-
-```text
-không shortcut  20 lớp: gradient lớp đầu 1.02
-không shortcut  56 lớp: gradient lớp đầu 355.23
-có shortcut     20 lớp: gradient lớp đầu 0.29
-có shortcut     56 lớp: gradient lớp đầu 1.23
-```
-
-- `next(net.parameters())`: lấy tensor tham số đầu tiên của mạng, ở đây là trọng số của lớp conv đầu.
-- `.grad.norm()`: chuẩn L2 của gradient, tức là căn bậc hai của tổng bình phương các phần tử.
-
-Đọc kết quả:
-
-- **Mạng thường 56 lớp không bị vanishing gradient.** Gradient ở lớp đầu là 355, rất xa 0. Vậy vanishing gradient không giải thích được việc mạng này học kém. Điểm này khớp với paper.
-- **Gradient của nó lại quá lớn**, gấp khoảng 350 lần mạng 20 lớp, tức là nghiêng về phía exploding. Điểm này khác paper: mạng thường 34 lớp của họ có gradient bình thường.
-- **Có shortcut thì gradient ổn định hơn:** từ 20 lên 56 lớp chỉ tăng khoảng 4 lần. Ví dụ tăng $2^8$ lần ở phần [Gradient qua shortcut](#gradient-qua-shortcut) giả định đạo hàm của $F$ bằng 1 ở mọi khối, còn mạng này không rơi vào trường hợp đó.
-
-Đo lại với 5 seed khác thì xu hướng vẫn như vậy, chỉ có số lần chênh lệch thay đổi. Tuy vậy dữ liệu và mạng ở đây rất nhỏ, và gradient chỉ đo lúc khởi tạo. Thí nghiệm loại được vanishing gradient, nhưng chưa đủ để kết luận gradient lớn là nguyên nhân làm mạng 56 lớp học kém.
+Dữ liệu và mạng ở đây rất nhỏ, và gradient chỉ đo lúc khởi tạo. Thí nghiệm loại được vanishing gradient, nhưng chưa đủ để kết luận gradient lớn là nguyên nhân.
 
 **Bài tiếp theo:** ResNeXt, DenseNet và SE-Net, ba hướng cải tiến từ residual block.
 
@@ -515,4 +342,3 @@ có shortcut     56 lớp: gradient lớp đầu 1.23
 - CS231n, bài giảng 6 (2026), phần *Case Study: ResNet*.
 - Số tham số của mô hình có sẵn: tài liệu `torchvision.models`.
 - Hình 2, 4, 5: A. Zhang và cộng sự, [*Dive into Deep Learning*](https://d2l.ai), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã đổi sang PNG và cắt bớt lề.
-- Code vẽ các hình còn lại: `figures/resnet_figures.py`.

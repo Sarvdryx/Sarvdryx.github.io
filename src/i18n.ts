@@ -29,10 +29,10 @@ export const ui = {
     onThisPage: 'Trong bài này',
     noPosts: 'Chưa có bài viết nào.',
     siteTitle: 'Nguyễn Nhựt Huy · Blog Computer Vision và AI',
-    siteText: 'Blog học Computer Vision và AI từ con số 0: công thức, ví dụ tính tay, hình minh họa và code.',
+    siteText: 'Blog học Computer Vision và AI từ con số 0: công thức, ví dụ tính tay và hình minh họa.',
     heroTitle: 'Máy tính nhìn thấy gì trong tấm ảnh này?',
     heroText:
-      'Mình là Nguyễn Nhựt Huy, đang học Computer Vision từ con số 0 và viết lại từng bài. Mỗi phép trong ống kính là một bài có công thức, ví dụ và code.',
+      'Mình là Nguyễn Nhựt Huy, đang học Computer Vision từ con số 0 và viết lại từng bài. Mỗi phép trong ống kính là một bài có công thức, ví dụ và hình minh họa.',
     heroAlt: 'Ảnh cận mặt một con mèo vằn, mắt xanh vàng',
     pickOp: 'Chọn phép xử lý',
     readThis: 'Đọc bài này',

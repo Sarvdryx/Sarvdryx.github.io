@@ -9,7 +9,6 @@ tags:
 - LeNet
 - AlexNet
 - ImageNet
-- pytorch
 lang: vi
 ---
 
@@ -68,13 +67,15 @@ Càng vào sâu, kích thước không gian càng nhỏ và số kênh càng nhi
 
 ### Kiến trúc mạng
 
-![Hình 1: kiến trúc LeNet-5. Ký hiệu 6@28x28 nghĩa là 6 feature map cỡ 28x28. Hình vẽ ảnh vào 28x28 và đệm thêm 2 pixel mỗi bên, tương đương với ảnh 32x32 không đệm trong bài. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/lenet-d2l.png)
+![Hình 1: kiến trúc LeNet-5. Ký hiệu 6@28x28 trong hình nghĩa là 6 feature map cỡ 28x28, bài này viết là 28×28×6. Hình vẽ ảnh vào 28x28 và đệm thêm 2 pixel mỗi bên, tương đương với ảnh 32x32 không đệm trong bài. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/lenet-d2l.png)
 
 **Cách đọc tên lớp.** Chữ cái cho biết loại lớp, con số là thứ tự của lớp trong mạng:
 
 - **C** là *convolution*, lớp tích chập. C1 là lớp thứ nhất và là lớp tích chập.
 - **S** là *subsampling*, lớp giảm kích thước. Ngày nay gọi là pooling. S2 là lớp thứ hai.
 - **F** là *fully connected*. F6 là lớp thứ sáu.
+
+**Cách ghi kích thước.** Hình 1 ghi `số kênh@cao×rộng` (6@28x28) theo kiểu của bài báo và d2l. Bài này và các bài sau ghi **cao × rộng × kênh** ($28 \times 28 \times 6$). Code PyTorch lại xếp số kênh trước: một ảnh là `(C, H, W)`, một batch là `(N, C, H, W)` với `N` là số ảnh. Đây chỉ là khác thứ tự viết, khối số vẫn vậy.
 
 **Ảnh thay đổi thế nào qua từng lớp.** Kích thước sau lớp tích chập tính bằng $\frac{W - F + 2P}{S} + 1$, công thức ở bài Convolution. Ở đây padding $P = 0$ và stride $S = 1$:
 
@@ -121,116 +122,6 @@ Tổng cộng mạng có khoảng 60 000 tham số học được, trong đó ri
 - Chỉ hợp với ảnh nhỏ, một kênh và nền sạch.
 - `tanh` và `sigmoid` bão hòa ở hai đầu nên gradient dễ biến mất khi thêm lớp.
 - Dữ liệu và phần cứng lúc đó chưa đủ để thử mạng lớn hơn. Trong hơn mười năm sau, nhiều nhóm vẫn chọn đặc trưng thiết kế bằng tay cộng với SVM.
-
-### Code
-
-Bản dưới đây viết theo cách hiện đại: C3 nối đủ kênh, pooling không tham số, lớp cuối là Linear.
-
-**Thư viện.** `torch` là thư viện deep learning, `torch.nn` chứa các lớp mạng. Ảnh trong PyTorch có dạng `(N, C, H, W)`: số ảnh, số kênh, chiều cao, chiều rộng.
-
-```python
-import torch
-from torch import nn
-
-lenet = nn.Sequential(
-    nn.Conv2d(1, 6, kernel_size=5), nn.Tanh(), nn.AvgPool2d(2),     # C1, S2
-    nn.Conv2d(6, 16, kernel_size=5), nn.Tanh(), nn.AvgPool2d(2),    # C3, S4
-    nn.Flatten(),
-    nn.Linear(16 * 5 * 5, 120), nn.Tanh(),                          # C5
-    nn.Linear(120, 84), nn.Tanh(),                                  # F6
-    nn.Linear(84, 10),                                              # Output
-)
-```
-
-- `nn.Sequential(...)`: chạy các lớp lần lượt từ trên xuống.
-- `nn.Conv2d(1, 6, kernel_size=5)`: 1 kênh vào, 6 kênh ra, nhân lọc $5 \times 5$. Mặc định stride 1 và không padding.
-- `nn.AvgPool2d(2)`: lấy trung bình từng ô $2 \times 2$, stride mặc định bằng 2.
-- `nn.Flatten()`: duỗi mỗi ảnh thành một vector, giữ nguyên chiều `N`.
-
-**Kiểm tra kích thước và số tham số.**
-
-```python
-x = torch.zeros(1, 1, 32, 32)
-for layer in lenet:
-    x = layer(x)
-    if not isinstance(layer, nn.Tanh):
-        print(f"{layer.__class__.__name__:10s}", tuple(x.shape))
-print("tham số:", sum(p.numel() for p in lenet.parameters()))
-```
-
-Kết quả:
-
-```text
-Conv2d     (1, 6, 28, 28)
-AvgPool2d  (1, 6, 14, 14)
-Conv2d     (1, 16, 10, 10)
-AvgPool2d  (1, 16, 5, 5)
-Flatten    (1, 400)
-Linear     (1, 120)
-Linear     (1, 84)
-Linear     (1, 10)
-tham số: 61706
-```
-
-- `for layer in lenet`: duyệt từng lớp trong `Sequential`.
-- `p.numel()`: số phần tử của một tensor tham số.
-
-Kết quả lớn hơn con số 60 000 của bản gốc một chút vì C3 nối đủ kênh và lớp cuối có tham số.
-
-**Train thử.** Để chạy nhanh trên CPU, ví dụ này dùng bộ `digits` có sẵn trong scikit-learn: 1 797 ảnh chữ số $8 \times 8$, được phóng lên $32 \times 32$. Đây không phải MNIST nên đừng so với bảng ở trên.
-
-```python
-from sklearn.datasets import load_digits
-
-data = load_digits()
-X = torch.tensor(data.images / 16, dtype=torch.float32)[:, None]    # thêm chiều kênh
-X = nn.functional.interpolate(X, size=32, mode="bilinear")
-y = torch.tensor(data.target)
-X_train, y_train, X_test, y_test = X[:1400], y[:1400], X[1400:], y[1400:]
-print(X_train.shape, X_test.shape)
-```
-
-Kết quả:
-
-```text
-torch.Size([1400, 1, 32, 32]) torch.Size([397, 1, 32, 32])
-```
-
-- `[:, None]`: thêm một chiều có kích thước 1, từ `(N, 8, 8)` thành `(N, 1, 8, 8)`.
-- `interpolate(X, size=32, mode="bilinear")`: phóng ảnh bằng nội suy song tuyến tính.
-
-```python
-def train(model, epochs, lr=1e-3):
-    opt = torch.optim.Adam(model.parameters(), lr=lr)
-    for _ in range(epochs):
-        for idx in torch.randperm(len(X_train)).split(64):
-            loss = nn.functional.cross_entropy(model(X_train[idx]), y_train[idx])
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
-
-def accuracy(model):
-    model.eval()
-    with torch.no_grad():
-        return (model(X_test).argmax(1) == y_test).float().mean().item()
-
-torch.manual_seed(0)
-for layer in lenet:
-    if hasattr(layer, "reset_parameters"):
-        layer.reset_parameters()                                    # khởi tạo lại theo seed
-train(lenet, epochs=15)
-print(f"test accuracy: {accuracy(lenet):.1%}")
-```
-
-Kết quả:
-
-```text
-test accuracy: 91.7%
-```
-
-- `torch.randperm(n).split(64)`: xáo thứ tự $n$ mẫu rồi cắt thành từng batch 64.
-- `argmax(1)`: chỉ số của điểm cao nhất theo chiều lớp, tức là chữ số dự đoán.
-- `torch.no_grad()`: không lưu gì cho backward, vì lúc này chỉ dự đoán.
 
 ## AlexNet
 
@@ -290,7 +181,7 @@ Ví dụ một neuron ở mỗi lớp có $z = 2$, và gradient đi ngược qua
 | tanh | 0,071 | $0{,}071^5 \approx 0{,}0000018$ |
 | ReLU | 1 | $1^5 = 1$ |
 
-Với tanh, lớp đầu tiên nhận gradient nhỏ hơn khoảng 570 000 lần nên gần như đứng yên. Hiện tượng này gọi là **vanishing gradient**, bài Hàm kích hoạt có thí nghiệm đo nó.
+Với tanh, lớp đầu tiên nhận gradient nhỏ hơn khoảng 570 000 lần nên gần như đứng yên. Hiện tượng này gọi là **vanishing gradient**, bài Hàm kích hoạt giải thích kỹ hơn.
 
 ReLU còn rẻ hơn khi tính: chỉ so sánh $z$ với 0, trong khi tanh cần hàm mũ.
 
@@ -342,91 +233,6 @@ Tổng cộng khoảng 61 triệu tham số, trong đó ba lớp fully connected
 - **Thiết kế không có quy luật:** nhân lọc 11, 5 rồi 3 được chọn bằng thử nghiệm, khó biết nên sửa ở đâu để mạng tốt hơn.
 - **Chưa sâu.** Paper cho thấy bỏ một lớp tích chập ở giữa làm top-1 kém đi khoảng 2 điểm phần trăm, tức là độ sâu có ích. Bài sau, VGG, đi theo hướng này.
 
-### Code
-
-```python
-alexnet = nn.Sequential(
-    nn.Conv2d(3, 96, 11, stride=4), nn.ReLU(), nn.LocalResponseNorm(5), nn.MaxPool2d(3, 2),
-    nn.Conv2d(96, 256, 5, padding=2, groups=2), nn.ReLU(), nn.LocalResponseNorm(5), nn.MaxPool2d(3, 2),
-    nn.Conv2d(256, 384, 3, padding=1), nn.ReLU(),
-    nn.Conv2d(384, 384, 3, padding=1, groups=2), nn.ReLU(),
-    nn.Conv2d(384, 256, 3, padding=1, groups=2), nn.ReLU(), nn.MaxPool2d(3, 2),
-    nn.Flatten(),
-    nn.Dropout(0.5), nn.Linear(256 * 6 * 6, 4096), nn.ReLU(),
-    nn.Dropout(0.5), nn.Linear(4096, 4096), nn.ReLU(),
-    nn.Linear(4096, 1000),
-)
-```
-
-- `nn.Conv2d(3, 96, 11, stride=4)`: tham số thứ ba là kích thước nhân lọc.
-- `groups=2`: chia kênh vào và kênh ra làm hai nhóm, mỗi nhóm tích chập riêng.
-- `nn.MaxPool2d(3, 2)`: cửa sổ 3, stride 2.
-- `nn.LocalResponseNorm(5)`: chuẩn hóa trên 5 kênh cạnh nhau.
-
-```python
-def count(module):
-    return sum(p.numel() for p in module.parameters())
-
-fc = sum(count(m) for m in alexnet if isinstance(m, nn.Linear))
-print("output:", tuple(alexnet(torch.zeros(1, 3, 227, 227)).shape))
-print(f"tổng: {count(alexnet) / 1e6:.2f} triệu, fully connected: {fc / count(alexnet):.1%}")
-```
-
-Kết quả:
-
-```text
-output: (1, 1000)
-tổng: 60.97 triệu, fully connected: 96.2%
-```
-
-**ReLU so với tanh.** Thử lại ý tưởng số 1 trên LeNet: giữ nguyên mọi thứ, chỉ đổi hàm kích hoạt, rồi đo test accuracy sau vài epoch.
-
-```python
-def make_lenet(act):
-    return nn.Sequential(
-        nn.Conv2d(1, 6, 5), act(), nn.MaxPool2d(2), nn.Conv2d(6, 16, 5), act(), nn.MaxPool2d(2),
-        nn.Flatten(), nn.Linear(400, 120), act(), nn.Linear(120, 84), act(), nn.Linear(84, 10))
-
-for act in (nn.Sigmoid, nn.Tanh, nn.ReLU):
-    torch.manual_seed(0)
-    model = make_lenet(act)
-    scores = []
-    for _ in range(3):
-        train(model, epochs=2)
-        scores.append(f"{accuracy(model):.1%}")
-        model.train()
-    print(f"{act.__name__:8s} sau 2, 4, 6 epoch:", scores)
-```
-
-Kết quả:
-
-```text
-Sigmoid  sau 2, 4, 6 epoch: ['9.8%', '9.8%', '24.9%']
-Tanh     sau 2, 4, 6 epoch: ['78.3%', '85.6%', '88.7%']
-ReLU     sau 2, 4, 6 epoch: ['72.3%', '80.4%', '82.4%']
-```
-
-`act` là một lớp (class), nên `act()` tạo ra một hàm kích hoạt mới ở mỗi vị trí.
-
-Sigmoid học chậm hẳn, vì đạo hàm của nó không bao giờ vượt quá 0,25 nên gradient bị thu nhỏ ở mọi lớp. ReLU ở đây **không** hơn tanh. Mạng chỉ có 5 lớp, ảnh rất đơn giản và trọng số khởi tạo nhỏ, nên $z$ nằm gần 0, đúng vùng mà tanh vẫn có đạo hàm lớn. Lợi thế của ReLU xuất hiện khi nhiều neuron rơi vào vùng bão hòa. Con số 6 lần ở trên là kết quả của paper trên CIFAR-10, không phải của ví dụ nhỏ này.
-
-**Dùng bản có sẵn.** Trong thực tế, ta gọi mô hình pretrained từ `torchvision`:
-
-```python
-from torchvision import models
-
-model = models.alexnet(weights=None)        # weights="DEFAULT" để tải trọng số ImageNet
-print(f"{count(model) / 1e6:.2f} triệu tham số")
-```
-
-Kết quả:
-
-```text
-61.10 triệu tham số
-```
-
-Bản trong `torchvision` theo một phiên bản sau của tác giả: số kênh khác, không chia nhóm và không có LRN, nên số tham số lệch một chút.
-
 ## So sánh hai mạng
 
 | | LeNet-5 | AlexNet |
@@ -449,4 +255,3 @@ Hai mạng có cùng khuôn: các lớp tích chập và pooling ở đầu, ful
 - Y. LeCun và cộng sự, *Gradient-Based Learning Applied to Document Recognition*, 1998.
 - A. Krizhevsky, I. Sutskever, G. Hinton, *ImageNet Classification with Deep Convolutional Neural Networks*, 2012.
 - Hình 1: A. Zhang và cộng sự, [*Dive into Deep Learning*](https://d2l.ai), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã cắt bớt lề.
-- Code vẽ các hình còn lại: `figures/lenet_figures.py`.
