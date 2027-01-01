@@ -73,6 +73,13 @@ Trong đó $I_c$ là kênh $c$ của ảnh, $W_c$ là lớp của nhân lọc �
 
 > **Important note:** chỗ relu và pool sẽ được ghi cố định 1 hàm (vd như relu và max) nên không có gì để học, còn lớp tích chập và fc sẽ được huấn luyện bằng gradient descent để cập nhật trọng số.
 
+**Hai từ dùng suốt bài:**
+
+- **Kênh** (channel): một lớp 2D trong khối dữ liệu. Ảnh màu có 3 kênh R, G, B. Số kênh cũng gọi là depth.
+- **Feature map** (bản đồ đặc trưng): kênh đầu ra do một nhân lọc tạo ra. Giá trị lớn ở đâu nghĩa là đặc trưng mà nhân lọc tìm xuất hiện ở đó.
+
+Cả ảnh vào, feature map và trọng số đều là tensor, tức mảng số nhiều chiều. Kích thước một khối trong bài viết theo thứ tự **cao × rộng × kênh**, ví dụ $32 \times 32 \times 3$.
+
 ---
 
 ## 2. CONV layer
@@ -84,6 +91,38 @@ CONV layer gồm một tập các nhân lọc có thể học được. Mỗi nh
 Một cách trực quan thì mạng sẽ học trọng số cho bộ kernel này sao cho mỗi khi gặp một loại đặc trưng nhất định (ví dụ như cạnh ngang, cạnh dọc hoặc cao cấp hơn là hình dạng tổ ong), nó sẽ kích hoạt và trích xuất ra được cái đặc trưng đó của ảnh. Xếp chồng các bản đồ đặc trưng lại để ra chiều sâu và chúng ta sẽ có output cho lớp tiếp theo xử lý.
 
 **Hiểu nôm na theo não:** mỗi ô trong output có thể xem như một neuron, nó chỉ nhìn ở một vùng nhỏ hiện tại để tìm ra đặc trưng. Các neuron cùng một nhân lọc thì cùng tìm một loại đặc trưng, chỉ khác chỗ nhìn. Sau đó các lớp sau kết hợp với các vùng lân cận để suy luận ra bức tranh tổng thể.
+
+### Tương quan chéo và tích chập
+
+Hai phép này đều trượt nhân lọc $K$ trên ảnh $I$ rồi lấy tổng các tích. Khác nhau ở một điểm: tích chập **xoay nhân lọc $180^\circ$** (lật cả theo chiều ngang lẫn chiều dọc) trước khi nhân.
+
+**Tương quan chéo** (cross-correlation) dùng nhân lọc y nguyên. Với $(r, c)$ là góc trên bên trái của cửa sổ:
+
+$$
+g(r, c) = \sum_{i=0}^{F-1} \sum_{j=0}^{F-1} I(r + i, c + j)\, K(i, j).
+$$
+
+**Tích chập** (convolution) đọc nhân lọc theo chiều ngược lại:
+
+$$
+g(r, c) = \sum_{i=0}^{F-1} \sum_{j=0}^{F-1} I(r + i, c + j)\, K(F - 1 - i, F - 1 - j).
+$$
+
+**Ví dụ.** Cùng một ảnh và một nhân lọc:
+
+$$
+I = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}, \qquad K = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \qquad K_{\text{xoay}} = \begin{bmatrix} 4 & 3 \\ 2 & 1 \end{bmatrix}.
+$$
+
+Ở cửa sổ trên bên trái, tương quan chéo cho $1 \cdot 1 + 2 \cdot 2 + 4 \cdot 3 + 5 \cdot 4 = 37$, còn tích chập cho $1 \cdot 4 + 2 \cdot 3 + 4 \cdot 2 + 5 \cdot 1 = 23$. Làm với cả bốn cửa sổ:
+
+$$
+\text{tương quan chéo: } \begin{bmatrix} 37 & 47 \\ 67 & 77 \end{bmatrix}, \qquad \text{tích chập: } \begin{bmatrix} 23 & 33 \\ 53 & 63 \end{bmatrix}.
+$$
+
+**Lớp "conv" trong CNN thật ra tính tương quan chéo.** PyTorch, TensorFlow đều không xoay nhân lọc. Điều này không ảnh hưởng gì vì trọng số là do mạng học: nếu dùng tích chập thật, mạng chỉ việc học ra nhân lọc đã xoay sẵn và cho cùng kết quả. Vì vậy theo thói quen người ta vẫn gọi là tích chập, và các bài sau cũng vậy.
+
+Khi nhân lọc đặc chế bằng tay (như Sobel trong xử lý ảnh) thì phải phân biệt, vì xoay nhân lọc có thể đổi dấu kết quả. Xem thêm tương quan và tích chập khi lọc ảnh.
 
 ### 2.2. Kết nối cục bộ
 
@@ -154,7 +193,7 @@ với $D_{in}$ là chiều sâu đầu vào, $+1$ là bias, $K$ là số nhân l
 
 | | |
 |---|---|
-| Đầu vào | $W_1 \times H_1 \times D_1$ |
+| Đầu vào | $H_1 \times W_1 \times D_1$ |
 | 4 siêu tham số | số nhân lọc $K$, kích thước $F$, stride $S$, padding $P$ |
 | Đầu ra | $W_2 = (W_1 - F + 2P)/S + 1$, $H_2 = (H_1 - F + 2P)/S + 1$, $D_2 = K$ |
 | Số tham số | $F \cdot F \cdot D_1$ trọng số mỗi nhân lọc, tổng $(F \cdot F \cdot D_1) \cdot K$ trọng số và $K$ bias |
@@ -176,18 +215,18 @@ Giả sử: input là 227x227x3, nhân lọc kích thước 11x11x3 = 363 khi k�
 
 ### 2.7. Lan truyền ngược
 
-Tương tự quá trình tích chập của lan truyền tiến nhưng sử dụng các bộ lọc đã bị lật ngược theo không gian (xem thêm correlation vs convolution). Vì dùng chung tham số nên gradient của các neuron trong cùng một tầng độ sâu sẽ được cộng lại, rồi cập nhật đúng một bộ trọng số.
+Tương tự quá trình tích chập của lan truyền tiến nhưng sử dụng các bộ lọc đã bị lật ngược theo không gian (xem [tương quan chéo và tích chập](#tương-quan-chéo-và-tích-chập)). Vì dùng chung tham số nên gradient của các neuron trong cùng một tầng độ sâu sẽ được cộng lại, rồi cập nhật đúng một bộ trọng số.
 
 ### 2.8. Tích chập giãn (dilated convolution)
 
-Tích chập bình thường là loại tích chập có độ giãn bằng 0. Khi đẩy siêu tham số này lên, ví dụ như 1 thì:
+Tích chập giãn đặt các phần tử của nhân lọc cách xa nhau ra thay vì nằm sát nhau. Độ giãn $d$ là bước nhảy giữa hai ô đầu vào liên tiếp mà nhân lọc đọc, nên tích chập bình thường là $d = 1$:
 
 ```text
-độ giãn 0:  w[0]*x[0] + w[1]*x[1] + w[2]*x[2]
-độ giãn 1:  w[0]*x[0] + w[1]*x[2] + w[2]*x[4]
+d = 1:  w[0]*x[0] + w[1]*x[1] + w[2]*x[2]
+d = 2:  w[0]*x[0] + w[1]*x[2] + w[2]*x[4]
 ```
 
-nghĩa là khoảng cách giữa các phần tử của nhân lọc đã tăng lên 1. Dùng kết hợp với độ giãn 0 thì nó sẽ tổng hợp thông tin đầu vào mạnh mẽ hơn, vì vùng tiếp nhận tăng nhanh hơn mà cần ít lớp hơn.
+Số trọng số không đổi nhưng vùng nhìn rộng hơn, từ 3 ô thành 5 ô. Ghi chú CS231n đếm số ô trống ở giữa nên gọi conv thường là độ giãn 0. Bài này và PyTorch đếm từ 1. Chi tiết và hình minh họa ở bài Các biến thể của convolution.
 
 ---
 
@@ -197,7 +236,7 @@ Là một lớp được thêm vào giữa các lớp conv để giảm kích th
 
 | | |
 |---|---|
-| Đầu vào | $W_1 \times H_1 \times D_1$ |
+| Đầu vào | $H_1 \times W_1 \times D_1$ |
 | 2 siêu tham số | kích thước $F$, stride $S$ |
 | Đầu ra | $W_2 = (W_1 - F)/S + 1$, $H_2 = (H_1 - F)/S + 1$, $D_2 = D_1$ |
 | Số tham số | 0, vì nó chỉ tính một hàm cố định |
@@ -286,6 +325,7 @@ Vì vậy nên ưu tiên chồng nhiều lớp conv nhỏ.
 - **Thỏa hiệp bộ nhớ nằm ở lớp đầu tiên**, không phải là chỉ áp dụng các nguyên tắc thiết kế cho mấy lớp đầu.
 - **Receptive field bằng kích thước filter chỉ đúng khi xét một lớp.** Tính về tận ảnh gốc thì càng vào sâu nó càng to (mục 6.2).
 - **Độ giãn trong PyTorch lệch 1 so với CS231n:** tích chập bình thường là `dilation=1` trong PyTorch, còn trong CS231n là 0.
+- **"Conv" trong CNN là tương quan chéo:** nhân lọc không bị xoay $180^\circ$.
 
 ## Questions
 

@@ -8,7 +8,6 @@ tags:
 - neural network
 - activation
 - vanishing gradient
-- pytorch
 lang: vi
 ---
 
@@ -86,123 +85,11 @@ Khác các hàm trên, nó không tính riêng từng phần tử mà nhìn cả
 - Cộng cùng một hằng số vào mọi $z_k$ không làm đổi kết quả. Nhờ vậy code thật trừ đi $\max_j z_j$ trước để $e^{z}$ không bị tràn số.
 - Với $K = 2$, softmax trở thành sigmoid của hiệu $z_1 - z_2$.
 
-## Vanishing gradient: thấy tận mắt
+## Vanishing gradient
 
 Theo quy tắc móc xích, gradient về tới lớp đầu là tích của rất nhiều thừa số, mỗi lớp góp một $W^\top$ và một $\phi'(z)$. Các thừa số nhỏ hơn $1$ thì tích về $0$ (**vanishing**), lớn hơn $1$ thì bùng lên (**exploding**).
 
-Ta dựng một mạng 20 lớp rồi đo gradient ở lớp đầu. Các đoạn nối tiếp nhau, chạy lần lượt từ trên xuống.
-
-### Thư viện và kiểu dữ liệu
-
-**PyTorch** (`torch`) là thư viện deep learning. Kiểu dữ liệu chính là `Tensor`: mảng số nhiều chiều, tự tính được đạo hàm. Các hàm kích hoạt có sẵn ở hai dạng:
-
-| Dạng | Ví dụ | Khi nào dùng |
-|---|---|---|
-| Hàm, trong `torch.nn.functional` (viết tắt `F`) | `F.relu(z)` | tính thẳng trên một tensor |
-| Lớp, trong `torch.nn` | `nn.ReLU()` | xếp vào `nn.Sequential` |
-
-### Thử từng hàm kích hoạt
-
-```python
-import torch
-import torch.nn.functional as F
-from torch import nn
-
-z = torch.tensor([-3., -1., 0., 1., 3.])
-print("relu   ", F.relu(z))
-print("gelu   ", F.gelu(z))
-print("silu   ", F.silu(z))
-print("sigmoid", torch.sigmoid(z))
-print("tanh   ", torch.tanh(z))
-```
-
-Kết quả:
-
-```text
-relu    tensor([0., 0., 0., 1., 3.])
-gelu    tensor([-0.0041, -0.1587,  0.0000,  0.8413,  2.9959])
-silu    tensor([-0.1423, -0.2689,  0.0000,  0.7311,  2.8577])
-sigmoid tensor([0.0474, 0.2689, 0.5000, 0.7311, 0.9526])
-tanh    tensor([-0.9951, -0.7616,  0.0000,  0.7616,  0.9951])
-```
-
-- `torch.tensor([...])`: đổi list thành tensor.
-- Mỗi hàm áp lên **từng phần tử**, nên output cùng shape với input.
-- `sigmoid` và `tanh` là phép toán cơ bản nên gọi thẳng từ `torch`.
-
-### Đạo hàm của sigmoid nhỏ cỡ nào
-
-```python
-z = torch.tensor([-3., 0., 3.], requires_grad=True)
-torch.sigmoid(z).sum().backward()
-print("đạo hàm sigmoid:", z.grad)
-```
-
-Kết quả:
-
-```text
-đạo hàm sigmoid: tensor([0.0452, 0.2500, 0.0452])
-```
-
-- `requires_grad=True`: báo cho PyTorch biết ta sẽ cần đạo hàm theo tensor này.
-- `.backward()`: tính đạo hàm, chỉ gọi được trên **một con số**, nên phải `.sum()` trước. Lấy tổng thì đạo hàm theo từng $z_i$ vẫn đúng bằng $\sigma'(z_i)$.
-- `z.grad`: nơi PyTorch cất kết quả.
-
-Lớn nhất cũng chỉ $0{,}25$. Nhân 20 số như vậy với nhau thì còn lại gần như bằng 0.
-
-### Dựng một mạng sâu
-
-```python
-def make_net(act, depth=20, width=64):
-    torch.manual_seed(0)
-    layers = []
-    for _ in range(depth):
-        layers += [nn.Linear(width, width), act()]
-    net = nn.Sequential(*layers)
-    for m in net:
-        if isinstance(m, nn.Linear):
-            nn.init.xavier_normal_(m.weight)
-            nn.init.zeros_(m.bias)
-    return net
-```
-
-- `act`: tham số nhận vào một **loại lớp**, ví dụ `nn.ReLU`. Viết `act()` mới tạo ra một lớp cụ thể.
-- `torch.manual_seed(0)`: cố định số ngẫu nhiên, để các mạng được so sánh công bằng.
-- `nn.Linear(width, width)`: lớp fully connected 64 vào, 64 ra.
-- `nn.Sequential(*layers)`: dấu `*` tách list thành từng phần tử rời, như thể ta viết tay `nn.Sequential(lớp1, lớp2, ...)`.
-- `isinstance(m, nn.Linear)`: kiểm tra `m` có phải lớp Linear không, vì các lớp kích hoạt không có trọng số.
-- `nn.init.xavier_normal_`, `nn.init.zeros_`: khởi tạo trọng số theo kiểu Xavier và bias bằng 0. Dấu `_` ở cuối tên nghĩa là sửa thẳng vào tensor.
-
-### So gradient lớp đầu với lớp cuối
-
-```python
-def ti_le_gradient(act):
-    net = make_net(act)
-    x = torch.randn(256, 64)
-    loss = net(x).pow(2).mean()
-    loss.backward()
-    dau, cuoi = net[0].weight.grad, net[-2].weight.grad
-    return (dau.norm() / cuoi.norm()).item()
-
-for act in (nn.Sigmoid, nn.Tanh, nn.ReLU):
-    print(act.__name__, f"{ti_le_gradient(act):.1e}")
-```
-
-Kết quả:
-
-```text
-Sigmoid 4.2e-14
-Tanh 5.9e-01
-ReLU 3.1e-01
-```
-
-- `torch.randn(256, 64)`: 256 mẫu ngẫu nhiên từ Gaussian chuẩn.
-- `.pow(2).mean()`: bình phương rồi lấy trung bình, một loss giả để có cái mà lấy đạo hàm.
-- `net[0]` là lớp Linear đầu, `net[-2]` là lớp Linear cuối (chỉ số âm đếm từ cuối lên, `net[-1]` là lớp kích hoạt).
-- `.norm()`: độ dài của gradient. `.item()` lấy con số ra khỏi tensor.
-- `f"{x:.1e}"`: viết dạng khoa học, `4.2e-14` là $4{,}2 \cdot 10^{-14}$.
-
-Với sigmoid, lớp đầu gần như không nhận được tín hiệu nào để học. Con số của ReLU còn phụ thuộc vào cách khởi tạo trọng số, đó là chủ đề của bài sau.
+Với sigmoid, đạo hàm lớn nhất cũng chỉ $0{,}25$. Nhân 20 số như vậy với nhau thì còn lại gần như bằng 0, nên lớp đầu gần như không nhận được tín hiệu để học. Với ReLU, độ lớn gradient còn phụ thuộc cách khởi tạo trọng số, đó là chủ đề của bài sau.
 
 ## Chọn hàm nào
 
@@ -229,4 +116,3 @@ ReLU và tanh cần cách khởi tạo trọng số khác nhau. Giờ đã biế
 - V. Nair, G. Hinton, *Rectified Linear Units Improve Restricted Boltzmann Machines*, 2010.
 - D. Hendrycks, K. Gimpel, *Gaussian Error Linear Units (GELUs)*, 2016.
 - CS231n, [Neural Networks Part 1](https://cs231n.github.io/neural-networks-1/).
-- Code vẽ hình: `figures/activations_figures.py`.

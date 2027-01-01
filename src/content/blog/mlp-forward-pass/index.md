@@ -8,7 +8,6 @@ tags:
 - neural network
 - forward pass
 - shape
-- pytorch
 lang: vi
 ---
 
@@ -25,6 +24,23 @@ lang: vi
 - $W^{(l)}$, $\mathbf{b}^{(l)}$: trọng số và bias của lớp $l$.
 
 **Khác gì bài trước?** Bài trước viết $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ cho **một** mẫu, với $\mathbf{x}$ là vector cột. Ở đây ta đưa cả $N$ mẫu vào cùng lúc, mỗi mẫu một dòng, nên công thức thành $Z = XW + \mathbf{b}$. Hai ma trận $W$ này là chuyển vị của nhau, còn phép tính thì như nhau.
+
+## Thuật ngữ
+
+**Tensor** là mảng số nhiều chiều, cách gọi chung cho mọi khối số trong mạng. **Shape** là độ dài của từng chiều, số chiều gọi là **rank** (hay `ndim`).
+
+| Số chiều | Tên quen gọi | Ví dụ | Shape |
+|---|---|---|---|
+| 0 | số vô hướng (scalar) | giá trị loss | $()$ |
+| 1 | vector | bias của một lớp | $(128)$ |
+| 2 | ma trận | một batch đã duỗi | $(32, 784)$ |
+| 3 | tensor 3 chiều | một ảnh màu | $(3, 32, 32)$ |
+| 4 | tensor 4 chiều | một batch ảnh màu | $(32, 3, 32, 32)$ |
+
+Trong toán và vật lý, tensor có định nghĩa chặt hơn (gắn với phép biến đổi tọa độ). Trong deep learning chỉ cần hiểu là mảng nhiều chiều.
+
+- **Logit:** điểm số thô ở lớp cuối, trước khi qua softmax hoặc sigmoid. Nó âm dương tùy ý và các điểm của một mẫu không cần cộng lại bằng 1.
+- **Training** là lúc mạng cập nhật trọng số. **Inference** là lúc dùng mạng đã train để dự đoán: chỉ chạy forward pass, không tính gradient.
 
 ## Một lớp fully connected
 
@@ -74,142 +90,6 @@ $$
 
 Neuron ẩn thứ hai bị tắt với mẫu này, nên trọng số $3$ của nó không ảnh hưởng gì tới kết quả.
 
-## Code PyTorch
-
-Đầu tiên tính lại ví dụ tính tay, sau đó theo dõi shape qua từng lớp của mạng lớn. Các đoạn nối tiếp nhau, chạy lần lượt từ trên xuống.
-
-### Thư viện và kiểu dữ liệu
-
-**PyTorch** (`torch`) là thư viện deep learning. Kiểu dữ liệu chính là `Tensor`: mảng số nhiều chiều, chạy được trên GPU và tự tính được đạo hàm. `torch.nn` chứa các lớp dựng sẵn của mạng neural.
-
-```python
-import torch
-from torch import nn
-
-x  = torch.tensor([[1., 2.]])
-W1 = torch.tensor([[1., -1.], [0.5, 1.]])
-b1 = torch.tensor([0., -2.])
-W2 = torch.tensor([[2.], [3.]])
-b2 = torch.tensor([1.])
-```
-
-| Biến | Shape | Là gì |
-|---|---|---|
-| `x` | `(1, 2)` | batch 1 mẫu, 2 đặc trưng. Để ý hai cặp ngoặc |
-| `W1`, `b1` | `(2, 2)`, `(2,)` | trọng số, bias lớp 1 |
-| `W2`, `b2` | `(2, 1)`, `(1,)` | trọng số, bias lớp 2 |
-
-### Forward bằng tay
-
-```python
-z1 = x @ W1 + b1
-a1 = z1.clamp(min=0)
-y = a1 @ W2 + b2
-print("z1 =", z1.tolist())
-print("a1 =", a1.tolist())
-print("y  =", y.item())
-```
-
-Kết quả:
-
-```text
-z1 = [[2.0, -1.0]]
-a1 = [[2.0, 0.0]]
-y  = 5.0
-```
-
-- `x @ W1`: nhân ma trận, `(1, 2)` nhân `(2, 2)` ra `(1, 2)`.
-- `+ b1`: `b1` có shape `(2,)`, PyTorch tự cộng nó vào từng dòng (broadcasting).
-- `.clamp(min=0)`: số nào nhỏ hơn 0 thì nâng lên 0, chính là ReLU.
-- `.item()`: lấy con số ra khỏi tensor chỉ có một phần tử.
-
-### Xây mạng bằng `nn.Sequential`
-
-```python
-model = nn.Sequential(
-    nn.Flatten(),
-    nn.Linear(784, 128), nn.ReLU(),
-    nn.Linear(128, 64), nn.ReLU(),
-    nn.Linear(64, 10),
-)
-```
-
-- `nn.Sequential(...)`: xếp các lớp nối tiếp nhau.
-- `nn.Flatten()`: giữ nguyên chiều đầu (batch), duỗi các chiều còn lại thành một.
-- `nn.Linear(vào, ra)`: lớp fully connected. Số `ra` của lớp trước phải bằng số `vào` của lớp sau.
-- Lớp cuối ra 10 logit, không có softmax.
-
-### Theo dõi shape qua từng lớp
-
-```python
-out = torch.randn(32, 1, 28, 28)
-print("Input  ", tuple(out.shape))
-for layer in model:
-    out = layer(out)
-    print(type(layer).__name__, tuple(out.shape))
-```
-
-Kết quả:
-
-```text
-Input   (32, 1, 28, 28)
-Flatten (32, 784)
-Linear (32, 128)
-ReLU (32, 128)
-Linear (32, 64)
-ReLU (32, 64)
-Linear (32, 10)
-```
-
-- `torch.randn(32, 1, 28, 28)`: tensor số ngẫu nhiên từ Gaussian chuẩn, đóng vai batch 32 ảnh xám (1 kênh) cỡ $28 \times 28$.
-- `for layer in model`: duyệt từng lớp trong `Sequential`. Gọi `layer(out)` là chạy forward riêng lớp đó.
-- `type(layer).__name__`: tên loại của lớp, dạng chuỗi.
-- `tuple(...)`: chỉ để in shape cho gọn, không có gì đặc biệt.
-
-### Đếm tham số
-
-```python
-for ten, p in model.named_parameters():
-    print(ten, tuple(p.shape), p.numel())
-print("tổng:", sum(p.numel() for p in model.parameters()))
-```
-
-Kết quả:
-
-```text
-1.weight (128, 784) 100352
-1.bias (128,) 128
-3.weight (64, 128) 8192
-3.bias (64,) 64
-5.weight (10, 64) 640
-5.bias (10,) 10
-tổng: 109386
-```
-
-- `model.named_parameters()`: duyệt mọi trọng số kèm tên. Số ở đầu tên là vị trí của lớp trong `Sequential`: `1.weight` là trọng số của lớp Linear đầu tiên.
-- `p.numel()`: số phần tử của tensor (number of elements).
-- `sum(... for p in ...)`: cộng dồn qua từng `p`.
-
-Để ý `1.weight` có shape `(128, 784)`, tức là $(H, D)$, **ngược** với $W$ shape $(D, H)$ trong công thức. PyTorch lưu bản chuyển vị và tính $XW^\top + \mathbf{b}$, kết quả không khác gì.
-
-### Loss là một con số
-
-```python
-labels = torch.randint(0, 10, (32,))
-loss = nn.functional.cross_entropy(out, labels)
-print("labels:", tuple(labels.shape), labels.dtype, "| loss:", tuple(loss.shape))
-```
-
-Kết quả:
-
-```text
-labels: (32,) torch.int64 | loss: ()
-```
-
-- `torch.randint(0, 10, (32,))`: 32 số nguyên ngẫu nhiên từ 0 tới 9 (không lấy 10), làm nhãn giả. Kiểu là `int64`, đúng kiểu mà cross-entropy cần cho nhãn.
-- `nn.functional`: các hàm tính thẳng, không cần tạo lớp trước.
-- Shape `()` nghĩa là tensor 0 chiều, chứa đúng một số.
-
 ## Lỗi shape hay gặp
 
 | Thông báo | Nguyên nhân thường gặp |
@@ -232,4 +112,3 @@ Bước $\phi$ mới chỉ được nhắc qua. Bài sau so các hàm kích ho�
 ## Tham khảo
 
 - Tài liệu PyTorch: `torch.nn.Linear`, `torch.nn.Flatten`.
-- Code vẽ hình: `figures/forward_figures.py`.

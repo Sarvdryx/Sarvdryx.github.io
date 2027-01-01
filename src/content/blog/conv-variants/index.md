@@ -12,7 +12,6 @@ tags:
 - depthwise convolution
 - dilated convolution
 - transposed convolution
-- pytorch
 lang: vi
 ---
 
@@ -49,34 +48,6 @@ Ví dụ ảnh $32 \times 32 \times 3$ qua 10 nhân lọc $5 \times 5$, stride 1
 - Phép nhân cộng: $750 \cdot 32 \cdot 32 = 768\,000$.
 
 Số trọng số cho biết mạng tốn bao nhiêu bộ nhớ để lưu, số phép nhân cộng cho biết khối lượng tính toán. Lớp này ít trọng số nhưng vẫn cần nhiều phép tính, vì nhân lọc phải trượt qua 1024 vị trí.
-
-**Hàm dùng chung cho các đoạn code bên dưới.** `torch.nn` chứa các lớp mạng. Ảnh trong PyTorch có dạng `(N, C, H, W)`: số ảnh, số kênh, chiều cao, chiều rộng.
-
-```python
-import torch
-from torch import nn
-import torch.nn.functional as F
-
-def cost(layer, x):
-    weights = sum(p.numel() for p in layer.parameters())
-    out = layer(x)
-    macs = weights * out.shape[2] * out.shape[3]
-    return tuple(out.shape), weights, macs
-
-x = torch.zeros(1, 3, 32, 32)
-print(cost(nn.Conv2d(3, 10, kernel_size=5, padding=2, bias=False), x))
-```
-
-Kết quả:
-
-```text
-((1, 10, 32, 32), 750, 768000)
-```
-
-- `nn.Conv2d(3, 10, kernel_size=5, padding=2, bias=False)`: 3 kênh vào, 10 kênh ra, nhân lọc $5 \times 5$, không có bias.
-- `p.numel()`: số phần tử của một tensor tham số.
-- `out.shape[2]`, `out.shape[3]`: chiều cao và chiều rộng của đầu ra.
-- `torch.nn.functional` (viết tắt `F`) chứa các phép tính dạng hàm, ta tự đưa trọng số vào. Các phần sau dùng nó để kiểm tra ví dụ tính tay.
 
 ## Convolution 1x1
 
@@ -117,32 +88,6 @@ Kích thước ra như nhau, nhưng cách hai cần ít hơn khoảng 10 lần, 
 
 Bạn sẽ gặp cách làm này ở Inception (bài VGG và Inception) và ở các phiên bản sâu của ResNet.
 
-**Kiểm chứng bằng PyTorch.**
-
-```python
-pixel = torch.tensor([2., 1., 3.]).reshape(1, 3, 1, 1)
-filters = torch.tensor([[1., 0., 1.], [-1., 2., 0.]]).reshape(2, 3, 1, 1)
-print("ví dụ tính tay:", F.conv2d(pixel, filters).flatten().tolist())
-
-x = torch.zeros(1, 192, 28, 28)
-direct = nn.Conv2d(192, 32, 5, padding=2, bias=False)
-bottleneck = nn.Sequential(nn.Conv2d(192, 16, 1, bias=False), nn.ReLU(),
-                           nn.Conv2d(16, 32, 5, padding=2, bias=False))
-print("trực tiếp:  ", cost(direct, x))
-print("có conv 1x1:", cost(bottleneck, x))
-```
-
-Kết quả:
-
-```text
-ví dụ tính tay: [5.0, 0.0]
-trực tiếp:   ((1, 32, 28, 28), 153600, 120422400)
-có conv 1x1: ((1, 32, 28, 28), 15872, 12443648)
-```
-
-- `F.conv2d(input, weight)`: tích chập với trọng số cho trước. `weight` có dạng `(số nhân lọc, số kênh mỗi nhân lọc, cao, rộng)`.
-- `nn.Sequential(...)`: chạy các lớp lần lượt. Hàm `cost` dùng được cho cả khối này vì mọi lớp đều giữ cỡ $28 \times 28$.
-
 ## Grouped convolution
 
 ### Định nghĩa
@@ -180,35 +125,6 @@ Cái giá là **các nhóm không trao đổi thông tin**. Kênh ra của nhóm
 - Chia 2 nhóm: $5 \cdot 5 \cdot 48 \cdot 256 = 307\,200$ trọng số.
 
 Bạn sẽ gặp mạng này ở bài LeNet-5 và AlexNet. Về sau, ResNeXt dùng 32 nhóm với mục đích khác là tăng độ chính xác mà không tăng chi phí, xem bài ResNeXt, DenseNet và SE-Net.
-
-**Kiểm chứng bằng PyTorch.** Tham số `groups` là số nhóm. Đoạn dưới đổi riêng kênh vào thứ 4 rồi xem kênh ra nào thay đổi.
-
-```python
-print("AlexNet, 1 nhóm:", nn.Conv2d(96, 256, 5, bias=False).weight.numel())
-print("AlexNet, 2 nhóm:", nn.Conv2d(96, 256, 5, groups=2, bias=False).weight.numel())
-
-torch.manual_seed(0)
-x = torch.randn(1, 4, 8, 8)
-x2 = x.clone()
-x2[:, 3] += 1                                   # chỉ đổi kênh vào thứ 4
-for g in (1, 2):
-    conv = nn.Conv2d(4, 4, 3, groups=g, bias=False)
-    changed = (conv(x) - conv(x2)).abs().amax(dim=(0, 2, 3)) > 1e-4
-    print(f"groups={g}: weight {tuple(conv.weight.shape)}, kênh ra thay đổi: {changed.tolist()}")
-```
-
-Kết quả:
-
-```text
-AlexNet, 1 nhóm: 614400
-AlexNet, 2 nhóm: 307200
-groups=1: weight (4, 4, 3, 3), kênh ra thay đổi: [True, True, True, True]
-groups=2: weight (4, 2, 3, 3), kênh ra thay đổi: [False, False, True, True]
-```
-
-- `x2[:, 3] += 1`: cộng 1 vào mọi pixel của kênh có chỉ số 3, tức là kênh thứ 4.
-- `amax(dim=(0, 2, 3))`: lấy giá trị lớn nhất theo mọi chiều trừ chiều kênh, còn lại một số cho mỗi kênh.
-- Với `groups=2`, số thứ hai của `weight.shape` là 2 chứ không phải 4: mỗi nhân lọc chỉ dày 2 kênh.
 
 ## Depthwise và depthwise separable convolution
 
@@ -268,37 +184,6 @@ Hai lớp này không tương đương với một conv thường. Trong conv th
 
 Tổng hai bước chỉ bằng khoảng 12% conv thường. Gần như toàn bộ chi phí còn lại nằm ở bước pointwise. Bạn sẽ gặp lại khối này ở bài MobileNet và EfficientNet.
 
-**Kiểm chứng bằng PyTorch.**
-
-```python
-patch = torch.tensor([[[1., 2.], [3., 4.]], [[0., 1.], [2., 1.]]])[None]              # (1, 2, 2, 2)
-dw_filters = torch.tensor([[[[1., 0.], [0., 1.]]], [[[1., 1.], [1., 1.]]]])           # (2, 1, 2, 2)
-pw_filters = torch.tensor([[1., -1.], [2., 1.]]).reshape(2, 2, 1, 1)
-h = F.conv2d(patch, dw_filters, groups=2)
-print("depthwise:", h.flatten().tolist(), "| pointwise:", F.conv2d(h, pw_filters).flatten().tolist())
-
-x = torch.zeros(1, 64, 28, 28)
-standard = nn.Conv2d(64, 128, 3, padding=1, bias=False)
-separable = nn.Sequential(nn.Conv2d(64, 64, 3, padding=1, groups=64, bias=False),     # depthwise
-                          nn.Conv2d(64, 128, 1, bias=False))                          # pointwise
-a, b = cost(standard, x), cost(separable, x)
-print("thường:   ", a)
-print("separable:", b)
-print(f"tỉ số: {b[1] / a[1]:.4f} | công thức: {1 / 128 + 1 / 9:.4f}")
-```
-
-Kết quả:
-
-```text
-depthwise: [5.0, 4.0] | pointwise: [1.0, 14.0]
-thường:    ((1, 128, 28, 28), 73728, 57802752)
-separable: ((1, 128, 28, 28), 8768, 6874112)
-tỉ số: 0.1189 | công thức: 0.1189
-```
-
-- PyTorch không có lớp depthwise riêng. Ta dùng `nn.Conv2d` với `groups` bằng số kênh vào.
-- `[None]`: thêm chiều `N` ở đầu.
-
 ## Dilated convolution
 
 ### Định nghĩa
@@ -323,15 +208,30 @@ $$
 
 Muốn giữ nguyên kích thước khi $S = 1$ thì chọn $P = d(F-1)/2$. Với $F = 3$, ta có $P = d$. Số trọng số vẫn là $F \cdot F \cdot D_{in} \cdot K$.
 
+**Nhân lọc "rỗng" thì nó đang nhìn gì?** Một ô đầu ra của lớp này đọc **đúng 9 pixel** (với $3 \times 3$), các ô xen giữa nó không hề đọc. "Nhìn rộng hơn" nghĩa là 9 điểm đó trải ra xa hơn, giống lấy mẫu thưa trên một vùng lớn. Các pixel bị nhảy qua không mất hẳn, vì hai lý do:
+
+- Ô đầu ra bên cạnh dùng cùng nhân lọc nhưng dịch 1 pixel, nên nó đọc đúng những pixel mà ô này bỏ.
+- Đầu vào của lớp giãn thường là feature map của các lớp conv trước, trong đó mỗi giá trị đã tóm tắt một vùng lân cận. Nếu vùng mà mỗi giá trị tóm tắt rộng cỡ $d$ trở lên, đọc thưa 9 giá trị này vẫn phủ được phần ở giữa. Nếu hẹp hơn thì vẫn hở, xem [hiện tượng gridding](#tác-dụng-3) bên dưới.
+
 **Ví dụ tính tay.** Trường hợp một chiều: $x = (1, 0, 2, 3, 1, 4, 2)$, nhân lọc $w = (1, 2, 1)$, $d = 2$, không padding. Vùng phủ là 5, nên đầu ra có $7 - 5 + 1 = 3$ số:
 
 - $x_0 + 2x_2 + x_4 = 1 + 4 + 1 = 6$
 - $x_1 + 2x_3 + x_5 = 0 + 6 + 4 = 10$
 - $x_2 + 2x_4 + x_6 = 2 + 2 + 2 = 6$
 
+![Ba ô đầu ra của ví dụ trên. Mỗi dòng tô ba ô đầu vào được đọc, cách nhau 2, cùng trọng số 1, 2, 1. Ô trắng bị bỏ qua.](figures/conv-dilation-1d.png)
+
 ### Tác dụng
 
-**Tăng receptive field mà không thêm trọng số và không giảm kích thước feature map.** Khi xếp nhiều lớp có stride 1, mỗi lớp cộng thêm $d(F-1)$ vào receptive field. So sánh ba lớp $3 \times 3$:
+**Tăng receptive field mà không thêm trọng số và không giảm kích thước feature map.**
+
+**Receptive field của cả mạng là gì?** Vùng mà một nhân lọc nhìn thấy trực tiếp chỉ là receptive field **của một lớp**. Khi xếp nhiều lớp, ta hỏi xa hơn: một ô ở lớp cuối chịu ảnh hưởng của bao nhiêu pixel trên **ảnh gốc**? Nhân lọc của lớp 2 không đọc ảnh mà đọc đầu ra của lớp 1, mỗi giá trị đó lại đã nhìn một vùng của ảnh. Gộp các vùng này lại thì được vùng rộng hơn.
+
+Với stride 1, ô ngoài cùng bên trái và bên phải mà một lớp đọc cách nhau $d(F-1)$. Vì vậy **mỗi lớp thêm vào làm receptive field rộng thêm đúng $d(F-1)$ pixel**. Bắt đầu từ 1 pixel, ba lớp có $F = 3$ và $d = 1, 2, 4$ cho: $1 \to 1 + 2 = 3 \to 3 + 4 = 7 \to 7 + 8 = 15$.
+
+![Receptive field lớn dần qua ba lớp một chiều có d = 1, 2, 4. Từ một ô ở trên cùng lần ngược xuống đầu vào, vùng ảnh hưởng là 15 ô.](figures/conv-receptive-field.png)
+
+So sánh ba lớp $3 \times 3$:
 
 | Độ giãn của ba lớp | Receptive field |
 |---|---|
@@ -348,40 +248,21 @@ Cách khắc phục là dùng độ giãn khác nhau giữa các lớp, ví dụ
 
 ### Ví dụ áp dụng
 
-**Semantic segmentation** là bài toán gán một nhãn lớp cho từng pixel của ảnh, ví dụ pixel này là đường, pixel kia là xe. Bài toán này cần hai thứ cùng lúc:
+**Semantic segmentation** là bài toán gán một nhãn lớp cho từng pixel: pixel này là đường, pixel kia là người. Nó cần hai thứ cùng lúc mà thường chống nhau:
 
-- Receptive field rộng, để biết một mảng xám là mặt đường hay bức tường.
-- Feature map đủ lớn, để vẽ đúng ranh giới của vật.
+- **Nhìn rộng**, để biết một mảng xám là mặt đường hay bức tường.
+- **Giữ chi tiết**, để vẽ đúng đường viền của vật.
 
-Mạng phân loại thường thu nhỏ ảnh 32 lần: ảnh $512 \times 512$ chỉ còn feature map $16 \times 16$. DeepLabv3 là một mạng segmentation năm 2017. Nó bỏ lần thu nhỏ cuối cùng để feature map còn $32 \times 32$, và dùng dilated convolution trong các lớp sau đó để receptive field không bị hẹp lại.
+Mạng phân loại thường thu nhỏ ảnh 32 lần để nhìn rộng. Ảnh $512 \times 512$ chỉ còn feature map $16 \times 16$, mỗi ô đại diện cho một khối $32 \times 32$ pixel, nên một cột đèn rộng 10 pixel gần như biến mất.
 
-Ở cuối mạng, DeepLabv3 chạy song song ba lớp $3 \times 3$ với $d = 6, 12, 18$, cùng một nhánh conv $1 \times 1$ và một nhánh lấy trung bình cả ảnh. Vùng phủ của ba lớp $3 \times 3$ là 13, 25 và 37, nên mạng nhận ra được cả vật nhỏ lẫn vật lớn.
+**DeepLabv3** (2017) giải quyết bằng dilated convolution:
 
-**Kiểm chứng bằng PyTorch.**
+![Sơ đồ rút gọn của DeepLabv3. Backbone chỉ thu nhỏ 16 lần, năm nhánh song song nhìn ở các cỡ khác nhau, rồi gộp lại và phóng to về cỡ ảnh.](figures/conv-deeplab.png)
 
-```python
-x = torch.tensor([1., 0., 2., 3., 1., 4., 2.]).reshape(1, 1, 7)
-w = torch.tensor([1., 2., 1.]).reshape(1, 1, 3)
-print("ví dụ tính tay:", F.conv1d(x, w, dilation=2).flatten().tolist())
-
-x = torch.zeros(1, 256, 32, 32)
-for d in (1, 6, 12, 18):
-    conv = nn.Conv2d(256, 256, 3, padding=d, dilation=d, bias=False)
-    print(f"d={d:2d}: vùng phủ {d * 2 + 1:2d}, ra {tuple(conv(x).shape)}, trọng số {conv.weight.numel()}")
-```
-
-Kết quả:
-
-```text
-ví dụ tính tay: [6.0, 10.0, 6.0]
-d= 1: vùng phủ  3, ra (1, 256, 32, 32), trọng số 589824
-d= 6: vùng phủ 13, ra (1, 256, 32, 32), trọng số 589824
-d=12: vùng phủ 25, ra (1, 256, 32, 32), trọng số 589824
-d=18: vùng phủ 37, ra (1, 256, 32, 32), trọng số 589824
-```
-
-- `F.conv1d`: tích chập một chiều, đầu vào có dạng `(N, C, độ dài)`.
-- `padding=d, dilation=d`: với nhân lọc $3 \times 3$, padding bằng độ giãn thì giữ nguyên kích thước.
+1. **Backbone** (phần mạng trích đặc trưng, ở đây là ResNet) bỏ lần thu nhỏ cuối, nên ảnh chỉ nhỏ đi 16 lần và feature map là $32 \times 32$. Các conv sau chỗ đó được giãn ra để receptive field không bị hẹp lại.
+2. **Năm nhánh song song** cùng đọc feature map này: một conv $1 \times 1$, ba conv $3 \times 3$ với $d = 6, 12, 18$, và một nhánh lấy trung bình cả ảnh. Ba conv giãn có vùng phủ 13, 25 và 37 ô, tức là cùng một vị trí được xét ở ba cỡ vật khác nhau.
+3. **Gộp** năm kết quả theo chiều kênh, dùng conv $1 \times 1$ trộn lại và cho ra điểm số của từng lớp tại mỗi ô.
+4. **Phóng to** bằng nội suy về $512 \times 512$.
 
 ## Transposed convolution
 
@@ -410,13 +291,21 @@ Ví dụ hình 6: $(2-1) \cdot 1 + 2 = 3$. Với stride 2: $(2 - 1) \cdot 2 + 2 
 
 **Số trọng số** vẫn là $F \cdot F \cdot D_{in} \cdot K$. Phép nhân cộng thì tính theo kích thước **đầu vào**, vì mỗi trọng số được dùng một lần cho mỗi vị trí vào: trọng số $\times H_{in} \times W_{in}$.
 
-**Tên gọi "transposed".** Conv có thể viết thành phép nhân ma trận $y = Cx$. Ví dụ nhân lọc một chiều $(a, b)$ trượt trên 3 số cho ra 2 số:
+**Tên gọi "transposed".** Lấy đúng nhân lọc $A$ ở trên, nhưng làm **conv thường** (stride 1) trên đầu vào $3 \times 3$. Duỗi đầu vào thành 9 số $x_0, \dots, x_8$ (đọc từng hàng) và đầu ra $2 \times 2$ thành 4 số. Cả phép conv trở thành một phép nhân ma trận $y = Cx$:
 
 $$
-C = \begin{bmatrix} a & b & 0 \\ 0 & a & b \end{bmatrix}, \qquad C^T = \begin{bmatrix} a & 0 \\ b & a \\ 0 & b \end{bmatrix}.
+C = \begin{bmatrix} 0 & 1 & 0 & 2 & 3 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 2 & 3 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 1 & 0 & 2 & 3 & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 & 0 & 2 & 3 \end{bmatrix}.
 $$
 
-$C$ biến 3 số thành 2 số. Ma trận chuyển vị $C^T$ biến 2 số thành 3 số, và đó chính là transposed convolution: cột đầu là vùng do số thứ nhất tạo ra, cột sau là vùng do số thứ hai tạo ra.
+Mỗi hàng của $C$ là một vị trí đặt nhân lọc: bốn số $0, 1, 2, 3$ của $A$ nằm đúng ở bốn pixel mà nó đang phủ. Vậy $C$ có cỡ $4 \times 9$, biến 9 số thành 4 số.
+
+Chuyển vị $C^T$ có cỡ $9 \times 4$, nên biến 4 số thành 9 số. Cho nó nhân với đầu vào của hình 6, duỗi thành $(0, 1, 2, 3)$. Kết quả là tổng bốn hàng của $C$, mỗi hàng nhân với một số vào:
+
+$$
+C^T \begin{bmatrix} 0 \\ 1 \\ 2 \\ 3 \end{bmatrix} = (0,\ 0,\ 1,\ 0,\ 4,\ 6,\ 4,\ 12,\ 9).
+$$
+
+Xếp 9 số này lại thành $3 \times 3$ thì được đúng kết quả "stride 1" ở trên. Tức là "mỗi số vào rải nhân lọc ra rồi cộng chỗ chồng" chính là phép nhân với $C^T$, ma trận chuyển vị của conv. Tên gọi từ đó mà ra.
 
 ### Tác dụng
 
@@ -447,49 +336,9 @@ U-Net phóng to bốn lần. Mỗi lần dùng một transposed convolution $2 \
 
 Lớp cuối của U-Net là một conv $1 \times 1$, đổi 64 kênh thành số lớp cần phân loại cho từng pixel. U-Net sẽ được nói kỹ ở phần segmentation.
 
-**Kiểm chứng bằng PyTorch.**
+**Transposed convolution không phải phép nghịch đảo của conv.** Nó trả lại đúng kích thước cũ, không trả lại giá trị cũ.
 
-```python
-a = torch.tensor([[0., 1.], [2., 3.]]).reshape(1, 1, 2, 2)
-print("stride 1:", F.conv_transpose2d(a, a, stride=1)[0, 0].tolist())
-print("stride 2:", F.conv_transpose2d(a, a, stride=2)[0, 0].tolist())
-
-x = torch.zeros(1, 1024, 28, 28)
-up = nn.ConvTranspose2d(1024, 512, kernel_size=2, stride=2, bias=False)
-print("U-Net:", tuple(up(x).shape), up.weight.numel())
-```
-
-Kết quả:
-
-```text
-stride 1: [[0.0, 0.0, 1.0], [0.0, 4.0, 6.0], [4.0, 12.0, 9.0]]
-stride 2: [[0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 2.0, 3.0], [0.0, 2.0, 0.0, 3.0], [4.0, 6.0, 6.0, 9.0]]
-U-Net: (1, 512, 56, 56) 2097152
-```
-
-- `F.conv_transpose2d(input, weight)`: ở đây `a` vừa là đầu vào vừa là nhân lọc, giống hình 6.
-- `nn.ConvTranspose2d(1024, 512, ...)`: 1024 kênh vào, 512 kênh ra, cùng thứ tự với `nn.Conv2d`.
-
-**Transposed convolution không phải phép nghịch đảo của conv.** Nó trả lại đúng kích thước cũ, không trả lại giá trị cũ. Đoạn dưới cho ma trận $3 \times 3$ qua conv, rồi qua transposed convolution với cùng nhân lọc:
-
-```python
-x = torch.arange(9.).reshape(1, 1, 3, 3)
-y = F.conv2d(x, a)
-back = F.conv_transpose2d(y, a)
-print("ban đầu:", x[0, 0].tolist())
-print("sau conv:", y[0, 0].tolist())
-print("quay lại:", back[0, 0].tolist())
-```
-
-Kết quả:
-
-```text
-ban đầu: [[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]]
-sau conv: [[19.0, 25.0], [37.0, 43.0]]
-quay lại: [[0.0, 19.0, 25.0], [38.0, 144.0, 118.0], [74.0, 197.0, 129.0]]
-```
-
-Conv nén 9 số thành 4 số nên thông tin đã mất, không phép nào lấy lại đủ được. Vì vậy tên "deconvolution" trong một số tài liệu dễ gây hiểu sai.
+Ví dụ conv $2 \times 2$ trên đầu vào $3 \times 3$ nén 9 số thành 4 số nên thông tin đã mất, không phép nào lấy lại đủ được. Vì vậy tên "deconvolution" trong một số tài liệu dễ gây hiểu sai.
 
 ## Bảng tổng hợp
 
@@ -532,4 +381,3 @@ Các lựa chọn này dùng chung được. Ví dụ một lớp có thể vừ
 - O. Ronneberger, P. Fischer, T. Brox, [*U-Net: Convolutional Networks for Biomedical Image Segmentation*](https://arxiv.org/abs/1505.04597), 2015.
 - A. Odena, V. Dumoulin, C. Olah, [*Deconvolution and Checkerboard Artifacts*](https://distill.pub/2016/deconv-checkerboard/), Distill, 2016.
 - Hình 1 và hình 6: A. Zhang và cộng sự, [*Dive into Deep Learning*](https://d2l.ai), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã đổi sang PNG và chỉnh lề.
-- Code vẽ các hình còn lại: `figures/conv_variants_figures.py`.

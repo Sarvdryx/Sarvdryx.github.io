@@ -8,7 +8,6 @@ tags:
 - neural network
 - perceptron
 - XOR
-- pytorch
 lang: vi
 ---
 
@@ -123,141 +122,18 @@ Bất cập của perceptron là không thể biểu diễn mối quan hệ phi 
 
 Không chỉ nhìn hình, ta chứng minh được bằng vài dòng. Giả sử có $w_1, w_2, b$ thỏa XOR:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 (0,0) \to 0 &: \quad b < 0 & (1) \\
 (0,1) \to 1 &: \quad w_2 + b \ge 0 & (2) \\
 (1,0) \to 1 &: \quad w_1 + b \ge 0 & (3) \\
 (1,1) \to 0 &: \quad w_1 + w_2 + b < 0 & (4)
-\end{aligned}$$
+\end{aligned}
+$$
 
 Cộng (2) và (3) được $w_1 + w_2 + 2b \ge 0$, suy ra $w_1 + w_2 + b \ge -b > 0$ theo (1). Điều này mâu thuẫn với (4). Vậy **không tồn tại** đường thẳng nào phân định XOR một cách hoàn hảo.
 
 **Lối ra:** một perceptron là một đường thẳng, vậy ta dùng nhiều perceptron rồi ghép các đường lại. Đó chính là neural network ở bài sau.
-
-## Code PyTorch
-
-Các đoạn dưới đây nối tiếp nhau, chạy lần lượt từ trên xuống.
-
-### Thư viện và kiểu dữ liệu
-
-**PyTorch** (khi nạp thì gọi là `torch`) là thư viện deep learning dùng cho cả cụm bài này. Kiểu dữ liệu trung tâm là `Tensor`: mảng số nhiều chiều, giống `ndarray` của NumPy nhưng có thêm hai khả năng là chạy được trên GPU và tự tính đạo hàm. Bài này chưa cần tới hai khả năng đó, chỉ dùng tensor như mảng số.
-
-```python
-import torch
-
-X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
-print("shape:", X.shape, "| kiểu phần tử:", X.dtype)
-```
-
-Kết quả:
-
-```text
-shape: torch.Size([4, 2]) | kiểu phần tử: torch.float32
-```
-
-- `torch.tensor([...])`: đổi list của Python thành tensor. Mỗi ngoặc trong là một dòng, ở đây là một mẫu $(x_1, x_2)$.
-- `.shape`: kích thước, 4 mẫu và 2 đặc trưng.
-- `.dtype`: kiểu phần tử. PyTorch mặc định dùng `float32` cho số thực (NumPy là `float64`).
-
-| Biến | Shape | Là gì |
-|---|---|---|
-| `X` | `(4, 2)` | bốn input của toán tử logic |
-| `y` | `(4,)` | bốn đáp án, 0 hoặc 1 |
-| `w` | `(2,)` | trọng số |
-| `b` | `()` | bias, tensor chứa đúng một số |
-
-### Perceptron mô phỏng AND
-
-```python
-def perceptron(X, w, b):
-    z = X @ w + b
-    return (z >= 0).float()
-
-w = torch.tensor([1., 1.])
-b = torch.tensor(-1.5)
-print("z  =", (X @ w + b).tolist())
-print("AND:", perceptron(X, w, b).tolist())
-```
-
-Kết quả:
-
-```text
-z  = [-1.5, -0.5, -0.5, 0.5]
-AND: [0.0, 0.0, 0.0, 1.0]
-```
-
-- `X @ w`: ma trận `(4, 2)` nhân vector `(2,)` ra `(4,)`, tức là tổng trọng số của cả bốn mẫu cùng lúc.
-- `z >= 0`: hàm step, ra `True`/`False`. `.float()` đổi thành 1.0/0.0.
-- `.tolist()`: đổi về list của Python để in cho gọn.
-
-### Cập nhật trọng số từ một mẫu
-
-```python
-w, b, lr = torch.zeros(2), torch.tensor(0.), 1.0
-xi, yi = X[1], torch.tensor(0.)          # mẫu (0, 1), đáp án của AND là 0
-
-pred = perceptron(xi, w, b)
-w += lr * (yi - pred) * xi
-b += lr * (yi - pred)
-print("dự đoán:", pred.item(), "| w mới:", w, "| b mới:", b)
-```
-
-Kết quả:
-
-```text
-dự đoán: 1.0 | w mới: tensor([ 0., -1.]) | b mới: tensor(-1.)
-```
-
-- `torch.zeros(2)`: vector 2 số 0.
-- `X[1]`: dòng thứ hai của `X` (đếm từ 0).
-- `w += ...`: cộng thêm vào `w` hiện tại. Ở đây đoán 1 trong khi đáp án là 0, nên `yi - pred = -1` và `w` bị trừ đi `xi`.
-- `.item()`: lấy con số ra khỏi tensor chỉ có một phần tử.
-
-### Lặp lại cho tới khi không còn sai
-
-Gói đúng các dòng trên vào hai vòng lặp:
-
-```python
-def train_perceptron(X, y, lr=1.0, max_epochs=1000):
-    w, b = torch.zeros(X.shape[1]), torch.tensor(0.)
-    for epoch in range(1, max_epochs + 1):
-        errors = 0
-        for xi, yi in zip(X, y):
-            pred = perceptron(xi, w, b)
-            w += lr * (yi - pred) * xi
-            b += lr * (yi - pred)
-            errors += int(pred != yi)
-        if errors == 0:                  # một vòng không sai mẫu nào là xong
-            return w, b, epoch
-    return w, b, None                    # hết số vòng mà vẫn còn sai
-```
-
-- `lr=1.0`: giá trị mặc định, khi gọi hàm không ghi thì lấy số này.
-- **epoch**: một lượt đi qua hết toàn bộ dữ liệu.
-- `zip(X, y)`: ghép từng dòng của `X` với đáp án tương ứng trong `y`.
-- `int(pred != yi)`: 1 nếu đoán sai, 0 nếu đúng.
-
-### Thử trên AND, OR và XOR
-
-```python
-gates = {"AND": [0., 0., 0., 1.], "OR": [0., 1., 1., 1.], "XOR": [0., 1., 1., 0.]}
-
-for name, y in gates.items():
-    w, b, epoch = train_perceptron(X, torch.tensor(y))
-    print(name, "dự đoán", perceptron(X, w, b).tolist(), "| số epoch:", epoch)
-```
-
-Kết quả:
-
-```text
-AND dự đoán [0.0, 0.0, 0.0, 1.0] | số epoch: 6
-OR dự đoán [0.0, 1.0, 1.0, 1.0] | số epoch: 4
-XOR dự đoán [1.0, 1.0, 0.0, 0.0] | số epoch: None
-```
-
-- `{tên: giá trị}`: kiểu `dict` của Python. `.items()` duyệt lần lượt từng cặp tên và giá trị.
-
-AND và OR xong sau vài epoch. XOR in ra `None`, tức là chạy hết 1000 epoch mà **vẫn không hội tụ**, đúng như phần chứng minh.
 
 ## Dễ nhầm
 
@@ -275,4 +151,3 @@ Neural network: nối nhiều perceptron thành nhiều lớp và giải quyết
 - F. Rosenblatt, *The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain*, 1958.
 - M. Minsky, S. Papert, *Perceptrons*, 1969.
 - Slide Cơ sở trí tuệ nhân tạo, bài 12 (Artificial Neural Networks), HCMUS.
-- Code vẽ hình: `figures/perceptron_figures.py`.

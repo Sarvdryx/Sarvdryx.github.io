@@ -9,7 +9,6 @@ tags:
 - ResNeXt
 - DenseNet
 - SE-Net
-- pytorch
 lang: vi
 ---
 
@@ -144,91 +143,6 @@ Thêm nhánh giảm được 1,6 điểm phần trăm, còn thêm lớp chỉ gi
 - Số phép nhân cộng bằng nhau không có nghĩa là chạy nhanh bằng nhau. Grouped convolution thường chậm hơn trên GPU, vì tận dụng phần cứng kém hơn.
 - Các nhóm không trao đổi thông tin trong lớp $3 \times 3$, phải chờ tới lớp $1 \times 1$.
 
-### Code
-
-**Grouped convolution.** Kiểm tra lại ví dụ 12 kênh ở hình 1: đếm trọng số, rồi chỉ bật kênh vào số 1 để xem những kênh ra nào thay đổi.
-
-```python
-import torch
-from torch import nn
-
-x = torch.zeros(1, 12, 5, 5)
-x[:, 0] = 1                                                         # chỉ kênh đầu tiên khác 0
-for g in (1, 3):
-    conv = nn.Conv2d(12, 12, kernel_size=3, padding=1, groups=g, bias=False)
-    changed = [c + 1 for c in range(12) if conv(x)[0, c].abs().sum() > 0]
-    print(f"groups={g}: {conv.weight.numel()} trọng số, kênh ra bị ảnh hưởng: {changed}")
-```
-
-Kết quả:
-
-```text
-groups=1: 1296 trọng số, kênh ra bị ảnh hưởng: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-groups=3: 432 trọng số, kênh ra bị ảnh hưởng: [1, 2, 3, 4]
-```
-
-- `groups=g`: số nhóm. `groups=1` là tích chập thường. Số kênh vào và số kênh ra đều phải chia hết cho `groups`.
-- `bias=False`: bỏ bias, để kênh ra bằng đúng 0 khi mọi kênh vào của nó bằng 0.
-- `conv(x)[0, c]`: feature map của kênh thứ `c` trong ảnh đầu tiên.
-
-**Khối ResNeXt.**
-
-```python
-def conv_bn(c_in, c_out, k, stride=1, groups=1):
-    return nn.Sequential(nn.Conv2d(c_in, c_out, k, stride, padding=k // 2, groups=groups, bias=False),
-                         nn.BatchNorm2d(c_out))
-
-class ResNeXtBlock(nn.Module):
-    def __init__(self, c_in, c_out, stride=1, groups=32, extra=None):
-        super().__init__()
-        c = c_out // 2
-        self.f = nn.Sequential(conv_bn(c_in, c, 1), nn.ReLU(),
-                               conv_bn(c, c, 3, stride, groups), nn.ReLU(),
-                               conv_bn(c, c_out, 1),
-                               extra(c_out) if extra else nn.Identity())
-        same = stride == 1 and c_in == c_out
-        self.shortcut = nn.Identity() if same else conv_bn(c_in, c_out, 1, stride)
-
-    def forward(self, x):
-        return torch.relu(self.f(x) + self.shortcut(x))
-```
-
-- `c = c_out // 2`: số kênh ở giữa khối, tức $b$ trong hình 2. Với `c_out=256` thì `c=128`.
-- `extra`: chỗ để gắn thêm một lớp vào cuối nhánh, dùng cho phần SE-Net bên dưới.
-- `extra(c_out) if extra else nn.Identity()`: có truyền `extra` thì tạo lớp đó, không thì giữ nguyên.
-
-**Toàn bộ mạng**, theo hình 3:
-
-```python
-from torchvision import models
-
-def count(model):
-    return sum(p.numel() for p in model.parameters())
-
-def build(make_block, depths=(3, 4, 6, 3)):
-    layers, c_in = [conv_bn(3, 64, 7, 2), nn.ReLU(), nn.MaxPool2d(3, 2, padding=1)], 64
-    for i, n in enumerate(depths):
-        for j in range(n):
-            layers.append(make_block(c_in, 256 * 2 ** i, 2 if i > 0 and j == 0 else 1))
-            c_in = 256 * 2 ** i
-    return nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(c_in, 1000))
-
-resnext50 = build(ResNeXtBlock)
-print("ResNeXt-50:", count(resnext50), "| torchvision:", count(models.resnext50_32x4d(weights=None)))
-```
-
-Kết quả:
-
-```text
-ResNeXt-50: 25028904 | torchvision: 25028904
-```
-
-- `make_block`: hàm hoặc class tạo ra một khối, nhận số kênh vào, số kênh ra và stride. Ở đây là `ResNeXtBlock`.
-- `depths`: số khối của từng stage. `256 * 2 ** i` cho số kênh ra 256, 512, 1024, 2048.
-- `nn.Sequential(*layers, ...)`: dấu `*` tách danh sách `layers` thành từng tham số riêng.
-
-Số tham số trùng với bản của `torchvision`, và gần bằng 25,6 triệu của ResNet-50.
-
 ## DenseNet
 
 ### Bối cảnh ra đời
@@ -336,71 +250,6 @@ Nên so hai dòng cuối: DenseNet-201 chỉ kém ResNet-101 0,5 điểm phần 
 - **Tốn bộ nhớ khi train.** Mọi feature map trong khối phải được giữ lại để nối, dù số tham số nhỏ. Cách cài đặt đơn giản còn tạo một bản sao mới ở mỗi lần nối.
 - **Ít tham số nhưng không chắc nhanh.** DenseNet-201 có ít tham số hơn ResNet-50 mà số phép nhân cộng vẫn cao hơn một chút, và phép nối tốn thời gian chép bộ nhớ.
 - Khó cắt bớt hoặc thay một lớp, vì mọi lớp sau phụ thuộc vào nó.
-
-### Code
-
-**Phép nối**, với đúng hai số ở hình 4:
-
-```python
-a, b = torch.tensor([[3.0]]), torch.tensor([[5.0]])                 # 1 ảnh, 1 kênh
-print("cộng:", a + b, "| nối:", torch.cat([a, b], dim=1))
-```
-
-Kết quả:
-
-```text
-cộng: tensor([[8.]]) | nối: tensor([[3., 5.]])
-```
-
-- `torch.cat([a, b], dim=1)`: nối các tensor trong danh sách theo chiều số 1. Với tensor `(N, C, H, W)`, đó là chiều kênh.
-
-**Một lớp $H_\ell$ kèm phép nối**, theo hình 6:
-
-```python
-class DenseLayer(nn.Module):
-    def __init__(self, c_in, k):
-        super().__init__()
-        self.f = nn.Sequential(nn.BatchNorm2d(c_in), nn.ReLU(), nn.Conv2d(c_in, 4 * k, 1, bias=False),
-                               nn.BatchNorm2d(4 * k), nn.ReLU(), nn.Conv2d(4 * k, k, 3, padding=1, bias=False))
-
-    def forward(self, x):
-        return torch.cat([x, self.f(x)], dim=1)
-```
-
-- `self.f` là $H_\ell$. Biến `x` là cả cột $[x_0, \dots, x_{\ell-1}]$ trong hình 5.
-- `torch.cat([x, self.f(x)], dim=1)`: trả về cột kế tiếp, gồm mọi kênh cũ và $k$ kênh mới. Lớp sau nhận tensor này nên thấy đầu ra của mọi lớp trước, không cần viết từng kết nối.
-
-**Toàn bộ DenseNet-121**, theo hình 7:
-
-```python
-def densenet(depths=(6, 12, 24, 16), k=32):
-    c = 2 * k
-    layers = [conv_bn(3, c, 7, 2), nn.ReLU(), nn.MaxPool2d(3, 2, padding=1)]
-    for i, n in enumerate(depths):
-        for _ in range(n):
-            layers.append(DenseLayer(c, k))
-            c += k
-        if i < len(depths) - 1:                                     # transition layer
-            layers += [nn.BatchNorm2d(c), nn.ReLU(), nn.Conv2d(c, c // 2, 1, bias=False), nn.AvgPool2d(2)]
-            c //= 2
-    return nn.Sequential(*layers, nn.BatchNorm2d(c), nn.ReLU(), nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(c, 1000))
-
-block = nn.Sequential(*[DenseLayer(64 + 32 * i, 32) for i in range(6)])
-print("số kênh sau khối 6 lớp:", block(torch.randn(2, 64, 56, 56)).shape[1])
-print("DenseNet-121:", count(densenet()), "| torchvision:", count(models.densenet121(weights=None)))
-```
-
-Kết quả:
-
-```text
-số kênh sau khối 6 lớp: 256
-DenseNet-121: 7978856 | torchvision: 7978856
-```
-
-- `c`: số kênh hiện tại. Mỗi `DenseLayer` làm nó tăng `k`, mỗi transition chia đôi nó. `c //= 2` nghĩa là `c = c // 2`.
-- `[DenseLayer(64 + 32 * i, 32) for i in range(6)]`: tạo 6 lớp có số kênh vào 64, 96, 128, 160, 192, 224.
-
-Khối 6 lớp cho ra $64 + 6 \cdot 32 = 256$ kênh, đúng với dense 1 trong bảng.
 
 ## SE-Net
 
@@ -511,65 +360,6 @@ Bài dự thi dựa trên SE-Net thắng ILSVRC-2017 với top-5 error 2,251% tr
 - Số tham số của ResNet-50 tăng khoảng 10%, tức khoảng 2,5 triệu. Phần lớn nằm ở stage cuối, vì hai lớp fully connected cần $2C^2 / r$ trọng số và $C$ ở đó lên tới 2048.
 - Squeeze lấy trung bình toàn ảnh nên mất thông tin vị trí. Con chó ở góc trái hay góc phải đều cho cùng $z$, và mọi vị trí trong một kênh bị nhân với cùng một số. Khối SE biết kênh nào quan trọng nhưng không biết quan trọng ở đâu.
 
-### Code
-
-**Ví dụ số ở trên**, tính cho ảnh con chó và ảnh chiếc xe:
-
-```python
-W1 = torch.tensor([[1.0, 1, 0, 0], [0, 0, 1, 1]])
-W2 = torch.tensor([[1.0, -1], [0.5, -1], [-1, 1], [-1, 0.5]])
-for name, z in (("chó", [2, 1, 0, 0.5]), ("xe ", [0.5, 0, 1, 2])):
-    s = torch.sigmoid(W2 @ torch.relu(W1 @ torch.tensor(z)))
-    print(name, [round(v, 2) for v in s.tolist()])
-```
-
-Kết quả:
-
-```text
-chó [0.92, 0.73, 0.08, 0.06]
-xe  [0.08, 0.06, 0.92, 0.73]
-```
-
-`@` là phép nhân ma trận, ở đây là ma trận với vector.
-
-**Khối SE.**
-
-```python
-class SE(nn.Module):
-    def __init__(self, c, r=16):
-        super().__init__()
-        self.f = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(),
-                               nn.Linear(c, c // r), nn.ReLU(), nn.Linear(c // r, c), nn.Sigmoid())
-
-    def forward(self, x):
-        return x * self.f(x)[:, :, None, None]
-```
-
-- `nn.AdaptiveAvgPool2d(1)`: bước squeeze, lấy trung bình mỗi kênh thành một số.
-- Hai lớp `nn.Linear` là $W_1$ và $W_2$, có thêm bias.
-- `[:, :, None, None]`: đổi `(N, C)` thành `(N, C, 1, 1)` để broadcast với `(N, C, H, W)`.
-
-**Gắn SE vào mạng.** SE đặt được vào cả khối ResNeXt đã viết ở trên, qua tham số `extra`:
-
-```python
-u = torch.randn(2, 256, 14, 14)
-se = SE(256)
-print("trọng số:", tuple(se.f(u).shape), "| đầu ra:", tuple(se(u).shape))
-
-se_resnext50 = build(lambda c_in, c_out, s: ResNeXtBlock(c_in, c_out, s, extra=SE))
-extra = count(se_resnext50) - count(resnext50)
-print(f"SE thêm {extra / 1e6:.2f} triệu tham số ({extra / count(resnext50):.1%})")
-```
-
-Kết quả:
-
-```text
-trọng số: (2, 256) | đầu ra: (2, 256, 14, 14)
-SE thêm 2.53 triệu tham số (10.1%)
-```
-
-`lambda c_in, c_out, s: ...` là hàm viết trên một dòng, ở đây dùng để tạo khối ResNeXt có gắn thêm `SE`. ResNet-50 có cùng số kênh ra ở mỗi khối, nên số tham số SE thêm vào cũng là 2,53 triệu.
-
 ## So sánh ba mạng
 
 | | ResNeXt | DenseNet | SE-Net |
@@ -578,7 +368,7 @@ SE thêm 2.53 triệu tham số (10.1%)
 | Lợi chính | chính xác hơn với cùng số phép nhân cộng | ít tham số | chính xác hơn, gần như không thêm phép nhân cộng |
 | Giá phải trả | grouped convolution chạy chậm hơn trên GPU | tốn bộ nhớ khi train | thêm khoảng 10% tham số |
 
-Các ý này có thể kết hợp với nhau, như mạng ResNeXt có gắn SE trong phần code.
+Các ý này có thể kết hợp với nhau, như mạng ResNeXt có gắn SE.
 
 **Bài tiếp theo:** MobileNet và EfficientNet, hai mạng có rất ít tham số và phép nhân cộng để chạy được trên điện thoại.
 
@@ -589,4 +379,3 @@ Các ý này có thể kết hợp với nhau, như mạng ResNeXt có gắn SE 
 - J. Hu và cộng sự, [*Squeeze-and-Excitation Networks*](https://arxiv.org/abs/1709.01507), 2017.
 - Accuracy, số tham số và số phép nhân cộng của mô hình có sẵn: tài liệu `torchvision.models`.
 - Hình 2: A. Zhang và cộng sự, [*Dive into Deep Learning*](https://d2l.ai), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã cắt bớt lề.
-- Code vẽ các hình còn lại: `figures/resnext_figures.py`.

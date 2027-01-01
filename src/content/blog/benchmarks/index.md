@@ -10,7 +10,6 @@ tags:
 - top-1
 - FLOPs
 - evaluation
-- pytorch
 lang: vi
 ---
 
@@ -57,35 +56,6 @@ Top-5 ra đời vì ảnh ImageNet có thể chứa nhiều vật nhưng chỉ �
 
 Top-1 accuracy là $1/3 \approx 33{,}3\%$, top-5 accuracy là $2/3 \approx 66{,}7\%$. Top-5 không bao giờ thấp hơn top-1. Số lớp càng ít thì top-5 càng dễ: với 10 lớp, đoán bừa đã được 50%, nên MNIST và CIFAR-10 chỉ dùng top-1.
 
-```python
-import torch
-
-names = ["tách", "bát", "muỗng", "đĩa", "bàn", "ấm", "chai"]
-scores = torch.tensor([[0.46, 0.20, 0.12, 0.09, 0.06, 0.04, 0.03],
-                       [0.38, 0.09, 0.27, 0.13, 0.07, 0.04, 0.02],
-                       [0.31, 0.24, 0.13, 0.12, 0.10, 0.06, 0.04]])
-target = torch.tensor([0, 2, 6])                # tách, muỗng, chai
-
-def topk_accuracy(scores, target, k):
-    top = scores.topk(k, dim=1).indices         # (N, k)
-    hit = (top == target[:, None]).any(dim=1)   # (N,)
-    return hit.float().mean().item()
-
-print("5 lớp cao nhất của ảnh 2:", [names[i] for i in scores[1].topk(5).indices])
-print(f"top-1: {topk_accuracy(scores, target, 1):.1%}, top-5: {topk_accuracy(scores, target, 5):.1%}")
-```
-
-Kết quả:
-
-```text
-5 lớp cao nhất của ảnh 2: ['tách', 'muỗng', 'đĩa', 'bát', 'bàn']
-top-1: 33.3%, top-5: 66.7%
-```
-
-- `scores.topk(k, dim=1)`: lấy `k` giá trị lớn nhất theo chiều lớp. `.indices` là chỉ số của chúng.
-- `target[:, None]`: đổi từ dạng `(N,)` thành `(N, 1)` để so được với cả `k` cột.
-- `.any(dim=1)`: đúng nếu có ít nhất một cột khớp.
-
 Tập mất cân bằng lớp thì accuracy đánh lừa người đọc. Lúc đó cần precision, recall và F1, đã nói ở bài Evaluation metrics.
 
 ## Độ đo chi phí
@@ -125,58 +95,9 @@ $$
 \text{FLOPs} \approx 2 \times \text{MACs}.
 $$
 
-Nhưng nhiều paper gọi số phép nhân cộng là FLOPs, trong đó có paper ResNet. Vì vậy cùng một mạng có thể được ghi 4,1 tỉ ở chỗ này và 8,2 tỉ ở chỗ khác. Kiểm chứng trên ResNet-50 bằng ba cách: tự đếm phép nhân cộng, lấy số `_ops` mà torchvision ghi trong metadata (tài liệu gọi là GFLOPS), và dùng bộ đếm FLOPs của PyTorch.
+Nhưng nhiều paper gọi số phép nhân cộng là FLOPs, trong đó có paper ResNet. Vì vậy cùng một mạng có thể được ghi 4,1 tỉ ở chỗ này và 8,2 tỉ ở chỗ khác. Ví dụ với ResNet-50, con số GFLOPS mà torchvision ghi thực ra là số phép nhân cộng, còn bộ đếm FLOPs của PyTorch tính nhân và cộng riêng nên gấp đúng 2 lần.
 
-```python
-from torch import nn
-from torch.utils.flop_counter import FlopCounterMode
-from torchvision import models
-
-def count_macs(model, x):
-    total = 0
-    def hook(layer, inputs, output):
-        nonlocal total
-        if isinstance(layer, nn.Conv2d):
-            f1, f2 = layer.kernel_size
-            total += f1 * f2 * layer.in_channels // layer.groups * output[0].numel()
-        else:
-            total += layer.in_features * layer.out_features
-    handles = [m.register_forward_hook(hook) for m in model.modules()
-               if isinstance(m, (nn.Conv2d, nn.Linear))]
-    with torch.no_grad():
-        model.eval()(x)
-    for h in handles:
-        h.remove()
-    return total
-
-conv = nn.Conv2d(64, 128, 3, padding=1)
-print("một lớp conv:", count_macs(conv, torch.zeros(1, 64, 56, 56)))
-
-resnet50 = models.resnet50(weights=None)
-x = torch.zeros(1, 3, 224, 224)
-with FlopCounterMode(display=False) as counter, torch.no_grad():
-    resnet50(x)
-print(f"tự đếm phép nhân cộng: {count_macs(resnet50, x) / 1e9:.3f} tỉ")
-print("torchvision ghi _ops :", models.ResNet50_Weights.IMAGENET1K_V1.meta["_ops"])
-print(f"bộ đếm của PyTorch   : {counter.get_total_flops() / 1e9:.3f} tỉ")
-```
-
-Kết quả:
-
-```text
-một lớp conv: 231211008
-tự đếm phép nhân cộng: 4.089 tỉ
-torchvision ghi _ops : 4.089
-bộ đếm của PyTorch   : 8.178 tỉ
-```
-
-- `register_forward_hook(hook)`: nhờ PyTorch gọi hàm `hook` mỗi khi lớp đó chạy xong, kèm đầu vào và đầu ra. `h.remove()` gỡ hàm đó ra.
-- `nonlocal total`: cho phép hàm bên trong sửa biến `total` của hàm bên ngoài.
-- `output[0].numel()`: số giá trị đầu ra của một ảnh, tức là $K \times W_{out} \times H_{out}$.
-- `layer.groups`: bằng 1 với lớp tích chập thông thường. Bài ResNeXt sẽ nói về trường hợp khác 1.
-- `FlopCounterMode`: bộ đếm có sẵn, cộng dồn mọi phép tính chạy trong khối `with`.
-
-Cột GFLOPS của torchvision thực ra là phép nhân cộng, còn bộ đếm của PyTorch tính nhân và cộng riêng nên gấp đúng 2 lần. Trước khi so chi phí của hai mạng, phải xem hai con số có cùng cách đếm không. Các bài sau trong chuỗi đều dùng **phép nhân cộng**.
+Trước khi so chi phí của hai mạng, phải xem hai con số có cùng cách đếm không. Các bài sau trong chuỗi đều dùng **phép nhân cộng**.
 
 ### Latency và throughput
 
@@ -185,43 +106,7 @@ Cột GFLOPS của torchvision thực ra là phép nhân cộng, còn bộ đế
 
 Ví dụ một batch 32 ảnh chạy mất 80 ms. Throughput là $32 / 0{,}08 = 400$ ảnh mỗi giây, nhưng ảnh nào cũng phải đợi đủ 80 ms mới có kết quả. Batch lớn thường làm throughput tăng và latency cũng tăng.
 
-```python
-import time
-
-net = nn.Sequential(nn.Conv2d(3, 32, 3, stride=2, padding=1), nn.ReLU(),
-                    nn.Conv2d(32, 64, 3, stride=2, padding=1), nn.ReLU(),
-                    nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, 10)).eval()
-
-def measure(batch, repeat=20):
-    x = torch.zeros(batch, 3, 224, 224)
-    times = []
-    with torch.no_grad():
-        for _ in range(5):                      # chạy nháp, không tính giờ
-            net(x)
-        for _ in range(repeat):
-            t = time.perf_counter()
-            net(x)
-            times.append(time.perf_counter() - t)
-    return sorted(times)[repeat // 2]           # trung vị
-
-for batch in (1, 32):
-    t = measure(batch)
-    print(f"batch {batch:2d}: latency {t * 1000:.1f} ms, throughput {batch / t:.0f} ảnh/giây")
-```
-
-Kết quả trên một CPU, máy khác sẽ ra số khác:
-
-```text
-batch  1: latency 0.9 ms, throughput 1112 ảnh/giây
-batch 32: latency 20.8 ms, throughput 1539 ảnh/giây
-```
-
-Batch 32 cho throughput cao hơn khoảng 1,4 lần, nhưng mỗi ảnh phải đợi 20,8 ms thay vì 0,9 ms.
-
-- `time.perf_counter()`: đồng hồ có độ phân giải cao, dùng để đo khoảng thời gian.
-- Vài lần chạy đầu thường chậm hơn vì phải cấp phát bộ nhớ, nên chạy nháp trước.
-- Lấy trung vị thay vì trung bình để vài lần chạy bị máy chen ngang không kéo lệch kết quả.
-- Trên GPU phải gọi `torch.cuda.synchronize()` trước mỗi lần đọc đồng hồ. GPU chạy bất đồng bộ, lệnh `net(x)` trả về trước khi tính xong.
+Khi đo latency nên chạy nháp vài lần trước, lấy trung vị của nhiều lần đo, và trên GPU phải chờ GPU tính xong rồi mới đọc đồng hồ.
 
 Số phép nhân cộng chỉ là ước lượng của tốc độ. Hai mạng cùng số phép tính có thể chạy nhanh chậm khác nhau, do thời gian đọc ghi bộ nhớ và do phần cứng chạy song song tốt hay không. Vì vậy số latency chỉ có nghĩa khi kèm tên máy, batch size và cỡ ảnh.
 
@@ -283,80 +168,13 @@ Mạng không đổi mà tăng 3,1 điểm từ dòng đầu tới dòng cuối,
 
 Hệ quả khi đọc paper: mạng mới train bằng công thức mới, đem so với con số cũ của mạng cũ, thì không biết phần hơn đến từ kiến trúc hay từ cách train. So sánh công bằng phải train cả hai bằng cùng một công thức.
 
-Số V1 và V2 đọc được từ metadata, không cần tải trọng số:
-
-```python
-for name in ("IMAGENET1K_V1", "IMAGENET1K_V2"):
-    w = models.ResNet50_Weights[name]
-    m = w.meta
-    acc = m["_metrics"]["ImageNet-1K"]
-    print(name, "top-1", acc["acc@1"], "| top-5", acc["acc@5"],
-          "| tham số", m["num_params"], "| tỉ phép nhân cộng", m["_ops"])
-```
-
-Kết quả:
-
-```text
-IMAGENET1K_V1 top-1 76.13 | top-5 92.862 | tham số 25557032 | tỉ phép nhân cộng 4.089
-IMAGENET1K_V2 top-1 80.858 | top-5 95.434 | tham số 25557032 | tỉ phép nhân cộng 4.089
-```
-
-- `models.ResNet50_Weights["IMAGENET1K_V1"]`: chọn một bộ trọng số theo tên.
-- `.meta`: dict chứa thông tin mô tả. Khóa bắt đầu bằng dấu gạch dưới như `_ops` là phần nội bộ của torchvision, có thể đổi tên ở phiên bản sau.
-
 ### Validation hay test
 
 Nhãn test của ImageNet không được công bố, nên phần lớn paper báo kết quả trên 50 000 ảnh **validation**. Tập này cũng hay được dùng để chọn siêu tham số, nên con số có thể hơi cao hơn thực tế. Kết quả trên test phải nộp lên máy chủ chấm. Khi so sánh, hai con số phải cùng là validation hoặc cùng là test. Vai trò của từng tập đã nói ở bài Dataset splits.
 
 ## Sai số giữa các lần train
 
-Train lại đúng mạng đó với cùng dữ liệu nhưng khác **seed** (số khởi đầu của bộ sinh ngẫu nhiên) thì kết quả cũng khác, vì trọng số ban đầu và thứ tự các batch thay đổi. Đo thử trên bộ `digits` của scikit-learn (1 797 ảnh chữ số $8 \times 8$) với hai CNN nhỏ chỉ khác nhau số kênh.
-
-```python
-from sklearn.datasets import load_digits
-
-data = load_digits()
-X = torch.tensor(data.images / 16, dtype=torch.float32)[:, None]
-y = torch.tensor(data.target)
-
-def run(c, seed):
-    torch.manual_seed(seed)
-    net = nn.Sequential(
-        nn.Conv2d(1, c, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Conv2d(c, 2 * c, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Flatten(), nn.Linear(2 * c * 4, 10))
-    opt = torch.optim.Adam(net.parameters(), lr=3e-3)
-    for _ in range(15):
-        for idx in torch.randperm(1400).split(64):
-            loss = nn.functional.cross_entropy(net(X[idx]), y[idx])
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
-    with torch.no_grad():
-        return 100 * (net(X[1400:]).argmax(1) == y[1400:]).float().mean().item()
-
-results = {}
-for name, c in (("A", 8), ("B", 12)):
-    r = results[name] = torch.tensor([run(c, seed) for seed in range(10)])
-    print(f"mạng {name} ({c} kênh):", [round(v, 1) for v in r.tolist()])
-    print(f"   trung bình {r.mean():.1f}, độ lệch chuẩn {r.std():.1f}")
-wins = (results["A"][:, None] > results["B"]).float().mean()
-print(f"lấy mỗi mạng một seed bất kỳ, A cao hơn B trong {wins:.0%} số cặp")
-```
-
-Kết quả:
-
-```text
-mạng A (8 kênh): [90.4, 90.9, 89.9, 90.7, 90.2, 89.9, 86.9, 88.7, 89.7, 91.2]
-   trung bình 89.8, độ lệch chuẩn 1.3
-mạng B (12 kênh): [91.2, 91.9, 92.9, 90.2, 91.2, 92.2, 90.4, 91.7, 91.2, 89.4]
-   trung bình 91.2, độ lệch chuẩn 1.0
-lấy mỗi mạng một seed bất kỳ, A cao hơn B trong 15% số cặp
-```
-
-- `torch.manual_seed(seed)`: đặt seed, để chạy lại ra đúng kết quả đó.
-- `r.std()`: độ lệch chuẩn, cho biết các lần chạy thường lệch khỏi trung bình bao nhiêu.
-- `results["A"][:, None] > results["B"]`: so từng seed của A với từng seed của B, ra bảng $10 \times 10$.
+Train lại đúng mạng đó với cùng dữ liệu nhưng khác **seed** (số khởi đầu của bộ sinh ngẫu nhiên) thì kết quả cũng khác, vì trọng số ban đầu và thứ tự các batch thay đổi. Đo thử trên bộ `digits` của scikit-learn (1 797 ảnh chữ số $8 \times 8$) với hai CNN nhỏ chỉ khác nhau số kênh: mạng A có 8 kênh, mạng B có 12 kênh, train trên 1 400 ảnh và test trên 397 ảnh.
 
 ![Hình 4: test accuracy của hai mạng, mỗi mạng 10 seed. Vạch đậm là trung bình, vùng tô rộng một độ lệch chuẩn về mỗi phía.](figures/seed-variation.png)
 
@@ -386,25 +204,6 @@ Hình này cũng mắc đúng những vấn đề ở mục trước. Các mạn
 ### Overfit vào tập test
 
 Mỗi lần thử một mô hình trên tập test rồi giữ lại mô hình tốt nhất là một lần chọn theo tập test. Thử đủ nhiều thì sẽ có mô hình điểm cao nhờ may mắn. Ví dụ cực đoan: các "mô hình" chỉ đoán bừa giữa hai lớp, nên accuracy thật luôn là 50%.
-
-```python
-import numpy as np
-
-rng = np.random.default_rng(0)
-n_test = 200
-scores = rng.binomial(n_test, 0.5, size=1000) / n_test      # 1000 mô hình đoán bừa
-best = scores.argmax()
-new_score = rng.binomial(n_test, 0.5) / n_test              # chấm lại trên 200 ảnh mới
-print(f"mô hình tốt nhất trên tập test: {scores[best]:.1%}, trên dữ liệu mới: {new_score:.1%}")
-```
-
-Kết quả:
-
-```text
-mô hình tốt nhất trên tập test: 62.5%, trên dữ liệu mới: 49.5%
-```
-
-`rng.binomial(n, 0.5)` là số lần đúng khi đoán bừa `n` ảnh, giống như tung đồng xu `n` lần rồi đếm mặt ngửa.
 
 ![Hình 6: điểm của mô hình tốt nhất khi thử ngày càng nhiều mô hình đoán bừa trên cùng một tập test 200 ảnh, trung bình trên 500 lần mô phỏng.](figures/test-reuse.png)
 
@@ -443,4 +242,3 @@ Mức độ thực tế nhẹ hơn ví dụ này. Năm 2019, một nhóm tạo t
 - C. Northcutt, A. Athalye, J. Mueller, [*Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks*](https://arxiv.org/abs/2103.14749), 2021.
 - COCO, [cách tính AP](https://raw.githubusercontent.com/cocodataset/cocodataset.github.io/master/dataset/detection-eval.htm). M. Everingham và cộng sự, [*The Pascal Visual Object Classes Challenge: A Retrospective*](https://homepages.inf.ed.ac.uk/ckiw/postscript/ijcv_voc14.pdf), 2015.
 - Ảnh tách cà phê: Rachel Michetti, Pikolo Espresso Bar, CC0, lấy từ `skimage.data.coffee()`.
-- Code vẽ các hình: `figures/benchmarks_figures.py`.
