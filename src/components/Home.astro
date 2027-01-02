@@ -1,7 +1,7 @@
 ---
 import { ui, href, type Lang } from '../i18n';
 import { stats, allLessons } from '../data/tree';
-import { treeWithPosts } from '../lib/tree';
+import { treeWithPosts, studyNow } from '../lib/tree';
 import { posts, topicOf, type Post } from '../lib/blog';
 import Lens from './Lens.astro';
 import PostCard from './PostCard.astro';
@@ -24,8 +24,7 @@ for (const p of all) {
 // The branch being learned: the last one in the tree that is started and not finished.
 const sections = await treeWithPosts();
 const total = stats(allLessons(sections));
-const now = sections.filter((s) => { const x = stats(allLessons([s])); return x.done > 0 && x.done < x.total; }).at(-1);
-const next = now ? allLessons([now]).filter((l) => l.core && l.status !== 'done').slice(0, 2) : [];
+const { now, next } = studyNow(sections);
 ---
 <Lens lang={lang} />
 

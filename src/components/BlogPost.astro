@@ -4,6 +4,8 @@ import { ui, href, type Lang } from '../i18n';
 import { sections, shown } from '../data/tree';
 import { readMinutes, fmtDate, topicOf, posts, readingOrder, slugOf, type Post } from '../lib/blog';
 import Cover from './Cover.astro';
+import Preview from './Preview.astro';
+import Reader from './Reader.astro';
 import { COVER_NOTES } from '../data/covers';
 interface Props { lang: Lang; entry: Post }
 const { lang, entry } = Astro.props;
@@ -75,6 +77,8 @@ const covered = entry.data.lessons.flatMap((id) => {
     )}
   </div>
 </article>
+<Reader lang={lang} />
+<Preview />
 
 <script>
   // Highlight the heading that is currently on screen in the side table of contents.

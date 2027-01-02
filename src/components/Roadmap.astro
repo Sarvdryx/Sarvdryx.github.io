@@ -2,7 +2,8 @@
 import { ui, type Lang, type Status } from '../i18n';
 import Tree from './Tree.astro';
 import { shown, stats, allLessons, tracks } from '../data/tree';
-import { treeWithPosts } from '../lib/tree';
+import { treeWithPosts, studyNow } from '../lib/tree';
+import Preview from './Preview.astro';
 import { SHORT, hexPath } from '../data/layout';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,6 +15,8 @@ const core = stats(all.filter((l) => l.core));
 const statuses: Status[] = ['done', 'review', 'temp', 'todo'];
 const hubStates = ['done', 'active', 'ready', 'locked'] as const;
 const GEM = 'M0 -7L5.6 0L0 7L-5.6 0Z';
+const { now, next } = studyNow(sections);
+const here = next[0]?.id;
 const first = sections[0].id;
 ---
 <h1>{t.roadmapTitle}</h1>
@@ -35,6 +38,9 @@ const first = sections[0].id;
 </div>
 <p class="hint-line">{t.treeHint}</p>
 
+{now && next.length > 0 && (
+  <p class="route-note" style={`--c: var(--${now.track})`}><i aria-hidden="true"></i><span>{t.routeNote} <b>{now[lang]}</b>. {t.nextLesson} <b>{next[0][lang]}</b>.</span></p>
+)}
 <div class="card tree-card"><Tree lang={lang} /></div>
 
 <nav class="branch-tabs" aria-label={t.roadmap}>
@@ -65,7 +71,7 @@ const first = sections[0].id;
                   {g.lessons.map((l) => {
                     const v = shown(l);
                     return (
-                      <li class={v}>
+                      <li class:list={[v, { here: l.id === here }]}>
                         <svg width="14" height="14" viewBox="-8 -8 16 16" role="img" aria-label={t.status[v]}><path class={`gem ${v}`} d={GEM} /></svg>
                         <span>{l.url ? <a href={l.url}>{l[lang]}</a> : l[lang]}{l.core && <span class="star">★</span>}</span>
                       </li>
@@ -80,6 +86,8 @@ const first = sections[0].id;
     );
   })}
 </div>
+
+<Preview />
 
 <script>
   const show = (id: string, scroll: boolean) => {
