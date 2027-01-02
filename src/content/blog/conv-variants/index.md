@@ -17,7 +17,7 @@ lang: vi
 
 > **Bài này trả lời:** mỗi biến thể của lớp tích chập khác lớp thường ở đâu, dùng để làm gì, và tốn bao nhiêu trọng số?
 >
-> **Nên đọc trước:** Convolution, parameter sharing, pooling và receptive field.
+> **Nên đọc trước:** [Convolution, parameter sharing, pooling và receptive field](/blog/convolutional-networks/).
 
 ## Convolution thường
 
@@ -86,7 +86,7 @@ Pixel này từ 3 kênh còn 2 kênh: $(5, 0)$. Mọi pixel khác cũng được
 
 Kích thước ra như nhau, nhưng cách hai cần ít hơn khoảng 10 lần, vì lớp $5 \times 5$ chỉ còn phải xử lý 16 kênh. Lớp giữa hẹp hơn hai đầu nên cách này gọi là **bottleneck** (nút cổ chai). Đổi lại, 192 kênh bị nén còn 16 nên có thể mất bớt thông tin.
 
-Bạn sẽ gặp cách làm này ở Inception (bài VGG và Inception) và ở các phiên bản sâu của ResNet.
+Bạn sẽ gặp cách làm này ở Inception (bài [VGG và Inception](/blog/vgg-inception/)) và ở các phiên bản sâu của [ResNet](/blog/resnet/).
 
 ## Grouped convolution
 
@@ -124,7 +124,7 @@ Cái giá là **các nhóm không trao đổi thông tin**. Kênh ra của nhóm
 - Không chia nhóm: $5 \cdot 5 \cdot 96 \cdot 256 = 614\,400$ trọng số.
 - Chia 2 nhóm: $5 \cdot 5 \cdot 48 \cdot 256 = 307\,200$ trọng số.
 
-Bạn sẽ gặp mạng này ở bài LeNet-5 và AlexNet. Về sau, ResNeXt dùng 32 nhóm với mục đích khác là tăng độ chính xác mà không tăng chi phí, xem bài ResNeXt, DenseNet và SE-Net.
+Bạn sẽ gặp mạng này ở bài [LeNet-5 và AlexNet](/blog/lenet-alexnet/). Về sau, ResNeXt dùng 32 nhóm với mục đích khác là tăng độ chính xác mà không tăng chi phí, xem bài [ResNeXt, DenseNet và SE-Net](/blog/resnext-densenet-senet/).
 
 ## Depthwise và depthwise separable convolution
 
@@ -182,7 +182,7 @@ Hai lớp này không tương đương với một conv thường. Trong conv th
 | Bước pointwise | $64 \cdot 128 = 8\,192$ | 6,42 triệu |
 | Tổng hai bước | $8\,768$ | 6,87 triệu |
 
-Tổng hai bước chỉ bằng khoảng 12% conv thường. Gần như toàn bộ chi phí còn lại nằm ở bước pointwise. Bạn sẽ gặp lại khối này ở bài MobileNet và EfficientNet.
+Tổng hai bước chỉ bằng khoảng 12% conv thường. Gần như toàn bộ chi phí còn lại nằm ở bước pointwise. Bạn sẽ gặp lại khối này ở bài [MobileNet và EfficientNet](/blog/mobilenet-efficientnet/).
 
 ## Dilated convolution
 
@@ -192,7 +192,7 @@ Dilated convolution (còn gọi là atrous convolution) đặt các trọng số
 
 ![Hình 4: nhân lọc 3x3 với độ giãn 1, 2 và 3. Ô đậm là pixel được nhân với trọng số, ô nhạt nằm trong vùng phủ nhưng bị bỏ qua.](figures/conv-dilation.png)
 
-> **Hai cách đếm độ giãn.** Bài này theo PyTorch: conv thường là $d = 1$. Ghi chú của CS231n đếm số ô trống giữa hai trọng số nên conv thường là 0, xem bài trước. Đổi từ CS231n sang PyTorch thì cộng 1.
+> **Hai cách đếm độ giãn.** Bài này theo PyTorch: conv thường là $d = 1$. Ghi chú của CS231n đếm số ô trống giữa hai trọng số nên conv thường là 0, xem [bài trước](/blog/convolutional-networks/#28-tích-chập-giãn-dilated-convolution). Đổi từ CS231n sang PyTorch thì cộng 1.
 
 **Công thức.** Nhân lọc có $F$ trọng số mỗi chiều thì có $F - 1$ khoảng cách, mỗi khoảng dài $d$ pixel. Vùng phủ mỗi chiều là:
 
@@ -369,7 +369,7 @@ Các lựa chọn này dùng chung được. Ví dụ một lớp có thể vừ
 - **Stride 2 của transposed convolution không phải lúc nào cũng gấp đôi đúng kích thước.** Với $F = 3, S = 2, P = 1$, đầu vào 28 cho $27 \cdot 2 - 2 + 3 = 55$. Muốn ra 56 thì thêm `output_padding=1`, tham số nới đầu ra thêm 1 pixel ở một phía.
 - **Ít phép nhân cộng không có nghĩa là nhanh hơn đúng bấy nhiêu lần.** Tốc độ thật còn phụ thuộc vào thời gian đọc ghi bộ nhớ và phần cứng.
 
-**Bài tiếp theo:** Dataset ảnh và Benchmark, nói về dữ liệu và độ đo dùng để so sánh các mạng. Sau đó là LeNet-5 và AlexNet, hai mạng CNN đầu tiên của chuỗi bài.
+**Bài tiếp theo:** [Dataset ảnh](/blog/image-datasets/) và [Benchmark](/blog/benchmarks/), nói về dữ liệu và độ đo dùng để so sánh các mạng. Sau đó là [LeNet-5 và AlexNet](/blog/lenet-alexnet/), hai mạng CNN đầu tiên của chuỗi bài.
 
 ## Tham khảo
 

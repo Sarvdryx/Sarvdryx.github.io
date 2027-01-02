@@ -13,17 +13,17 @@ lang: vi
 
 > **Bài này trả lời:** làm sao biết mỗi pixel trắng thuộc vật nào, để đếm và đo từng vật?
 >
-> **Nên đọc trước:** Phép toán hình thái.
+> **Nên đọc trước:** [Phép toán hình thái](/blog/morphology/).
 
 ## Thành phần liên thông
 
 **Thành phần liên thông** (connected component) là một nhóm pixel trắng nối liền với nhau và tách khỏi mọi pixel trắng khác. **Đánh nhãn** (labeling) là gán cho mỗi nhóm một số riêng $1, 2, 3, \dots$, còn nền mang số $0$.
 
-Phép này dùng để đếm vật và để đo từng vật. Sau bài trước, ta đã có ảnh nhị phân sạch của 24 đồng xu, nhưng mỗi pixel chỉ có giá trị 0 hoặc 255, chưa cho biết nó thuộc đồng xu nào. Ảnh nhãn bổ sung thông tin đó.
+Phép này dùng để đếm vật và để đo từng vật. Sau [bài trước](/blog/morphology/), ta đã có ảnh nhị phân sạch của 24 đồng xu, nhưng mỗi pixel chỉ có giá trị 0 hoặc 255, chưa cho biết nó thuộc đồng xu nào. Ảnh nhãn bổ sung thông tin đó.
 
 ### Liên thông 4 và liên thông 8
 
-Hai pixel trắng được coi là nối với nhau tùy theo cách định nghĩa lân cận:
+Hai pixel trắng được coi là nối với nhau tùy theo cách định nghĩa [lân cận](/blog/digital-image/#lân-cận):
 
 - **Liên thông 4**: chỉ tính bốn pixel chung cạnh.
 - **Liên thông 8**: tính cả bốn pixel chéo góc.
@@ -110,7 +110,7 @@ $$
 \begin{bmatrix} 1&1&0&2 \\ 1&0&3&3 \end{bmatrix} \quad\longrightarrow\quad \begin{bmatrix} 255&255&0&0 \\ 255&0&255&255 \end{bmatrix}.
 $$
 
-Phép mở cũng xóa được đốm nhỏ nhưng theo tiêu chuẩn khác:
+[Phép mở](/blog/morphology/#phép-mở) cũng xóa được đốm nhỏ nhưng theo tiêu chuẩn khác:
 
 | | Phép mở | Lọc theo diện tích |
 |---|---|---|
@@ -126,9 +126,9 @@ Lỗ là một vùng nền bị vật bao kín, nên cũng tìm được bằng 
 
 Ghép ba bài lại, quy trình đếm đồng xu gồm bốn bước:
 
-1. Chuẩn hóa ánh sáng để nền đều.
-2. Phân ngưỡng bằng Otsu để tách đồng xu khỏi nền.
-3. Đóng rồi mở để lấp lỗ và xóa đốm.
+1. [Chuẩn hóa ánh sáng](/blog/thresholding/#chuẩn-hóa-ánh-sáng) để nền đều.
+2. [Phân ngưỡng bằng Otsu](/blog/thresholding/#phương-pháp-otsu) để tách đồng xu khỏi nền.
+3. [Đóng rồi mở](/blog/morphology/#dọn-ảnh-đồng-xu) để lấp lỗ và xóa đốm.
 4. Đánh nhãn, đếm và đo.
 
 ![Hình 3: bốn bước của quy trình trên ảnh coins.](figures/components-pipeline.png)
@@ -168,7 +168,7 @@ Có thể thay bước 3 bằng lọc theo diện tích rồi lấp lỗ. Để 
 
 ## Bài tiếp theo
 
-Trong ba bài về ảnh đồng xu, $\sigma$, cỡ cửa sổ, phần tử cấu trúc và $A_{\min}$ đều được chọn bằng tay, và ảnh khác có thể cần bộ số khác. Mạng tích chập giữ phép trượt kernel trên ảnh nhưng học trọng số của kernel từ dữ liệu.
+Trong ba bài về ảnh đồng xu, $\sigma$, cỡ cửa sổ, phần tử cấu trúc và $A_{\min}$ đều được chọn bằng tay, và ảnh khác có thể cần bộ số khác. [Mạng tích chập](/blog/convolutional-networks/) giữ phép trượt kernel trên ảnh nhưng học trọng số của kernel từ dữ liệu.
 
 ## Tham khảo
 

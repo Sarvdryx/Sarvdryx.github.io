@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao tìm ra những vị trí mức xám đổi nhanh trên ảnh và thu chúng thành đường cạnh mảnh, liền?
 >
-> **Nên đọc trước:** Lọc không gian và làm trơn ảnh.
+> **Nên đọc trước:** [Lọc không gian và làm trơn ảnh](/blog/image-smoothing/).
 
 ## Cạnh trên ảnh
 
@@ -22,7 +22,7 @@ lang: vi
 
 **Phát hiện cạnh** đánh dấu những pixel nằm trên cạnh. Kết quả cho biết hình dạng của vật bằng một lượng dữ liệu nhỏ hơn ảnh gốc nhiều, và được dùng làm đầu vào cho các bước nhận dạng, đo đạc, làm khớp ảnh.
 
-Bài trước dùng kernel để làm giảm sự khác nhau giữa các pixel lân cận. Bài này cũng dùng kernel, nhưng để đo sự khác nhau đó. Công cụ đo là đạo hàm.
+[Bài trước](/blog/image-smoothing/) dùng kernel để làm giảm sự khác nhau giữa các pixel lân cận. Bài này cũng dùng kernel, nhưng để đo sự khác nhau đó. Công cụ đo là đạo hàm.
 
 ## Đạo hàm trên ảnh
 
@@ -64,7 +64,7 @@ $$
 \nabla f = \begin{bmatrix} f_x \\ f_y \end{bmatrix}.
 $$
 
-Theo tính chất của gradient, vector này chỉ về hướng mức xám tăng nhanh nhất. Từ nó ta tính được độ lớn $e$ và hướng $\psi$:
+Theo tính chất của [gradient](/blog/gradient/), vector này chỉ về hướng mức xám tăng nhanh nhất. Từ nó ta tính được độ lớn $e$ và hướng $\psi$:
 
 $$
 e = \sqrt{f_x^2 + f_y^2}, \qquad \psi = \mathrm{atan2}(f_y,\ f_x).
@@ -93,7 +93,7 @@ $$
 
 ### Thuật toán tìm cạnh bằng Sobel
 
-1. Lọc ảnh bằng $W_x$ để được $f_x$, bằng $W_y$ để được $f_y$. Phép lọc ở đây là tương quan.
+1. Lọc ảnh bằng $W_x$ để được $f_x$, bằng $W_y$ để được $f_y$. Phép lọc ở đây là [tương quan](/blog/image-smoothing/#tương-quan-và-tích-chập).
 2. Tính độ lớn $e = \sqrt{f_x^2 + f_y^2}$ tại mỗi pixel.
 3. Đánh dấu là cạnh những pixel có $e$ lớn hơn ngưỡng.
 
@@ -245,7 +245,7 @@ Hai pixel yếu 90 và 70 ở bên trái nối liền với pixel mạnh nên đ
 
 ## Bài tiếp theo
 
-Phép biến đổi Karhunen-Loève trên ảnh: các phép xử lý tới đây đều làm việc trực tiếp trên pixel, bài sau biểu diễn ảnh trong một hệ cơ sở khác.
+[Phép biến đổi Karhunen-Loève trên ảnh](/blog/karhunen-loeve/): các phép xử lý tới đây đều làm việc trực tiếp trên pixel, bài sau biểu diễn ảnh trong một hệ cơ sở khác.
 
 ## Tham khảo
 

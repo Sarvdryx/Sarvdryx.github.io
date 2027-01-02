@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** normalization có tác dụng gì khi train mạng sâu, và các loại norm khác nhau thế nào?
 >
-> **Nên đọc trước:** Khởi tạo trọng số, kỳ vọng và phương sai trong Xác suất căn bản.
+> **Nên đọc trước:** [Khởi tạo trọng số](/blog/weight-initialization/), kỳ vọng và phương sai trong [Xác suất căn bản](/blog/probability-basics/).
 
 ## Tác dụng của normalization
 
@@ -26,7 +26,7 @@ Trong mạng nhiều lớp, output của lớp trước là input của lớp sa
 | Không có norm | $0{,}16$ | $0{,}05$ | $7{,}8 \cdot 10^{-5}$ |
 | Có BatchNorm | $0{,}58$ | $0{,}60$ | $2{,}9$ |
 
-Sau 20 epoch với SGD, độ chính xác trên tập kiểm tra (trung bình 3 lần chạy) như sau. Bảng có thêm trường hợp không dùng norm nhưng khởi tạo trọng số theo He:
+Sau 20 epoch với SGD, độ chính xác trên tập kiểm tra (trung bình 3 lần chạy) như sau. Bảng có thêm trường hợp không dùng norm nhưng khởi tạo trọng số theo [He](/blog/weight-initialization/):
 
 | Learning rate | Không có norm | Không có norm, khởi tạo He | Có BatchNorm |
 |---|---|---|---|
@@ -158,7 +158,7 @@ Cách này ít phép tính hơn mà kết quả tương đương trong thực ng
 
 ## Bài tiếp theo
 
-Gradient accumulation và gradient checkpointing: cách train với batch lớn khi bộ nhớ GPU không đủ.
+[Gradient accumulation và gradient checkpointing](/blog/gradient-accumulation-checkpointing/): cách train với batch lớn khi bộ nhớ GPU không đủ.
 
 ## Tham khảo
 

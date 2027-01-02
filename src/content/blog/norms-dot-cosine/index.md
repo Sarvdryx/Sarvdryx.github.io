@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao đo một vector dài bao nhiêu, và hai vector giống nhau đến mức nào?
 >
-> **Nên đọc trước:** Vector, ma trận và phép nhân ma trận.
+> **Nên đọc trước:** [Vector, ma trận và phép nhân ma trận](/blog/vectors-and-matrices/).
 
 Trong bài này chúng ta sẽ cùng tìm hiểu về chuẩn của vector, tích vô hướng và độ tương đồng cosine. Lý thuyết bài này đặc biệt quan trọng trong các bài toán tìm ảnh giống nhau bằng việc trích xuất vector đặc trưng rồi tính độ tương đồng cosine. Ngoài ra, trong cách phân loại ảnh truyền thống bằng thuật toán kNN, chuẩn vector còn được dùng để tính khoảng cách giữa hai ảnh dựa trên từng cặp pixel, khoảng cách càng nhỏ thì hai ảnh càng có khả năng giống nhau.
 
@@ -118,7 +118,7 @@ Thay $p = 1$ và $p = 2$ thì được hai chuẩn hay gặp:
 | Norm 1 | $\Vert A \Vert_1 = \max_j \sum_i \vert a_{ij} \vert$ | cột có tổng trị tuyệt đối lớn nhất |
 | Norm 2 | $\Vert A \Vert_2 = \sqrt{\lambda_{\max}(A^\top A)}$ | độ kéo giãn lớn nhất theo khoảng cách thường |
 
-$\lambda_{\max}$ là trị riêng lớn nhất, sẽ học ở bài sau. Căn bậc hai đó cũng chính là singular value lớn nhất $\sigma_1$ của $A$.
+$\lambda_{\max}$ là trị riêng lớn nhất, sẽ học ở [bài sau](/blog/eigenvalues/). Căn bậc hai đó cũng chính là singular value lớn nhất $\sigma_1$ của $A$.
 
 **Ví dụ tính tay.** $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$:
 
@@ -132,7 +132,7 @@ $$
 \|A\|_F = \sqrt{\sigma_1^2 + \sigma_2^2 + \dots + \sigma_r^2}, \qquad \|A\|_2 = \sigma_1 \le \|A\|_F.
 $$
 
-**Vì sao đúng?** Nhân với ma trận trực giao không đổi độ dài của từng cột (nhân bên trái) hay từng dòng (nhân bên phải), nên cũng không đổi chuẩn Frobenius của cả ma trận. Bỏ hai ma trận trực giao trong $A = U\Sigma V^\top$ đi thì chỉ còn $\|\Sigma\|_F$, mà $\Sigma$ chỉ có các $\sigma_i$ trên đường chéo. Hai công thức này sẽ dùng lại khi tính sai số ở bài SVD.
+**Vì sao đúng?** Nhân với [ma trận trực giao](/blog/vectors-and-matrices/#ma-trận-trực-giao) không đổi độ dài của từng cột (nhân bên trái) hay từng dòng (nhân bên phải), nên cũng không đổi chuẩn Frobenius của cả ma trận. Bỏ hai ma trận trực giao trong $A = U\Sigma V^\top$ đi thì chỉ còn $\|\Sigma\|_F$, mà $\Sigma$ chỉ có các $\sigma_i$ trên đường chéo. Hai công thức này sẽ dùng lại khi tính sai số ở bài [SVD](/blog/svd/).
 
 ## Chú ý
 
@@ -143,7 +143,7 @@ $$
 
 ## Bài tiếp theo
 
-Ta đã biết ma trận biến một vector thành vector khác. Bài sau tìm những vector đặc biệt mà qua ma trận vẫn giữ nguyên phương.
+Ta đã biết ma trận biến một vector thành vector khác. [Bài sau](/blog/eigenvalues/) tìm những vector đặc biệt mà qua ma trận vẫn giữ nguyên phương.
 
 ## Tham khảo
 

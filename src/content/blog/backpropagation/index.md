@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** mạng có hàng triệu trọng số, làm sao tính được đạo hàm của loss theo tất cả chúng chỉ trong một lượt?
 >
-> **Nên đọc trước:** Gradient, Jacobi và quy tắc móc xích, Loss function, Gradient descent và mini-batch SGD.
+> **Nên đọc trước:** [Gradient, Jacobi và quy tắc móc xích](/blog/gradient/), [Loss function](/blog/loss-functions/), [Gradient descent và mini-batch SGD](/blog/gradient-descent/).
 
 ## Gradient số
 
@@ -189,7 +189,7 @@ Dòng đầu là đạo hàm của cross-entropy theo logits (đã gồm softmax
 
 ## Bài tiếp theo
 
-Đã có gradient, bước còn lại là dùng nó sao cho hiệu quả. Cụm sau bắt đầu với các optimizer.
+Đã có gradient, bước còn lại là dùng nó sao cho hiệu quả. Cụm sau bắt đầu với [các optimizer](/blog/optimizers/).
 
 ## Tham khảo
 

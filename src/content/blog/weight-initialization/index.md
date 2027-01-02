@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** trước khi train, trọng số nên lấy ngẫu nhiên lớn cỡ nào để tín hiệu không tắt cũng không nổ?
 >
-> **Nên đọc trước:** Hàm kích hoạt, quy tắc phương sai trong Xác suất căn bản.
+> **Nên đọc trước:** [Hàm kích hoạt](/blog/activations/), quy tắc phương sai trong [Xác suất căn bản](/blog/probability-basics/).
 
 Trước khi huấn luyện, mạng cần một bộ trọng số ban đầu. Nghe thì có vẻ chọn đại số ngẫu nhiên nào cũng được, vì đằng nào chúng cũng sẽ được cập nhật. Thực ra chọn sai độ lớn thì mạng sâu có thể không học được gì ngay từ bước đầu tiên.
 
@@ -92,7 +92,7 @@ Với Leaky ReLU có độ dốc $\alpha$, công thức tổng quát là $\frac{
 
 ## Bài tiếp theo
 
-Mạng đã sẵn sàng cho ra dự đoán đầu tiên. Loss function đo xem dự đoán đó sai đến đâu.
+Mạng đã sẵn sàng cho ra dự đoán đầu tiên. [Loss function](/blog/loss-functions/) đo xem dự đoán đó sai đến đâu.
 
 ## Tham khảo
 

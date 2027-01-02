@@ -13,9 +13,9 @@ lang: vi
 
 > **Bài này trả lời:** có nhiều hàm phi tuyến như vậy, chúng khác nhau ở đâu và chọn hàm nào?
 >
-> **Nên đọc trước:** Neural network (vì sao cần phi tuyến), Đạo hàm và quy tắc móc xích.
+> **Nên đọc trước:** [Neural network](/blog/mlp/#vì-sao-phải-có-hàm-kích-hoạt-phi-tuyến) (vì sao cần phi tuyến), [Đạo hàm và quy tắc móc xích](/blog/gradient/).
 
-Ở bài Neural network ta đã thấy bỏ hàm kích hoạt đi thì xếp bao nhiêu lớp cũng chỉ bằng một lớp. Vậy phải có một hàm phi tuyến ở giữa, nhưng chọn hàm nào? Bài này đi qua các hàm hay gặp nhất, và lý do các hàm ra đời sau thay thế hàm ra đời trước.
+Ở bài [Neural network](/blog/mlp/) ta đã thấy bỏ hàm kích hoạt đi thì xếp bao nhiêu lớp cũng chỉ bằng một lớp. Vậy phải có một hàm phi tuyến ở giữa, nhưng chọn hàm nào? Bài này đi qua các hàm hay gặp nhất, và lý do các hàm ra đời sau thay thế hàm ra đời trước.
 
 ## Một hàm kích hoạt tốt cần gì
 
@@ -59,7 +59,7 @@ $$
 (Tại $z = 0$ không có đạo hàm, PyTorch quy ước là $0$.)
 
 - **Ưu:** không bão hòa ở phía dương, chỉ là một phép so sánh nên rất nhanh.
-- **Nhược, "dying ReLU":** nếu một neuron cho $z < 0$ với **mọi** mẫu thì gradient của nó luôn bằng $0$ và nó không được cập nhật nữa. Thường do learning rate quá lớn đẩy bias xuống rất âm. Cách chữa: giảm learning rate, khởi tạo trọng số theo He, hoặc đổi sang một biến thể ở mục dưới.
+- **Nhược, "dying ReLU":** nếu một neuron cho $z < 0$ với **mọi** mẫu thì gradient của nó luôn bằng $0$ và nó không được cập nhật nữa. Thường do learning rate quá lớn đẩy bias xuống rất âm. Cách chữa: giảm learning rate, [khởi tạo trọng số](/blog/weight-initialization/) theo He, hoặc đổi sang một biến thể ở mục dưới.
 
 ## Các biến thể của ReLU
 
@@ -109,7 +109,7 @@ Với sigmoid, đạo hàm lớn nhất cũng chỉ $0{,}25$. Nhân 20 số như
 
 ## Bài tiếp theo
 
-ReLU và tanh cần cách khởi tạo trọng số khác nhau. Giờ đã biết đạo hàm của chúng thì lý do trở nên dễ hiểu.
+ReLU và tanh cần cách [khởi tạo trọng số](/blog/weight-initialization/) khác nhau. Giờ đã biết đạo hàm của chúng thì lý do trở nên dễ hiểu.
 
 ## Tham khảo
 

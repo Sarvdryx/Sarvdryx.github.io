@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** một neural network gồm những phần nào, và vì sao thêm một lớp ở giữa là giải được bài toán mà perceptron bó tay?
 >
-> **Nên đọc trước:** Perceptron và XOR, Phép nhân ma trận theo shape.
+> **Nên đọc trước:** [Perceptron và XOR](/blog/perceptron/), [Phép nhân ma trận theo shape](/blog/vectors-and-matrices/).
 
 Neural network là bản nâng cấp của perceptron khi nối các neurons với nhau qua nhiều layers. Khi mỗi neuron của lớp sau nối với **mọi** neuron của lớp trước thì lớp đó được gọi là fully-connected layer. Mạng gồm toàn các lớp như vậy còn có tên là **MLP** (multilayer perceptron).
 
@@ -49,7 +49,7 @@ $$
 | $\sigma$ | | hàm kích hoạt phi tuyến (ReLU, Sigmoid, Tanh...), áp lên từng phần tử |
 | $\mathbf{a}^{(1)}$ | $m$ | output của lớp, cũng là input của lớp sau |
 
-Số $(1)$ ở trên đầu là số thứ tự của lớp, không phải lũy thừa. Hàm step của perceptron được thay bằng các hàm như ReLU hay Sigmoid, lý do nằm ở bài Các hàm kích hoạt.
+Số $(1)$ ở trên đầu là số thứ tự của lớp, không phải lũy thừa. Hàm step của perceptron được thay bằng các hàm như ReLU hay Sigmoid, lý do nằm ở bài [Các hàm kích hoạt](/blog/activations/).
 
 Gọi là "hidden" (ẩn) vì dữ liệu chỉ cho ta biết input và đáp án, còn giá trị ở các lớp giữa thì không ai cho trước, mạng phải tự tìm ra. Một mạng có thể có nhiều hidden layer nối tiếp nhau, càng nhiều lớp thì càng biểu diễn được những quan hệ phức tạp.
 
@@ -126,11 +126,11 @@ Thử tiếp: giữ 4 neuron nhưng đổi Activation sang Linear. Mạng lại 
 - Đừng đặt ReLU sau output layer: nó chặn hết giá trị âm.
 - 2 neuron là đủ để **biểu diễn** XOR, nhưng khi **huấn luyện** với đúng 2 neuron thì có lần kẹt, tùy trọng số khởi tạo. Vì vậy người ta thường dùng nhiều hơn.
 - "Xấp xỉ được mọi hàm" không có nghĩa là "học được mọi hàm từ dữ liệu".
-- Trong PyTorch, khi huấn luyện bài phân loại thì output layer thường để trống, không đặt Sigmoid hay Softmax, vì hàm loss đã tự làm việc đó. Chi tiết ở bài Loss function.
+- Trong PyTorch, khi huấn luyện bài phân loại thì output layer thường để trống, không đặt Sigmoid hay Softmax, vì hàm loss đã tự làm việc đó. Chi tiết ở bài [Loss function](/blog/loss-functions/).
 
 ## Bài tiếp theo
 
-Giờ ta theo chân một batch dữ liệu đi qua mạng và ghi lại shape ở từng bước: forward pass.
+Giờ ta theo chân một batch dữ liệu đi qua mạng và ghi lại shape ở từng bước: [forward pass](/blog/mlp-forward-pass/).
 
 ## Tham khảo
 

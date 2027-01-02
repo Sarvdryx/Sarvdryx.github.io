@@ -214,7 +214,7 @@ $$
 f(\mathbf{a} + \Delta) \approx f(\mathbf{a}) + \nabla f(\mathbf{a}) \cdot \Delta + \tfrac12\,\Delta^\top H_f(\mathbf{a})\,\Delta.
 $$
 
-Các vector riêng của $H_f$ là các hướng cong chính, trị riêng tương ứng là độ cong theo hướng đó: dương thì đồ thị cong lên, âm thì cong xuống.
+Các [vector riêng](/blog/eigenvalues/) của $H_f$ là các hướng cong chính, trị riêng tương ứng là độ cong theo hướng đó: dương thì đồ thị cong lên, âm thì cong xuống.
 
 Trong gradient descent, hướng có trị riêng lớn là hướng mặt loss cong gắt, learning rate quá lớn sẽ làm loss dao động hoặc phân kỳ theo hướng này. Mạng có $n$ tham số thì $H_f$ có $n^2$ phần tử, nên thực tế người ta không tính nó trực tiếp.
 
@@ -277,4 +277,4 @@ $$
 
 Vậy giá trị nhỏ nhất là $1$, lớn nhất là $2$.
 
-Bài PCA dùng đúng phương pháp này để tìm các trục chính.
+Bài [PCA](/blog/pca/#giải-bằng-nhân-tử-lagrange) dùng đúng phương pháp này để tìm các trục chính.

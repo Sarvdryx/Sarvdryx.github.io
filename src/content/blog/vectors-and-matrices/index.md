@@ -25,9 +25,9 @@ Trước khi vào định nghĩa, mình điểm qua vài chỗ mà các bạn ch
 |---|---|---|
 | Dữ liệu | một ảnh là một ma trận, một batch là nhiều vector xếp chồng thành ma trận | bài này |
 | Một lớp của mạng | cả lớp gói gọn trong một phép nhân ma trận $XW$ | bài này |
-| Tìm ảnh giống nhau, attention | tích vô hướng đo hai vector khớp nhau đến đâu | Tích vô hướng và cosine |
-| Giảm chiều dữ liệu | vector riêng chỉ ra hướng dữ liệu trải rộng nhất | Trị riêng, PCA |
-| Nén mô hình, fine-tune bằng LoRA | thay ma trận lớn bằng tích của hai ma trận nhỏ | SVD |
+| Tìm ảnh giống nhau, attention | tích vô hướng đo hai vector khớp nhau đến đâu | [Tích vô hướng và cosine](/blog/norms-dot-cosine/) |
+| Giảm chiều dữ liệu | vector riêng chỉ ra hướng dữ liệu trải rộng nhất | [Trị riêng](/blog/eigenvalues/), [PCA](/blog/pca/) |
+| Nén mô hình, fine-tune bằng LoRA | thay ma trận lớn bằng tích của hai ma trận nhỏ | [SVD](/blog/svd/) |
 
 Cả năm bài của cụm này xoay quanh đúng bảng trên. Bài đầu tiên lo hai dòng đầu, cũng là hai dòng dùng nhiều nhất.
 
@@ -189,7 +189,7 @@ $$
 \begin{pmatrix} 1 \\ 2 \\ 2 \end{pmatrix}\begin{pmatrix} 1 & 1 & 1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 1 & 1 & 1 \\ 2 & 2 & 2 & 2 \\ 2 & 2 & 2 & 2 \end{pmatrix}.
 $$
 
-Ma trận này có 12 số nhưng chỉ cần lưu $3 + 4 = 7$ số. Hạng thấp nghĩa là thông tin bị lặp nhiều, nên nén được. Bài SVD dựa đúng vào ý này.
+Ma trận này có 12 số nhưng chỉ cần lưu $3 + 4 = 7$ số. Hạng thấp nghĩa là thông tin bị lặp nhiều, nên nén được. Bài [SVD](/blog/svd/) dựa đúng vào ý này.
 
 ## Ma trận trực giao
 
@@ -205,7 +205,7 @@ $$
 \mathbf{q}_i^\top \mathbf{q}_j = \begin{cases} 1 & \text{nếu } i = j \quad (\text{mỗi cột có độ dài 1}) \\ 0 & \text{nếu } i \neq j \quad (\text{hai cột bất kỳ vuông góc nhau}). \end{cases}
 $$
 
-Một họ vector như vậy gọi là **trực chuẩn**: vừa trực giao, vừa có độ dài 1. (Vì sao tích bằng $0$ nghĩa là vuông góc thì xem ở bài sau.)
+Một họ vector như vậy gọi là **trực chuẩn**: vừa trực giao, vừa có độ dài 1. (Vì sao tích bằng $0$ nghĩa là vuông góc thì xem ở [bài sau](/blog/norms-dot-cosine/#tích-vô-hướng).)
 
 **Ví dụ.** Phép quay một góc $\theta$:
 
@@ -232,7 +232,7 @@ Hai ma trận $U$ và $V$ trong SVD, cũng như ma trận vector riêng của m�
 
 ## Bài tiếp theo
 
-Phép nhân ma trận thật ra là rất nhiều tích vô hướng xếp cạnh nhau. Bài sau nói về tích vô hướng, độ dài của vector và cách đo hai vector giống nhau đến đâu.
+Phép nhân ma trận thật ra là rất nhiều tích vô hướng xếp cạnh nhau. [Bài sau](/blog/norms-dot-cosine/) nói về tích vô hướng, độ dài của vector và cách đo hai vector giống nhau đến đâu.
 
 ## Tham khảo
 

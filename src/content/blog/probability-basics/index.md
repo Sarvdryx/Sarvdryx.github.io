@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** khi mô hình nói "80% là mèo" thì con số đó nằm trong khung lý thuyết nào, và ta mô tả sự không chắc chắn bằng những đại lượng gì?
 >
-> **Nên đọc trước:** Đạo hàm riêng và vector gradient (chỉ cần nhớ tích phân cơ bản).
+> **Nên đọc trước:** [Đạo hàm riêng và vector gradient](/blog/gradient/) (chỉ cần nhớ tích phân cơ bản).
 
 ## Xác suất là gì
 
@@ -128,7 +128,7 @@ $$
 C = \begin{pmatrix} 2{,}5 & 1{,}5 \\ 1{,}5 & 2{,}5 \end{pmatrix}.
 $$
 
-Hiệp phương sai dương: hai tọa độ có xu hướng cùng tăng. Bài PCA dùng chính ma trận này để tìm hướng dữ liệu trải rộng nhất.
+Hiệp phương sai dương: hai tọa độ có xu hướng cùng tăng. Bài [PCA](/blog/pca/) dùng chính ma trận này để tìm hướng dữ liệu trải rộng nhất.
 
 ## Các phân phối thường gặp
 
@@ -194,7 +194,7 @@ Con số thấp bất ngờ vì người khỏe đông hơn rất nhiều, nên 
 
 ## Bài tiếp theo
 
-Ở đây ta cho sẵn tham số ($p$, $\mu$, $\sigma$) rồi tính xác suất của dữ liệu. Thực tế thì ngược lại: có dữ liệu, phải đoán tham số. Đó là việc của MLE.
+Ở đây ta cho sẵn tham số ($p$, $\mu$, $\sigma$) rồi tính xác suất của dữ liệu. Thực tế thì ngược lại: có dữ liệu, phải đoán tham số. Đó là việc của [MLE](/blog/mle/).
 
 ## Tham khảo
 

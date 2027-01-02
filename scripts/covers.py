@@ -455,6 +455,23 @@ def mobilenet_efficientnet():
     return boxes(out.astype(np.uint8), [((W - s) / 2, (H - s) / 2, (W + s) / 2, (H + s) / 2, (60, 210, 255)) for s in h])
 
 
+def classification_metrics():
+    """Coin pixels found by one global threshold, checked pixel by pixel against a watershed mask."""
+    from scipy.ndimage import binary_fill_holes
+    from skimage import filters, segmentation
+    im = data.coins()
+    markers = np.where(im < 30, 1, np.where(im > 150, 2, 0))
+    truth = binary_fill_holes(segmentation.watershed(filters.sobel(im), markers) == 2)
+    pred = im > 110
+    out = cv2.cvtColor(im, cv2.COLOR_GRAY2BGR).astype(np.float32)
+    for mask, colour in ((truth & pred, (80, 190, 60)), (~truth & pred, (60, 70, 235)), (truth & ~pred, (235, 150, 40))):
+        out[mask] = out[mask] * 0.35 + np.array(colour, np.float32) * 0.65
+    k = W / im.shape[1]
+    big = cv2.resize(out.astype(np.uint8), (W, int(im.shape[0] * k)), interpolation=cv2.INTER_CUBIC)
+    top = (big.shape[0] - H) // 2
+    return big[top:top + H]
+
+
 if __name__ == "__main__":
     slugs = sorted(d.name for d in (PUBLIC.parent / "src/content/blog").iterdir() if d.is_dir())
     want = sys.argv[1:] or slugs

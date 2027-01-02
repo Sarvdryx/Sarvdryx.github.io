@@ -13,9 +13,9 @@ lang: vi
 
 > **Bài này trả lời:** một batch ảnh đi qua MLP thì biến đổi thế nào ở từng bước, và làm sao tự viết ra shape mà không cần chạy code?
 >
-> **Nên đọc trước:** Neural network, Phép nhân ma trận theo shape.
+> **Nên đọc trước:** [Neural network](/blog/mlp/), [Phép nhân ma trận theo shape](/blog/vectors-and-matrices/).
 
-Ở bài trước ta đã biết một neural network gồm những lớp nào. Bài này cho dữ liệu đi qua các lớp đó, từ input tới output. Chiều đi này gọi là **forward pass**. Trọng tâm là shape, vì phần lớn lỗi khi mới viết mạng đều là sai shape.
+Ở [bài trước](/blog/mlp/) ta đã biết một neural network gồm những lớp nào. Bài này cho dữ liệu đi qua các lớp đó, từ input tới output. Chiều đi này gọi là **forward pass**. Trọng tâm là shape, vì phần lớn lỗi khi mới viết mạng đều là sai shape.
 
 ## Quy ước
 
@@ -107,7 +107,7 @@ Trường hợp cuối nguy hiểm nhất vì code vẫn chạy bình thường.
 
 ## Bài tiếp theo
 
-Bước $\phi$ mới chỉ được nhắc qua. Bài sau so các hàm kích hoạt với nhau.
+Bước $\phi$ mới chỉ được nhắc qua. [Bài sau](/blog/activations/) so các hàm kích hoạt với nhau.
 
 ## Tham khảo
 

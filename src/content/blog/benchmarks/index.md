@@ -15,7 +15,7 @@ lang: vi
 
 > **Bài này trả lời:** khi một paper ghi "76,1% top-1 trên ImageNet" thì con số đó đo thế nào, và khi nào được đem so với con số của mạng khác?
 >
-> **Nên đọc trước:** Dataset ảnh: ground truth, cách đánh nhãn và định dạng nhãn.
+> **Nên đọc trước:** [Dataset ảnh: ground truth, cách đánh nhãn và định dạng nhãn](/blog/image-datasets/).
 
 ## Định nghĩa benchmark
 
@@ -112,11 +112,11 @@ Số phép nhân cộng chỉ là ước lượng của tốc độ. Hai mạng 
 
 ### Bộ nhớ
 
-Phần dễ tính là tham số. Mỗi số thực 32 bit chiếm 4 byte, nên ResNet-50 với 25,56 triệu tham số cần khoảng $25{,}56 \times 4 \approx 102$ MB. Khi chạy còn phải giữ các feature map. Khi train thì tốn hơn nhiều, vì phải giữ feature map của mọi lớp để lan truyền ngược, cộng với gradient và các biến phụ của optimizer. Bài Gradient accumulation và checkpointing nói về cách giảm phần này.
+Phần dễ tính là tham số. Mỗi số thực 32 bit chiếm 4 byte, nên ResNet-50 với 25,56 triệu tham số cần khoảng $25{,}56 \times 4 \approx 102$ MB. Khi chạy còn phải giữ các feature map. Khi train thì tốn hơn nhiều, vì phải giữ feature map của mọi lớp để lan truyền ngược, cộng với gradient và các biến phụ của optimizer. Bài [Gradient accumulation và checkpointing](/blog/gradient-accumulation-checkpointing/) nói về cách giảm phần này.
 
 ## Độ đo cho các bài toán khác
 
-**Detection dùng mAP** (mean average precision). Mỗi khung dự đoán được coi là đúng nếu cùng lớp với một vật thật và có **IoU** với khung thật vượt một ngưỡng. IoU là diện tích phần chung chia diện tích phần hợp, đã tính tay ở bài trước. Từ các khung đúng và sai, vẽ đường precision theo recall của mỗi lớp, lấy diện tích dưới đường đó là AP, rồi lấy trung bình trên các lớp là mAP. Ngưỡng IoU phải ghi rõ: Pascal VOC dùng 0,5, còn COCO lấy trung bình trên 10 ngưỡng từ 0,5 tới 0,95. Cùng một mô hình thì mAP kiểu COCO thấp hơn, nên không so hai loại với nhau.
+**Detection dùng mAP** (mean average precision). Mỗi khung dự đoán được coi là đúng nếu cùng lớp với một vật thật và có **IoU** với khung thật vượt một ngưỡng. IoU là diện tích phần chung chia diện tích phần hợp, đã tính tay ở [bài trước](/blog/image-datasets/#độ-đồng-thuận-giữa-người-đánh-nhãn). Từ các khung đúng và sai, vẽ đường precision theo recall của mỗi lớp, lấy diện tích dưới đường đó là AP, rồi lấy trung bình trên các lớp là mAP. Ngưỡng IoU phải ghi rõ: Pascal VOC dùng 0,5, còn COCO lấy trung bình trên 10 ngưỡng từ 0,5 tới 0,95. Cùng một mô hình thì mAP kiểu COCO thấp hơn, nên không so hai loại với nhau.
 
 **Segmentation dùng mIoU hoặc Dice.** IoU tính trên tập pixel của từng lớp rồi lấy trung bình các lớp thành **mIoU**. **Dice** bằng hai lần phần chung chia cho tổng số pixel của hai mask, luôn lớn hơn hoặc bằng IoU trên cùng một cặp mask. Ví dụ hai mask 100 pixel, trùng nhau 50 pixel: IoU là $50/150 \approx 0{,}33$, Dice là $100/200 = 0{,}5$. Công thức và quan hệ giữa hai độ đo nằm ở bài Evaluation metrics.
 
@@ -230,7 +230,7 @@ Mức độ thực tế nhẹ hơn ví dụ này. Năm 2019, một nhóm tạo t
 7. Chi phí đếm bằng phép nhân cộng hay FLOPs?
 8. Chênh lệch có lớn hơn sai số giữa các seed không?
 
-**Bài tiếp theo:** LeNet-5 và AlexNet. Bảng kết quả của hai mạng này trên MNIST và ImageNet đọc được bằng danh sách trên.
+**Bài tiếp theo:** [LeNet-5 và AlexNet](/blog/lenet-alexnet/). Bảng kết quả của hai mạng này trên MNIST và ImageNet đọc được bằng danh sách trên.
 
 ## Tham khảo
 

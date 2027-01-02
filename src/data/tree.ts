@@ -4,7 +4,7 @@ import type { Status } from '../i18n';
 export type Track = 'core' | 'cv' | 'nlp' | 'systems';
 export interface Lesson { id: string; en: string; vi: string; core: boolean; status: 'todo' | 'review' | 'done'; hasNote: boolean; temp: boolean }
 export interface Group { en: string; vi: string; lessons: Lesson[] }
-export interface Section { id: string; track: Track; en: string; vi: string; groups: Group[] }
+export interface Section { id: string; track: Track; en: string; vi: string; notice?: { en: string; vi: string }; groups: Group[] }
 
 // The tree as cv-notes exports it, one entry per lesson. Pages show `treeWithPosts()` from lib/tree.ts instead.
 export const sections = (raw as { sections: Section[] }).sections;

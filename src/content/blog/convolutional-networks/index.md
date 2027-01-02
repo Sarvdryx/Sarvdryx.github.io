@@ -78,7 +78,7 @@ Trong đó $I_c$ là kênh $c$ của ảnh, $W_c$ là lớp của nhân lọc �
 - **Kênh** (channel): một lớp 2D trong khối dữ liệu. Ảnh màu có 3 kênh R, G, B. Số kênh cũng gọi là depth.
 - **Feature map** (bản đồ đặc trưng): kênh đầu ra do một nhân lọc tạo ra. Giá trị lớn ở đâu nghĩa là đặc trưng mà nhân lọc tìm xuất hiện ở đó.
 
-Cả ảnh vào, feature map và trọng số đều là tensor, tức mảng số nhiều chiều. Kích thước một khối trong bài viết theo thứ tự **cao × rộng × kênh**, ví dụ $32 \times 32 \times 3$.
+Cả ảnh vào, feature map và trọng số đều là [tensor](/blog/mlp-forward-pass/#thuật-ngữ), tức mảng số nhiều chiều. Kích thước một khối trong bài viết theo thứ tự **cao × rộng × kênh**, ví dụ $32 \times 32 \times 3$.
 
 ---
 
@@ -122,7 +122,7 @@ $$
 
 **Lớp "conv" trong CNN thật ra tính tương quan chéo.** PyTorch, TensorFlow đều không xoay nhân lọc. Điều này không ảnh hưởng gì vì trọng số là do mạng học: nếu dùng tích chập thật, mạng chỉ việc học ra nhân lọc đã xoay sẵn và cho cùng kết quả. Vì vậy theo thói quen người ta vẫn gọi là tích chập, và các bài sau cũng vậy.
 
-Khi nhân lọc đặc chế bằng tay (như Sobel trong xử lý ảnh) thì phải phân biệt, vì xoay nhân lọc có thể đổi dấu kết quả. Xem thêm tương quan và tích chập khi lọc ảnh.
+Khi nhân lọc đặc chế bằng tay (như Sobel trong xử lý ảnh) thì phải phân biệt, vì xoay nhân lọc có thể đổi dấu kết quả. Xem thêm [tương quan và tích chập khi lọc ảnh](/blog/image-smoothing/#tương-quan-và-tích-chập).
 
 ### 2.2. Kết nối cục bộ
 
@@ -226,7 +226,7 @@ d = 1:  w[0]*x[0] + w[1]*x[1] + w[2]*x[2]
 d = 2:  w[0]*x[0] + w[1]*x[2] + w[2]*x[4]
 ```
 
-Số trọng số không đổi nhưng vùng nhìn rộng hơn, từ 3 ô thành 5 ô. Ghi chú CS231n đếm số ô trống ở giữa nên gọi conv thường là độ giãn 0. Bài này và PyTorch đếm từ 1. Chi tiết và hình minh họa ở bài Các biến thể của convolution.
+Số trọng số không đổi nhưng vùng nhìn rộng hơn, từ 3 ô thành 5 ô. Ghi chú CS231n đếm số ô trống ở giữa nên gọi conv thường là độ giãn 0. Bài này và PyTorch đếm từ 1. Chi tiết và hình minh họa ở bài [Các biến thể của convolution](/blog/conv-variants/#dilated-convolution).
 
 ---
 
@@ -277,29 +277,7 @@ Trong đó `*` là lặp lại, `POOL?` là có thể có hoặc không, $N$ là
 
 ### 6.2. Chồng 3 lớp conv nhỏ thay vì 1 lớp conv to
 
-Như ta đã biết thì chồng nhiều lớp conv lên nhau thì lớp sau sẽ thấy được bức tranh tổng quát hơn của lớp trước. Xét trường hợp 1D với hai lớp conv kích thước 3, stride 1:
-
-```text
-Input:    x0   x1   x2   x3   x4
-            \   |   /
-CONV 1:        h1   h2   h3         h1 nhìn x0, x1, x2
-                 \   |   /          h2 nhìn x1, x2, x3
-CONV 2:              y              h3 nhìn x2, x3, x4
-```
-
-Nhìn ngược từ dưới lên thì `y` lấy thông tin từ `h1, h2, h3`, mà mỗi ô `h` lại lấy từ 3 ô của input. Gom hết lại thì `y` bị ảnh hưởng bởi toàn bộ các ô từ `x0` đến `x4`, tổng cộng là 5 ô. Cứ thêm một lớp kích thước 3 thì nhìn thêm được 2 ô nữa, nên 3 lớp sẽ nhìn được 7 ô.
-
-Như vậy thì có thể dùng 1 lớp conv có kích thước 7 để nó nhìn hết thay vì dùng 3 lớp kích thước 3. Tuy nhiên cái này vướng phải 2 nhược điểm:
-
-1. **Kém biểu diễn hơn:** 1 lớp này nó chỉ có thể thực hiện phép tính tuyến tính trên đầu vào, còn 3 lớp conv có lớp activation xen kẽ nên biểu diễn tốt hơn các đặc trưng phi tuyến.
-2. **Tốn tham số hơn:** giả sử tất cả các khối đều có $C$ kênh (đầu vào có $C$ kênh và đầu ra cũng có $C$ kênh, nên phải dùng đúng $C$ bộ lọc), chưa tính bias:
-
-| Cách làm | Số tham số |
-|---|---|
-| 1 lớp CONV 7x7 | $C \times (7 \times 7 \times C) = 49C^2$ |
-| 3 lớp CONV 3x3 | $3 \times (C \times (3 \times 3 \times C)) = 27C^2$ |
-
-Vì vậy nên ưu tiên chồng nhiều lớp conv nhỏ.
+Ba lớp $3 \times 3$ nối tiếp nhìn cùng vùng $7 \times 7$ như một lớp $7 \times 7$, nhưng ít tham số hơn ($27C^2$ so với $49C^2$) và có thêm hai lớp activation. Vì vậy nên ưu tiên chồng nhiều lớp conv nhỏ. Giải thích đầy đủ ở bài [VGG và Inception](/blog/vgg-inception/#ý-tưởng-chính).
 
 ### 6.3. Các quy tắc chọn kích thước lớp
 

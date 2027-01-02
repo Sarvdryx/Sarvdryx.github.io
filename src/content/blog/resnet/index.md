@@ -14,51 +14,13 @@ lang: vi
 
 > **Bài này trả lời:** vì sao xếp thêm lớp có thể làm mạng tệ đi, và làm sao train được mạng hơn 100 lớp?
 >
-> **Nên đọc trước:** VGG và Inception, BatchNorm trong CNN, Backpropagation.
+> **Nên đọc trước:** [VGG và Inception, BatchNorm trong CNN](/blog/vgg-inception/), [Backpropagation](/blog/backpropagation/).
 
 ## Kiến thức nhắc lại
 
-### Số trọng số và số phép nhân của lớp conv
+**Chi phí của lớp conv.** Lớp có $K$ nhân lọc $F \times F$ trên $D_{in}$ kênh có $F \cdot F \cdot D_{in} \cdot K$ trọng số, và số phép nhân bằng số trọng số nhân với $H \times W$ của đầu ra ([cách đếm](/blog/conv-variants/#convolution-thường)). ResNet bỏ bias của lớp conv vì BatchNorm phía sau đã có tham số cộng.
 
-Một nhân lọc $F \times F$ nhìn hết $D_{in}$ kênh của đầu vào, nên nó có $F \cdot F \cdot D_{in}$ trọng số. Lớp có $K$ nhân lọc thì cho ra $K$ kênh và có
-
-$$
-\text{số trọng số} = (F \cdot F \cdot D_{in}) \cdot K.
-$$
-
-Mỗi nhân lọc còn có một bias. Trong ResNet, sau mỗi lớp conv là BatchNorm đã có sẵn tham số cộng thêm, nên lớp conv bỏ bias và bài này cũng không tính bias.
-
-Đầu ra có $H \times W$ vị trí. Ở mỗi vị trí, từng trọng số được nhân một lần, nên
-
-$$
-\text{số phép nhân} = \text{số trọng số} \times H \times W.
-$$
-
-**Ví dụ.** Đầu vào có 256 kênh, đầu ra cỡ $56 \times 56$:
-
-- conv $3 \times 3$, ra 256 kênh: $3 \cdot 3 \cdot 256 \cdot 256 = 589\,824$ trọng số, nhân với $56 \cdot 56 = 3136$ vị trí thành khoảng 1,85 tỉ phép nhân.
-- conv $1 \times 1$, ra 64 kênh: $1 \cdot 1 \cdot 256 \cdot 64 = 16\,384$ trọng số, khoảng 0,05 tỉ phép nhân.
-
-Số kênh vào và số kênh ra đều nằm trong tích. Giảm cả hai đi 4 lần thì số trọng số giảm 16 lần. Phần [Bottleneck block](#bottleneck-block) dùng đúng điều này.
-
-### Vanishing và exploding gradient
-
-Trong lan truyền ngược, gradient bắt đầu từ loss rồi đi về lớp đầu. Theo quy tắc móc xích, qua mỗi lớp nó bị nhân với đạo hàm của lớp đó. Mạng 20 lớp thì gradient ở lớp đầu là tích của khoảng 20 thừa số.
-
-- **Vanishing gradient** (gradient biến mất): các thừa số thường nhỏ hơn 1 nên tích gần bằng 0. Trọng số ở các lớp đầu gần như không được cập nhật.
-- **Exploding gradient** (gradient bùng nổ): các thừa số thường lớn hơn 1 nên tích rất lớn. Mỗi bước cập nhật nhảy quá xa, loss dao động hoặc thành `nan`.
-
-**Ví dụ.** Gradient ở lớp cuối bằng 1, đi ngược qua 20 lớp, learning rate là 0,1:
-
-- Mỗi lớp nhân với 0,5: $0{,}5^{20} \approx 0{,}00000095$. Trọng số ở lớp đầu chỉ đổi khoảng một phần mười triệu mỗi bước.
-- Mỗi lớp nhân với 1,5: $1{,}5^{20} \approx 3325$. Trọng số ở lớp đầu nhảy hơn 300 đơn vị trong một bước.
-
-Các bài trước đã có những cách xử lý:
-
-- Bài Hàm kích hoạt giải thích vì sao sigmoid dễ gây vanishing gradient hơn ReLU.
-- Bài Khởi tạo trọng số chọn độ lớn trọng số ban đầu để tín hiệu không nhỏ dần hay lớn dần qua các lớp.
-- Bài Learning rate scheduling, warmup và gradient clipping cắt gradient về một ngưỡng tối đa, dùng cho exploding.
-- BatchNorm chuẩn hóa tín hiệu sau từng lớp.
+**Vanishing và exploding gradient.** Gradient về tới lớp đầu là tích của rất nhiều thừa số nên có thể gần bằng 0 hoặc rất lớn ([Hàm kích hoạt](/blog/activations/#vanishing-gradient)). Các bài trước xử lý bằng ReLU, [khởi tạo trọng số](/blog/weight-initialization/), [gradient clipping](/blog/lr-schedule-warmup-clipping/) và [BatchNorm](/blog/vgg-inception/#batchnorm-trong-cnn).
 
 ## Bối cảnh ra đời
 
@@ -70,7 +32,7 @@ Với VGG, tăng từ 11 lên 16 lớp thì error giảm, tới 19 lớp thì g�
 
 ### Phép identity
 
-**Identity** là phép giữ nguyên: đầu ra bằng đúng đầu vào, $y = x$. Vào $[1, 2, 3]$ thì ra $[1, 2, 3]$. Phép này không giúp gì cho việc phân loại, nhưng nó cho ta một mốc để biết mạng 34 lớp ít nhất phải tốt tới đâu.
+**Identity** là phép giữ nguyên: đầu ra bằng đúng đầu vào, $y = x$. Phép này không giúp gì cho việc phân loại, nhưng nó cho ta một mốc để biết mạng 34 lớp ít nhất phải tốt tới đâu.
 
 Lấy mạng 18 lớp đã train xong và chép nguyên trọng số của nó sang mạng 34 lớp. Cho 16 lớp còn lại làm phép identity. Mạng 34 lớp này cho dự đoán giống hệt mạng 18 lớp trên mọi ảnh, nên error cũng bằng nhau.
 
@@ -78,13 +40,7 @@ Lấy mạng 18 lớp đã train xong và chép nguyên trọng số của nó s
 
 Vậy với mạng 34 lớp, có ít nhất một bộ trọng số cho training error không cao hơn mạng 18 lớp. Khi train thật, SGD lại dừng ở một bộ trọng số kém hơn. Mạng 34 lớp đủ khả năng biểu diễn lời giải tốt, chỗ khó là **tìm ra** lời giải đó.
 
-**Lớp conv khó học phép identity.** Xét một lớp conv $3 \times 3$ có 64 kênh vào và 64 kênh ra. Muốn kênh ra thứ nhất chép lại kênh vào thứ nhất, nhân lọc thứ nhất phải có số 1 ở chính giữa và số 0 ở 8 ô xung quanh:
-
-$$
-\begin{bmatrix} 0 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}
-$$
-
-Ma trận này chỉ ứng với kênh vào thứ nhất. Phần của nhân lọc ứng với 63 kênh vào còn lại phải bằng 0 hết. Cả lớp có $3 \cdot 3 \cdot 64 \cdot 64 = 36\,864$ trọng số, trong đó đúng 64 số phải bằng 1, nằm đúng chỗ, và 36 800 số phải bằng 0. Trọng số lúc đầu là các số ngẫu nhiên, và SGD phải đưa chúng về đúng mẫu này ở cả 16 lớp. Vài lớp conv nối tiếp có thể tạo ra identity bằng các bộ trọng số khác, nhưng khi đó trọng số của chúng phải khớp với nhau, cũng không dễ hơn.
+**Lớp conv khó học phép identity.** Muốn chép nguyên 64 kênh vào ra 64 kênh, mỗi nhân lọc $3 \times 3$ phải có đúng một số 1 ở chính giữa phần ứng với kênh của nó, mọi trọng số khác bằng 0. Trọng số lúc đầu là các số ngẫu nhiên, và SGD phải đưa chúng về đúng mẫu này ở cả 16 lớp. Vài lớp conv nối tiếp có thể tạo ra identity bằng các bộ trọng số khác, nhưng cũng không dễ hơn.
 
 ResNet sửa cấu trúc của khối để phép identity trở thành việc dễ.
 
@@ -145,12 +101,9 @@ Số 1 trong ngoặc là do shortcut. Nhờ nó, $\frac{\partial L}{\partial y}$
 
 ![Hình 3: gradient đi ngược qua một khối có shortcut. Gradient vào khối bằng 1 và đạo hàm của F bằng 0,01. Hai nhánh cộng lại thành 1,01.](figures/resnet-gradient.png)
 
-**Ví dụ.** Mạng có 8 khối nối tiếp như ResNet-18, ở mỗi khối $\frac{\partial F}{\partial x} = 0{,}01$, và gradient ở khối cuối bằng 1. Gradient về tới khối đầu là:
+**Ví dụ.** Qua 8 khối nối tiếp, mỗi khối có $\frac{\partial F}{\partial x} = 0{,}01$: không có shortcut thì gradient còn $0{,}01^8 = 10^{-16}$, có shortcut thì còn $1{,}01^8 \approx 1{,}08$.
 
-- Không có shortcut: $0{,}01^8 = 10^{-16}$. Khối đầu không học được gì.
-- Có shortcut: $1{,}01^8 \approx 1{,}08$. Khối đầu nhận gần đủ gradient.
-
-Shortcut chống được vanishing, không tự chống được exploding. Nếu $\frac{\partial F}{\partial x} = 1$ ở cả 8 khối thì gradient tăng $2^8 = 256$ lần. ResNet vẫn cần BatchNorm và khởi tạo trọng số hợp lý.
+Shortcut chống được vanishing, không tự chống được exploding, nên ResNet vẫn cần BatchNorm và khởi tạo trọng số hợp lý.
 
 ### Mục đích của shortcut
 
@@ -233,13 +186,13 @@ Nhánh $F$ có ba lớp, mỗi lớp làm một việc:
 
 Tên *bottleneck* (cổ chai) là do đoạn giữa hẹp hơn hai đầu. Phần 256 kênh của $x$ không bị mất khi đi qua đoạn hẹp, vì shortcut đưa nguyên $x$ tới phép cộng.
 
-Tính số trọng số bằng công thức ở đầu bài:
+Tính số trọng số của ba lớp:
 
 $$
 \underbrace{1 \cdot 1 \cdot 256 \cdot 64}_{16\,384} + \underbrace{3 \cdot 3 \cdot 64 \cdot 64}_{36\,864} + \underbrace{1 \cdot 1 \cdot 64 \cdot 256}_{16\,384} = 69\,632.
 $$
 
-Nếu dùng residual block với hai lớp $3 \times 3$ trên 256 kênh thì cần $2 \cdot 589\,824 = 1\,179\,648$ trọng số, gấp khoảng 17 lần. Ở cỡ $56 \times 56$, đó là 3,70 tỉ phép nhân so với 0,22 tỉ.
+Nếu dùng residual block với hai lớp $3 \times 3$ trên 256 kênh thì cần $2 \cdot (3 \cdot 3 \cdot 256 \cdot 256) = 1\,179\,648$ trọng số, gấp khoảng 17 lần. Ở cỡ $56 \times 56$, đó là 3,70 tỉ phép nhân so với 0,22 tỉ.
 
 ### So sánh residual block và bottleneck block
 
@@ -277,10 +230,10 @@ Mạng sâu thêm chủ yếu ở stage thứ ba, nơi feature map chỉ còn $1
 
 ## Dataset và benchmark
 
-- **ImageNet (ILSVRC-2015):** 1,28 triệu ảnh train, 50 000 ảnh validation, 1000 lớp. Độ đo là top-1 và top-5 error, đã giải thích ở bài Benchmark.
+- **ImageNet (ILSVRC-2015):** 1,28 triệu ảnh train, 50 000 ảnh validation, 1000 lớp. Độ đo là top-1 và top-5 error, đã giải thích ở bài [Benchmark](/blog/benchmarks/#độ-đo-cho-classification).
 - **CIFAR-10:** 50 000 ảnh train và 10 000 ảnh test cỡ $32 \times 32$, 10 lớp. Các tác giả dùng tập này để thử mạng rất sâu, vì ảnh nhỏ nên train nhanh.
 
-Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy trung bình dự đoán (10-crop). ResNet-50 trở lên dùng shortcut kiểu B:
+Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy trung bình dự đoán ([10-crop](/blog/benchmarks/#số-lần-cắt-mỗi-ảnh)). ResNet-50 trở lên dùng shortcut kiểu B:
 
 | Mạng | Top-1 error | Top-5 error | Phép nhân cộng |
 |---|---|---|---|
@@ -291,7 +244,7 @@ Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy tr
 | ResNet-101 | 21,75% | 6,05% | 7,6 tỉ |
 | ResNet-152 | 21,43% | 5,71% | 11,3 tỉ |
 
-Số phép nhân cộng lấy từ paper, lệch một chút so với hai bài trước. Bài Benchmark ghi ResNet-50 là 4,1 tỉ vì bản của `torchvision` đặt stride 2 ở lớp $3 \times 3$ thay vì lớp $1 \times 1$. Bài VGG ghi VGG-16 là 15,5 tỉ vì tính cả các lớp fully connected.
+Số phép nhân cộng lấy từ paper, lệch một chút so với hai bài trước. Bài [Benchmark](/blog/benchmarks/#macs-và-flops) ghi ResNet-50 là 4,1 tỉ vì bản của `torchvision` đặt stride 2 ở lớp $3 \times 3$ thay vì lớp $1 \times 1$. Bài [VGG](/blog/vgg-inception/) ghi VGG-16 là 15,5 tỉ vì tính cả các lớp fully connected.
 
 Đọc bảng theo ba cặp:
 
@@ -309,13 +262,13 @@ Gộp 6 mạng, ResNet đạt top-5 error 3,57% trên tập test và thắng ILS
 - **Shortcut gần như miễn phí.** Khối giữ nguyên kích thước không thêm tham số nào, chỉ thêm một phép cộng.
 - **Nhẹ hơn VGG nhiều.** ResNet-50 có 25,6 triệu tham số, VGG-16 có 138 triệu, vì ResNet bỏ các lớp fully connected lớn.
 - **Dùng lại được cho bài toán khác.** Bỏ lớp cuối của ResNet đã train trên ImageNet, phần còn lại dùng làm bộ trích đặc trưng, ví dụ cho bài toán tìm vị trí của vật trong ảnh. Phần dùng lại này gọi là **backbone**.
-- **Shortcut được các mạng sau giữ lại.** ResNeXt, MobileNetV2 và ConvNeXt đều có phép cộng $x$.
+- **Shortcut được các mạng sau giữ lại.** [ResNeXt](/blog/resnext-densenet-senet/), [MobileNetV2](/blog/mobilenet-efficientnet/) và ConvNeXt đều có phép cộng $x$.
 
 ## Hạn chế
 
 - **Sâu mãi cũng không lợi.** Trên CIFAR-10, mạng 110 lớp có test error 6,43%, còn mạng 1202 lớp là 7,93%, dù training error của cả hai đều rất thấp. Lần này là overfitting: mạng 1202 lớp quá lớn so với 50 000 ảnh.
-- **Tốn bộ nhớ khi train**, vì phải giữ activation của nhiều lớp để lan truyền ngược. Bài Gradient accumulation và gradient checkpointing nói về cách giảm.
-- **Phụ thuộc vào BatchNorm**, nên kém ổn định khi batch rất nhỏ. Lý do ở bài Normalization.
+- **Tốn bộ nhớ khi train**, vì phải giữ activation của nhiều lớp để lan truyền ngược. Bài [Gradient accumulation và gradient checkpointing](/blog/gradient-accumulation-checkpointing/) nói về cách giảm.
+- **Phụ thuộc vào BatchNorm**, nên kém ổn định khi batch rất nhỏ. Lý do ở bài [Normalization](/blog/normalization/).
 - **Mở rộng vùng nhìn chậm.** Mỗi lớp conv $3 \times 3$ chỉ thêm một pixel ở mỗi phía của receptive field (tính trên feature map của lớp đó), nên muốn nhìn toàn ảnh phải qua nhiều lớp.
 
 ## Thí nghiệm về degradation
@@ -334,7 +287,7 @@ Không có shortcut, mạng 56 lớp có training loss cao hơn mạng 20 lớp,
 
 Dữ liệu và mạng ở đây rất nhỏ, và gradient chỉ đo lúc khởi tạo. Thí nghiệm loại được vanishing gradient, nhưng chưa đủ để kết luận gradient lớn là nguyên nhân.
 
-**Bài tiếp theo:** ResNeXt, DenseNet và SE-Net, ba hướng cải tiến từ residual block.
+**Bài tiếp theo:** [ResNeXt, DenseNet và SE-Net](/blog/resnext-densenet-senet/), ba hướng cải tiến từ residual block.
 
 ## Tham khảo
 

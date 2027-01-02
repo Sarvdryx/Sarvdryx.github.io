@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** một neuron làm được gì, và vì sao một phép logic đơn giản như XOR lại đánh gục nó?
 >
-> **Nên đọc trước:** Tích vô hướng.
+> **Nên đọc trước:** [Tích vô hướng](/blog/norms-dot-cosine/#tích-vô-hướng).
 
 Perceptron là phần tử cơ bản nhất của một neural network. Nó nhận vào nhiều con số input và đưa ra quyết định bằng một con số binary output $\hat{y}$, thường được sử dụng trong bài toán phân loại nhị phân.
 
@@ -143,7 +143,7 @@ Cộng (2) và (3) được $w_1 + w_2 + 2b \ge 0$, suy ra $w_1 + w_2 + b \ge -b
 
 ## Bài tiếp theo
 
-Neural network: nối nhiều perceptron thành nhiều lớp và giải quyết XOR.
+[Neural network](/blog/mlp/): nối nhiều perceptron thành nhiều lớp và giải quyết XOR.
 
 ## Tham khảo
 

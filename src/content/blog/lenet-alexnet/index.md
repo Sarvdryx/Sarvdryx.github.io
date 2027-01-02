@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** CNN ra đời để giải quyết vấn đề gì, và vì sao phải mất 14 năm nó mới thắng trên ảnh thật?
 >
-> **Nên đọc trước:** Convolution, parameter sharing, pooling và receptive field, Hàm kích hoạt.
+> **Nên đọc trước:** [Convolution, parameter sharing, pooling và receptive field](/blog/convolutional-networks/), [Hàm kích hoạt](/blog/activations/).
 
 ## Bài toán và loss chung của các mạng
 
@@ -24,7 +24,7 @@ $$
 L = -\sum_{k=1}^{K} y_k \log p_k = -\log p_{\text{lớp đúng}}.
 $$
 
-$y_k$ bằng 1 ở lớp đúng và bằng 0 ở các lớp còn lại, nên tổng chỉ còn một số hạng. Ví dụ ảnh là số 5: mạng cho $p_5 = 0{,}9$ thì $L = -\log 0{,}9 \approx 0{,}11$, còn cho $p_5 = 0{,}1$ thì $L \approx 2{,}30$. Đoán đúng mà càng chắc thì loss càng nhỏ. Phần này đã nói kỹ ở bài Loss function.
+$y_k$ bằng 1 ở lớp đúng và bằng 0 ở các lớp còn lại, nên tổng chỉ còn một số hạng. Ví dụ ảnh là số 5: mạng cho $p_5 = 0{,}9$ thì $L = -\log 0{,}9 \approx 0{,}11$, còn cho $p_5 = 0{,}1$ thì $L \approx 2{,}30$. Đoán đúng mà càng chắc thì loss càng nhỏ. Phần này đã nói kỹ ở bài [Loss function](/blog/loss-functions/).
 
 Có một ngoại lệ là LeNet-5 bản gốc, ra đời trước khi cách làm này phổ biến. Nó dùng một loss dựa trên khoảng cách, nói ở phần kiến trúc bên dưới.
 
@@ -45,7 +45,7 @@ LeNet-5 học luôn cả phần trích đặc trưng, với cấu trúc phù h�
 
 ### Dataset và benchmark
 
-- **Tập dữ liệu:** MNIST, gồm 60 000 ảnh train và 10 000 ảnh test, 10 chữ số. Ảnh $28 \times 28$ được đệm thành $32 \times 32$ để nét chữ ở sát mép vẫn nằm giữa vùng nhìn của các nhân lọc.
+- **Tập dữ liệu:** [MNIST](/blog/image-datasets/#các-tập-dữ-liệu-nên-biết), gồm 60 000 ảnh train và 10 000 ảnh test, 10 chữ số. Ảnh $28 \times 28$ được đệm thành $32 \times 32$ để nét chữ ở sát mép vẫn nằm giữa vùng nhìn của các nhân lọc.
 - **Độ đo:** test error, tức là tỉ lệ ảnh test bị phân loại sai.
 
 | Cách train | Test error |
@@ -57,7 +57,7 @@ Dòng thứ hai cho thấy data augmentation đã có ích từ năm 1998.
 
 ### Ý tưởng chính
 
-LeNet-5 kết hợp ba ý, cả ba đều đã giải thích ở bài Convolution:
+LeNet-5 kết hợp ba ý, cả ba đều đã giải thích ở bài [Convolution](/blog/convolutional-networks/):
 
 1. **Kết nối cục bộ:** mỗi neuron chỉ nhìn một vùng $5 \times 5$.
 2. **Chia sẻ tham số:** cùng một nhân lọc trượt trên toàn ảnh, nên một nét chữ được nhận ra dù nằm ở đâu.
@@ -77,7 +77,7 @@ Càng vào sâu, kích thước không gian càng nhỏ và số kênh càng nhi
 
 **Cách ghi kích thước.** Hình 1 ghi `số kênh@cao×rộng` (6@28x28) theo kiểu của bài báo và d2l. Bài này và các bài sau ghi **cao × rộng × kênh** ($28 \times 28 \times 6$). Code PyTorch lại xếp số kênh trước: một ảnh là `(C, H, W)`, một batch là `(N, C, H, W)` với `N` là số ảnh. Đây chỉ là khác thứ tự viết, khối số vẫn vậy.
 
-**Ảnh thay đổi thế nào qua từng lớp.** Kích thước sau lớp tích chập tính bằng $\frac{W - F + 2P}{S} + 1$, công thức ở bài Convolution. Ở đây padding $P = 0$ và stride $S = 1$:
+**Ảnh thay đổi thế nào qua từng lớp.** Kích thước sau lớp tích chập tính bằng $\frac{W - F + 2P}{S} + 1$, công thức ở bài [Convolution](/blog/convolutional-networks/). Ở đây padding $P = 0$ và stride $S = 1$:
 
 | Bước | Làm gì | Cách tính kích thước | Kết quả |
 |---|---|---|---|
@@ -120,7 +120,7 @@ Tổng cộng mạng có khoảng 60 000 tham số học được, trong đó ri
 ### Hạn chế
 
 - Chỉ hợp với ảnh nhỏ, một kênh và nền sạch.
-- `tanh` và `sigmoid` bão hòa ở hai đầu nên gradient dễ biến mất khi thêm lớp.
+- `tanh` và `sigmoid` bão hòa ở hai đầu nên [gradient dễ biến mất](/blog/activations/) khi thêm lớp.
 - Dữ liệu và phần cứng lúc đó chưa đủ để thử mạng lớn hơn. Trong hơn mười năm sau, nhiều nhóm vẫn chọn đặc trưng thiết kế bằng tay cộng với SVM.
 
 ## AlexNet
@@ -139,9 +139,9 @@ CNN đã có từ thời LeNet, nhưng đưa lên ảnh thật thì gặp ba tr�
 
 ### Dataset và benchmark
 
-**ImageNet (ILSVRC)** là tập ảnh chuẩn cho gần như mọi mạng trong chuỗi bài này: khoảng 1,2 triệu ảnh train, 50 000 ảnh validation, 150 000 ảnh test, chia thành 1000 lớp.
+**[ImageNet (ILSVRC)](/blog/image-datasets/#các-tập-dữ-liệu-nên-biết)** là tập ảnh chuẩn cho gần như mọi mạng trong chuỗi bài này: khoảng 1,2 triệu ảnh train, 50 000 ảnh validation, 150 000 ảnh test, chia thành 1000 lớp.
 
-Hai độ đo thường dùng, có ví dụ tính tay ở bài Benchmark:
+Hai độ đo thường dùng, có ví dụ tính tay ở bài [Benchmark](/blog/benchmarks/#độ-đo-cho-classification):
 
 - **Top-1 error:** tỉ lệ ảnh mà lớp có điểm cao nhất không đúng.
 - **Top-5 error:** tỉ lệ ảnh mà đáp án đúng không nằm trong 5 lớp có điểm cao nhất. Độ đo này hợp lý vì một ảnh ImageNet có thể chứa nhiều vật nhưng chỉ có một nhãn.
@@ -166,28 +166,11 @@ AlexNet giữ khuôn của LeNet và thêm bốn thứ giúp train được mạ
 
 ### ReLU thay cho tanh
 
-Khi lan truyền ngược, gradient đi qua mỗi lớp đều bị **nhân với đạo hàm của hàm kích hoạt**. Trọng số được cập nhật nhanh hay chậm phụ thuộc vào gradient đó, nên đạo hàm nhỏ thì học chậm.
-
 ![Hình 3: tanh và ReLU. Bên phải là đạo hàm, vùng tô màu là nơi tanh bão hòa.](figures/tanh-relu.png)
 
-- **tanh** chỉ có đạo hàm lớn khi $z$ gần 0. Khi $|z| > 2$, đường cong gần như nằm ngang và đạo hàm gần bằng 0. Neuron lúc đó gọi là bị **bão hòa**: dù dự đoán sai nhiều, trọng số của nó hầu như không đổi.
-- **ReLU** có đạo hàm đúng bằng 1 với mọi $z > 0$, lớn bao nhiêu cũng vậy. Gradient đi qua mà không bị thu nhỏ.
+tanh có đạo hàm gần bằng 0 khi $|z| > 2$, gọi là **bão hòa**. Gradient bị nhân với các số nhỏ này qua từng lớp nên gây vanishing gradient ([Hàm kích hoạt](/blog/activations/#vanishing-gradient)). ReLU có đạo hàm đúng bằng 1 với mọi $z > 0$, và chỉ cần so sánh với 0 nên tính cũng rẻ hơn.
 
-Ví dụ một neuron ở mỗi lớp có $z = 2$, và gradient đi ngược qua 5 lớp. Chỉ tính phần do hàm kích hoạt:
-
-| Hàm | Đạo hàm tại $z = 2$ | Sau 5 lớp |
-|---|---|---|
-| sigmoid | 0,105 | $0{,}105^5 \approx 0{,}000013$ |
-| tanh | 0,071 | $0{,}071^5 \approx 0{,}0000018$ |
-| ReLU | 1 | $1^5 = 1$ |
-
-Với tanh, lớp đầu tiên nhận gradient nhỏ hơn khoảng 570 000 lần nên gần như đứng yên. Hiện tượng này gọi là **vanishing gradient**, bài Hàm kích hoạt giải thích kỹ hơn.
-
-ReLU còn rẻ hơn khi tính: chỉ so sánh $z$ với 0, trong khi tanh cần hàm mũ.
-
-Trong thử nghiệm của paper trên CIFAR-10, mạng 4 lớp dùng ReLU đạt 25% training error **nhanh hơn 6 lần** so với dùng tanh. Với một mạng phải train gần một tuần, đây là khác biệt giữa làm được và không làm được.
-
-ReLU cũng có điểm yếu: $z < 0$ thì đạo hàm bằng 0, nên neuron nào luôn nhận $z$ âm sẽ ngừng học.
+Trong thử nghiệm của paper trên CIFAR-10, mạng 4 lớp dùng ReLU đạt 25% training error **nhanh hơn 6 lần** so với dùng tanh. Đổi lại, neuron nào luôn nhận $z$ âm thì đạo hàm bằng 0 và ngừng học.
 
 ### Kiến trúc mạng
 
@@ -213,7 +196,7 @@ Các điểm đáng chú ý:
 
 - **Kích thước đầu vào.** Paper ghi $224 \times 224$, nhưng với nhân lọc 11, stride 4 và không padding thì $(224 - 11)/4 + 1$ không ra số nguyên. Dùng 227 thì ra đúng 55, nên nhiều tài liệu ghi 227.
 - **conv1 giảm kích thước rất mạnh** bằng nhân lọc lớn và stride 4, để các lớp sau đỡ tốn tính toán.
-- **conv2, conv4, conv5 chia làm hai nhóm.** Mỗi nhóm nằm trên một GPU và chỉ nhìn các kênh trên GPU đó. Cách chia này gọi là **grouped convolution**. Ở đây nó chỉ để mạng vừa bộ nhớ, bài ResNeXt sẽ giải thích kỹ vì mạng đó dùng nó làm ý tưởng chính.
+- **conv2, conv4, conv5 chia làm hai nhóm.** Mỗi nhóm nằm trên một GPU và chỉ nhìn các kênh trên GPU đó. Cách chia này gọi là **grouped convolution**. Ở đây nó chỉ để mạng vừa bộ nhớ, còn [ResNeXt](/blog/resnext-densenet-senet/) dùng nó làm ý tưởng chính ([cách hoạt động](/blog/conv-variants/#grouped-convolution)).
 - **Overlapping pooling:** cửa sổ 3, stride 2 nên các vùng chồng lên nhau. Paper ghi nhận top-1 error giảm 0,4 điểm phần trăm.
 - **Local response normalization (LRN)** chuẩn hóa giữa các kênh cạnh nhau. Các mạng sau bỏ lớp này.
 

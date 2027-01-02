@@ -13,9 +13,9 @@ lang: vi
 
 > **Bài này trả lời:** bài toán nào thì dùng loss nào, và "on logits" khác gì bản thường?
 >
-> **Nên đọc trước:** MLE (nguồn gốc của các công thức), Cross-entropy.
+> **Nên đọc trước:** [MLE](/blog/mle/) (nguồn gốc của các công thức), [Cross-entropy](/blog/entropy-cross-entropy-kl/).
 
-Mạng đã cho ra dự đoán, giờ cần một con số để biết dự đoán đó sai đến đâu. Các công thức trong bài đều đã xuất hiện ở bài MLE. Lần này ta nhìn chúng ở góc độ sử dụng: gradient ra sao, tính thế nào cho an toàn và khi nào dùng cái nào.
+Mạng đã cho ra dự đoán, giờ cần một con số để biết dự đoán đó sai đến đâu. Các công thức trong bài đều đã xuất hiện ở bài [MLE](/blog/mle/#từ-mle-ra-các-hàm-loss). Lần này ta nhìn chúng ở góc độ sử dụng: gradient ra sao, tính thế nào cho an toàn và khi nào dùng cái nào.
 
 ## Loss dùng để làm gì
 
@@ -111,7 +111,7 @@ Dòng cuối hay bị quên: một ảnh vừa có "mèo" vừa có "ghế" thì
 
 ## Bài tiếp theo
 
-Có loss rồi thì cần biết dùng nó để cập nhật trọng số ra sao. Bài tiếp theo là gradient descent và mini-batch SGD.
+Có loss rồi thì cần biết dùng nó để cập nhật trọng số ra sao. Bài tiếp theo là [gradient descent và mini-batch SGD](/blog/gradient-descent/).
 
 ## Tham khảo
 

@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** nếu chỉ được giữ lại vài con số cho mỗi mẫu dữ liệu thì nên giữ những con số nào?
 >
-> **Nên đọc trước:** Ma trận trực giao, Tích vô hướng, Trị riêng và vector riêng. Phần hiệp phương sai nằm ở bài mở đầu Xác suất thống kê.
+> **Nên đọc trước:** [Ma trận trực giao](/blog/vectors-and-matrices/#ma-trận-trực-giao), [Tích vô hướng](/blog/norms-dot-cosine/#tích-vô-hướng), [Trị riêng và vector riêng](/blog/eigenvalues/). Phần hiệp phương sai nằm ở [bài mở đầu Xác suất thống kê](/blog/probability-basics/#hiệp-phương-sai).
 
 Để khởi động sao cho các bạn dễ hình dung nhất, mình sẽ lấy ví dụ đơn giản sau. Giả sử chúng ta có một vật thể 3D và chúng ta muốn nhìn nó ở góc nhìn 2D sao cho lượng thông tin (hình dáng, cấu trúc,...) được bảo toàn tối đa. Đấy là ý tưởng cốt lõi của phép PCA.
 
@@ -36,7 +36,7 @@ $$
 \mathbf{a}_i^\top \mathbf{a}_i = 1, \qquad \mathbf{a}_i^\top \mathbf{a}_j = 0 \quad (i \neq j).
 $$
 
-Tọa độ của $\mathbf{x}$ trên trục $\mathbf{a}_i$ chính là độ dài hình chiếu của $\mathbf{x}$ xuống trục đó. Ở bài Tích vô hướng ta đã biết
+Tọa độ của $\mathbf{x}$ trên trục $\mathbf{a}_i$ chính là độ dài hình chiếu của $\mathbf{x}$ xuống trục đó. Ở bài [Tích vô hướng](/blog/norms-dot-cosine/#tích-vô-hướng) ta đã biết
 
 $$
 \mathbf{a}_i^\top \mathbf{x} = \|\mathbf{a}_i\|\, \|\mathbf{x}\| \cos\theta,
@@ -58,7 +58,7 @@ $$
 
 ## Đi ngược lại từ y ra x
 
-Vì các trục là trực chuẩn với nhau nên $A$ là ma trận trực giao: $A A^\top = I$. Nhân $A$ vào bên trái hai vế của $\mathbf{y} = A^\top\mathbf{x}$, ta được
+Vì các trục là trực chuẩn với nhau nên $A$ là [ma trận trực giao](/blog/vectors-and-matrices/#ma-trận-trực-giao): $A A^\top = I$. Nhân $A$ vào bên trái hai vế của $\mathbf{y} = A^\top\mathbf{x}$, ta được
 
 $$
 \mathbf{x} = A\mathbf{y} = y_1\mathbf{a}_1 + y_2\mathbf{a}_2 + \dots + y_n\mathbf{a}_n = \sum_{i=1}^{n} y_i \mathbf{a}_i.
@@ -96,9 +96,9 @@ $$
 E\big[\|\mathbf{x} - \hat{\mathbf{x}}\|^2\big] = \sum_{i=k+1}^{n} \mathbf{a}_i^\top \underbrace{E[\mathbf{x}\mathbf{x}^\top]}_{C}\, \mathbf{a}_i = \sum_{i=k+1}^{n} \mathbf{a}_i^\top C\,\mathbf{a}_i.
 $$
 
-$C$ chính là **ma trận hiệp phương sai** của dữ liệu (nhờ $\mathbf{x}$ đã trừ trung bình). Đường chéo của nó là phương sai của từng chiều, các ô còn lại cho biết hai chiều biến thiên cùng nhau thế nào. Chi tiết nằm ở bài mở đầu Xác suất thống kê, còn ở đây chỉ cần nhớ hai điều:
+$C$ chính là **ma trận hiệp phương sai** của dữ liệu (nhờ $\mathbf{x}$ đã trừ trung bình). Đường chéo của nó là phương sai của từng chiều, các ô còn lại cho biết hai chiều biến thiên cùng nhau thế nào. Chi tiết nằm ở [bài mở đầu Xác suất thống kê](/blog/probability-basics/#hiệp-phương-sai), còn ở đây chỉ cần nhớ hai điều:
 
-- $C$ luôn đối xứng, nên theo định lý phổ nó có đủ $n$ vector riêng trực chuẩn.
+- $C$ luôn đối xứng, nên theo [định lý phổ](/blog/eigenvalues/#ma-trận-đối-xứng) nó có đủ $n$ vector riêng trực chuẩn.
 - Với $N$ mẫu, xếp mỗi mẫu đã trừ trung bình thành một dòng của $X_c \in \mathbb{R}^{N \times n}$ thì $C = \frac1N X_c^\top X_c$.
 
 ## Giải bằng nhân tử Lagrange
@@ -179,7 +179,7 @@ Chỉ giữ $\mathbf{a}_1$ thì còn $4/5 = 80\%$ phương sai. Tọa độ mớ
 
 ## Bài tiếp theo
 
-Với ảnh $1024 \times 1024$ thì $C$ có $10^{12}$ phần tử, không thể tính trực tiếp. SVD cho ra cùng kết quả mà không cần lập $C$. Ứng dụng PCA vào xử lý ảnh nằm ở phép biến đổi Karhunen–Loève.
+Với ảnh $1024 \times 1024$ thì $C$ có $10^{12}$ phần tử, không thể tính trực tiếp. [SVD](/blog/svd/) cho ra cùng kết quả mà không cần lập $C$. Ứng dụng PCA vào xử lý ảnh nằm ở [phép biến đổi Karhunen–Loève](/blog/karhunen-loeve/).
 
 ## Tham khảo
 

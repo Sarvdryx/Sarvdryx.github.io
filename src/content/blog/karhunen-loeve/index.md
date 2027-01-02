@@ -14,11 +14,11 @@ lang: vi
 
 > **Bài này trả lời:** làm sao biểu diễn một ảnh bằng ít con số nhất mà vẫn gần với ảnh gốc?
 >
-> **Nên đọc trước:** PCA, Ảnh số.
+> **Nên đọc trước:** [PCA](/blog/pca/), [Ảnh số](/blog/digital-image/).
 
 ## Phép biến đổi Karhunen-Loève
 
-**Phép biến đổi Karhunen-Loève** (KLT) là PCA áp dụng lên ảnh. Nó đổi các giá trị pixel sang một hệ trục mới, trong đó phần lớn thông tin dồn vào vài trục đầu tiên.
+**Phép biến đổi Karhunen-Loève** (KLT) là [PCA](/blog/pca/) áp dụng lên ảnh. Nó đổi các giá trị pixel sang một hệ trục mới, trong đó phần lớn thông tin dồn vào vài trục đầu tiên.
 
 KLT dùng để nén ảnh, bằng cách chỉ lưu hệ số của vài trục đầu, và để khử nhiễu, bằng cách bỏ các trục sau vốn chứa phần lớn nhiễu.
 
@@ -46,7 +46,7 @@ $$
 E\big[\|\mathbf{x} - \hat{\mathbf{x}}\|^2\big] = \lambda_{m+1} + \dots + \lambda_n.
 $$
 
-Không có hệ trục trực chuẩn nào cho sai lệch nhỏ hơn với cùng $m$. Hai kết quả này được chứng minh trong bài PCA.
+Không có hệ trục trực chuẩn nào cho sai lệch nhỏ hơn với cùng $m$. Hai kết quả này được chứng minh trong [bài PCA](/blog/pca/).
 
 **Ví dụ.** Mỗi vector gồm hai pixel kề nhau, với
 
@@ -98,7 +98,7 @@ $$
 | MSE | $373{,}5$ | $154{,}6$ | $91{,}1$ | $52{,}1$ |
 | PSNR (dB) | $22{,}4$ | $26{,}3$ | $28{,}6$ | $31{,}0$ |
 
-MSE đo trên ảnh dựng lại trùng với giá trị tính từ công thức. PSNR được định nghĩa ở bài Lọc không gian, càng lớn thì ảnh càng gần ảnh gốc.
+MSE đo trên ảnh dựng lại trùng với giá trị tính từ công thức. PSNR được định nghĩa ở bài [Lọc không gian](/blog/image-smoothing/#so-sánh-các-bộ-lọc), càng lớn thì ảnh càng gần ảnh gốc.
 
 ![Hình 3: vùng ảnh gốc và ảnh dựng lại khi mỗi khối giữ 1, 4, 8 và 16 hệ số.](figures/klt-reconstruct.png)
 
@@ -120,7 +120,7 @@ Giữ quá ít hệ số thì mất chi tiết, giữ quá nhiều thì nhiễu 
 
 ## So sánh với DCT
 
-Hệ trục của KLT được tính từ chính ảnh đang xét, nên mỗi ảnh có một bộ ảnh cơ sở riêng, phải tính và lưu kèm. **DCT** (discrete cosine transform), dùng trong JPEG, thay chúng bằng một bộ ảnh cơ sở cố định gồm các dao động cos:
+Hệ trục của KLT được tính từ chính ảnh đang xét, nên mỗi ảnh có một bộ ảnh cơ sở riêng, phải tính và lưu kèm. **DCT** (discrete cosine transform), dùng trong [JPEG](/blog/digital-image/#jpeg), thay chúng bằng một bộ ảnh cơ sở cố định gồm các dao động cos:
 
 $$
 F(u, v) = c(u)\,c(v)\sum_{x=0}^{7}\sum_{y=0}^{7} f(x, y)\cos\frac{(2x + 1)u\pi}{16}\cos\frac{(2y + 1)v\pi}{16},
@@ -155,7 +155,7 @@ KLT tốt nhất về lý thuyết, nhưng trên ảnh chụp DCT gần như b�
 
 ## Bài tiếp theo
 
-Phép biến đổi Fourier: cũng dùng cơ sở cố định như DCT, nhưng gồm các sóng sin và cos trải trên cả ảnh thay vì trên từng khối $8 \times 8$.
+[Phép biến đổi Fourier](/blog/fourier/): cũng dùng cơ sở cố định như DCT, nhưng gồm các sóng sin và cos trải trên cả ảnh thay vì trên từng khối $8 \times 8$.
 
 ## Tham khảo
 

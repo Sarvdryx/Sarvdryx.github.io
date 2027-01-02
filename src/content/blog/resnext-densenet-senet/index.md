@@ -14,24 +14,11 @@ lang: vi
 
 > **Bài này trả lời:** khi đã có residual block, còn cách nào làm mạng tốt hơn ngoài việc thêm lớp và thêm kênh?
 >
-> **Nên đọc trước:** Các biến thể của convolution, ResNet: residual block và bottleneck block.
+> **Nên đọc trước:** [Các biến thể của convolution](/blog/conv-variants/), [ResNet: residual block và bottleneck block](/blog/resnet/).
 
 ## Phép nhân cộng
 
-Các bảng trong bài so sánh mạng theo số **phép nhân cộng** (multiply-add, viết tắt MAC). Một phép nhân cộng là nhân một trọng số với một giá trị đầu vào, rồi cộng dồn vào tổng. Ví dụ tính $2 \cdot 1 + 3 \cdot 4 + 5 \cdot 2 = 24$ cần 3 phép nhân cộng, vì có 3 trọng số.
-
-Một lớp conv lặp lại việc này ở mọi vị trí của feature map ra, nên:
-
-$$
-\text{số phép nhân cộng} = \text{số trọng số} \times H_{\text{ra}} \times W_{\text{ra}}.
-$$
-
-Ví dụ conv $3 \times 3$, 64 kênh vào, 64 kênh ra, feature map ra cỡ $56 \times 56$:
-
-- Số trọng số: $3 \cdot 3 \cdot 64 \cdot 64 = 36\,864$.
-- Số phép nhân cộng: $36\,864 \cdot 56 \cdot 56 \approx 116$ triệu.
-
-Cộng mọi lớp lại, ResNet-50 cần khoảng 4,1 tỉ phép nhân cộng cho một ảnh $224 \times 224$.
+Các bảng trong bài so sánh mạng theo số **phép nhân cộng** (multiply-add, viết tắt MAC): số trọng số của mỗi lớp conv nhân với $H \times W$ của feature map ra, cộng lại trên mọi lớp ([cách đếm](/blog/conv-variants/#convolution-thường)). ResNet-50 cần khoảng 4,1 tỉ phép nhân cộng cho một ảnh $224 \times 224$.
 
 Đây là một cách đo khối lượng tính toán, nhưng khác với ký hiệu $O$ lớn. $O$ lớn cho biết chi phí tăng theo quy luật nào: gấp đôi cả chiều cao và chiều rộng thì chi phí của conv tăng gấp bốn. Số phép nhân cộng là con số đếm được của một mạng cụ thể với một cỡ ảnh cụ thể, nên so sánh được hai mạng với nhau.
 
@@ -41,26 +28,15 @@ Cộng mọi lớp lại, ResNet-50 cần khoảng 4,1 tỉ phép nhân cộng c
 
 Muốn ResNet chính xác hơn, ta có thể làm nó sâu hơn (thêm lớp) hoặc rộng hơn (thêm kênh). Cả hai đều tăng số phép nhân cộng, mà lợi ích giảm dần.
 
-Inception đạt độ chính xác tốt với ít phép tính hơn nhờ chia một khối thành nhiều nhánh. Nhưng mỗi nhánh có kích thước nhân lọc và số kênh riêng, nên phải chọn rất nhiều con số khi thiết kế.
+[Inception](/blog/vgg-inception/) đạt độ chính xác tốt với ít phép tính hơn nhờ chia một khối thành nhiều nhánh. Nhưng mỗi nhánh có kích thước nhân lọc và số kênh riêng, nên phải chọn rất nhiều con số khi thiết kế.
 
 ResNeXt giữ cách chia nhánh của Inception, nhưng cho mọi nhánh giống hệt nhau để khối vẫn đơn giản như của ResNet.
 
 ### Grouped convolution
 
-Trong lớp conv thường, mỗi kênh ra được tính từ **mọi** kênh vào. **Grouped convolution** chia các kênh vào thành $g$ nhóm bằng nhau, và mỗi kênh ra chỉ được tính từ các kênh vào **cùng nhóm** với nó.
+**Grouped convolution** chia các kênh vào thành $g$ nhóm, mỗi kênh ra chỉ được tính từ các kênh vào cùng nhóm, nên số trọng số và số phép nhân cộng giảm $g$ lần. Các nhóm không trao đổi gì, vì vậy thường có thêm một lớp conv $1 \times 1$ để trộn lại ([cách đếm và ví dụ](/blog/conv-variants/#grouped-convolution)).
 
 ![Hình 1: conv thường và grouped convolution với 12 kênh vào, 12 kênh ra. Mỗi ô là một kênh, mỗi đường nối là một lưới trọng số 3x3.](figures/grouped-conv.png)
-
-Đếm trọng số cho ví dụ trong hình 1, với nhân lọc $3 \times 3$:
-
-- **Conv thường:** mỗi kênh ra nhìn 12 kênh vào nên cần $3 \cdot 3 \cdot 12 = 108$ trọng số. 12 kênh ra cần $108 \cdot 12 = 1296$.
-- **Chia 3 nhóm:** mỗi nhóm có 4 kênh vào và 4 kênh ra, cần $3 \cdot 3 \cdot 4 \cdot 4 = 144$ trọng số. Ba nhóm cần $144 \cdot 3 = 432$.
-
-Chia $g$ nhóm thì số trọng số và số phép nhân cộng đều giảm $g$ lần.
-
-Sau khi tính xong, 4 kênh ra của từng nhóm được xếp cạnh nhau thành 12 kênh. Lúc này các nhóm vẫn chưa trao đổi gì: kênh ra số 1 không biết gì về kênh vào số 5 tới 12. Vì vậy sau grouped convolution thường có một lớp conv $1 \times 1$ không chia nhóm, trong đó mỗi kênh ra lấy tổng có trọng số của cả 12 kênh và trộn các nhóm lại.
-
-AlexNet đã dùng `groups=2` để chia mạng lên hai GPU. Grouped convolution và conv $1 \times 1$ cũng có trong bài Các biến thể của convolution.
 
 ### Ý tưởng chính
 
@@ -197,11 +173,18 @@ Mỗi lớp $H_\ell$ có hai lớp conv:
 1. conv $1 \times 1$ với $4k = 128$ nhân lọc. Số kênh vào tăng dần, tới cuối khối có thể lên cả nghìn, nên lớp này đưa về 128 kênh cố định để conv $3 \times 3$ đỡ tốn. Ở lớp đầu khối, số kênh vào còn ít hơn 128 thì nó làm tăng số kênh.
 2. conv $3 \times 3$ với $k = 32$ nhân lọc, padding 1 nên chiều cao và chiều rộng không đổi. Nhờ vậy $x_\ell$ nối được với các feature map trước.
 
-Tổng quát, nếu khối nhận vào $k_0$ kênh thì lớp thứ $\ell$ nhận $k_0 + k(\ell - 1)$ kênh. Kiểm tra với lớp thứ 4 ở trên: $64 + 32 \cdot 3 = 160$.
+Tổng quát, nếu khối nhận vào $k_0$ kênh thì lớp thứ $\ell$ nhận $k_0 + k(\ell - 1)$ kênh.
 
 ### Kiến trúc mạng
 
 DenseNet-121 gồm 4 dense block, có 6, 12, 24 và 16 lớp $H$.
+
+**Dense block ở hình 7 là hình 5 vẽ gọn**, cùng một cơ chế. Khác nhau ở số lớp: hình 5 minh họa 4 lớp, còn các khối của DenseNet-121 có 6, 12, 24, 16 lớp. Trong hình 7, phần xám là các kênh đi vào khối ($x_0$), phần tím gộp mọi kênh do các lớp $H$ tạo thêm.
+
+So với ResNet:
+
+- **Giống:** đầu vào có đường đi thẳng tới cuối khối, nên lớp sau dùng lại được đặc trưng cũ và gradient về dễ.
+- **Khác ở phép kết hợp:** ResNet **cộng**, số kênh giữ nguyên. DenseNet **nối** (concatenate), số kênh tăng. ResNet không nối.
 
 ![Hình 7: kiến trúc DenseNet-121 với k = 32. Trong mỗi dense block, phần xám là các kênh đi vào, phần tím là các kênh do khối tạo thêm. GAP là global average pooling. Tỉ lệ chỉ để minh họa.](figures/densenet121-architecture.png)
 
@@ -288,7 +271,7 @@ $$
 u_1 = \begin{bmatrix} 4 & 2 \\ 1 & 1 \end{bmatrix} \quad \Rightarrow \quad z_1 = \frac{4 + 2 + 1 + 1}{4} = 2.
 $$
 
-Làm tương tự với ba kênh còn lại, giả sử được $z = (2;\ 1;\ 0;\ 0{,}5)$ cho lông, tai, bánh xe, cạnh thẳng.
+Giả sử cả bốn kênh cho $z = (2;\ 1;\ 0;\ 0{,}5)$, ứng với lông, tai, bánh xe, cạnh thẳng.
 
 **2. Excitation** đổi $z$ thành trọng số $s$ qua hai lớp fully connected:
 
@@ -309,13 +292,9 @@ $$
 - $W_2$ nhân với $(3;\ 0{,}5)$ được $(2{,}5;\ 1;\ -2{,}5;\ -2{,}75)$.
 - Qua sigmoid: $s \approx (0{,}92;\ 0{,}73;\ 0{,}08;\ 0{,}06)$.
 
-**3. Scale** nhân cả kênh với trọng số của nó: $\tilde{x}_c = s_c \cdot u_c$. Kênh lông nhân với 0,92 nên gần như giữ nguyên, kênh bánh xe nhân với 0,08 nên gần như bị tắt:
+**3. Scale** nhân cả kênh với trọng số của nó: $\tilde{x}_c = s_c \cdot u_c$. Kênh lông nhân với 0,92 nên gần như giữ nguyên, kênh bánh xe nhân với 0,08 nên gần như bị tắt.
 
-$$
-\tilde{x}_1 = 0{,}92 \cdot \begin{bmatrix} 4 & 2 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 3{,}68 & 1{,}84 \\ 0{,}92 & 0{,}92 \end{bmatrix}.
-$$
-
-Với ảnh chiếc xe, giả sử squeeze cho $z = (0{,}5;\ 0;\ 1;\ 2)$. Vẫn $W_1$, $W_2$ đó, kết quả là $s \approx (0{,}08;\ 0{,}06;\ 0{,}92;\ 0{,}73)$: hai kênh của xe được giữ, hai kênh của chó bị giảm. $W_1$ và $W_2$ cố định sau khi train, nhưng $s$ thay đổi vì $z$ được tính từ từng ảnh.
+$W_1$ và $W_2$ cố định sau khi train, nhưng $s$ thay đổi theo từng ảnh vì $z$ được tính từ chính ảnh đó.
 
 ### Kiến trúc mạng
 
@@ -370,7 +349,7 @@ Bài dự thi dựa trên SE-Net thắng ILSVRC-2017 với top-5 error 2,251% tr
 
 Các ý này có thể kết hợp với nhau, như mạng ResNeXt có gắn SE.
 
-**Bài tiếp theo:** MobileNet và EfficientNet, hai mạng có rất ít tham số và phép nhân cộng để chạy được trên điện thoại.
+**Bài tiếp theo:** [MobileNet và EfficientNet](/blog/mobilenet-efficientnet/), hai mạng có rất ít tham số và phép nhân cộng để chạy được trên điện thoại.
 
 ## Tham khảo
 

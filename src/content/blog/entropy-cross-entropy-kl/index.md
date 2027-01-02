@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao đo độ bất ngờ của một phân phối, và hai phân phối lệch nhau bao nhiêu?
 >
-> **Nên đọc trước:** Xác suất căn bản, MLE.
+> **Nên đọc trước:** [Xác suất căn bản](/blog/probability-basics/), [MLE](/blog/mle/).
 
 Lưu ý: Trong bài này mình chỉ đề cập lượng thông tin vừa đủ để mọi người nắm về lý thuyết thông tin được áp dụng trong huấn luyện mô hình.
 
@@ -126,7 +126,7 @@ $$
 H(P, Q) = -\log q_{\text{lớp đúng}}.
 $$
 
-Đây đúng là loss đã suy ra từ MLE. Hai con đường gặp nhau ở cùng một công thức.
+Đây đúng là loss đã suy ra từ [MLE](/blog/mle/#từ-mle-ra-các-hàm-loss). Hai con đường gặp nhau ở cùng một công thức.
 
 **Vì sao dùng cross-entropy mà không dùng KL?** Viết lại công thức ở phần trước:
 
@@ -150,7 +150,7 @@ Khi huấn luyện, $P$ là dữ liệu nên $H(P)$ là hằng số, mô hình k
 
 ## Bài tiếp theo
 
-Đã đủ toán để vào mạng neural. Bắt đầu từ đơn vị nhỏ nhất: perceptron.
+Đã đủ toán để vào mạng neural. Bắt đầu từ đơn vị nhỏ nhất: [perceptron](/blog/perceptron/).
 
 ## Tham khảo
 
