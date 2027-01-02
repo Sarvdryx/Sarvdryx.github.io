@@ -439,3 +439,36 @@ header.site nav a:hover::after, header.site nav a[aria-current='page']::after { 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- route to what is being learned ---------- */
+.edge .route { fill: none; stroke: var(--pop); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1; pointer-events: none; filter: drop-shadow(0 0 5px var(--pop)); }
+.js .tree-wrap:not(.in) .route { stroke-dashoffset: 1; }
+.tree-wrap.in .route { animation: draw 0.8s ease-in-out backwards; animation-delay: calc(0.6s + var(--step) * 0.8s); }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } }
+.tree-svg .here { fill: none; stroke: var(--pop); stroke-width: 2.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: beacon 1.8s ease-out infinite; }
+@keyframes beacon { from { transform: scale(0.8); } to { transform: scale(1.9); opacity: 0; } }
+.route-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 6px 0 12px; font-size: 15px; }
+.route-note i { align-self: center; width: 22px; height: 4px; border-radius: 2px; background: var(--pop); }
+.twig li.here { margin: 0 -6px; padding: 3px 6px; border-radius: 6px; outline: 2px solid var(--pop); }
+
+/* ---------- preview of a linked post ---------- */
+.preview { position: fixed; z-index: 60; width: min(300px, calc(100vw - 16px)); padding: 10px; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); animation: rise 0.18s ease; }
+.preview[hidden] { display: none; }
+.preview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.preview img[hidden] { display: none; }
+.preview b { display: block; font-size: 15.5px; line-height: 1.35; }
+.preview p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- reading: progress bar and large figures ---------- */
+.read-bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: 4px; background: var(--pop); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.prose img.zoomable { cursor: zoom-in; }
+.zoom { max-width: 96vw; max-height: 94vh; padding: 12px; border: 0; border-radius: 12px; background: #fff; cursor: zoom-out; text-align: center; }
+.zoom::backdrop { background: rgba(8, 12, 18, 0.82); }
+.zoom[open] { animation: rise 0.2s ease; }
+.zoom img { display: block; width: min(1400px, 92vw); max-width: 100%; max-height: 82vh; object-fit: contain; margin: 0 auto; }
+.zoom button { margin-top: 10px; padding: 6px 18px; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #1a1a1a; font: inherit; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-wrap.in .route, .tree-svg .here, .preview, .zoom[open] { animation: none; }
+  .js .tree-wrap:not(.in) .route { stroke-dashoffset: 0; }
+}

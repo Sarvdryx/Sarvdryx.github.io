@@ -1,6 +1,6 @@
 ---
 import { shown, stats, allLessons } from '../data/tree';
-import { treeWithPosts } from '../lib/tree';
+import { treeWithPosts, studyNow } from '../lib/tree';
 import { GEO, EDGES as ALL_EDGES, SHORT, hexPath, gemPath, ringOf, onRing, edgePath, pillWidth, type Kind } from '../data/layout';
 import { ui, type Lang } from '../i18n';
 import Sky from './Sky.astro';
@@ -29,6 +29,16 @@ const stateOf = (id: string) => {
 };
 const state: Record<string, string> = Object.fromEntries(sections.map((s) => [s.id, stateOf(s.id)]));
 const kinds: Kind[] = ['wide', 'narrow'];
+
+// The route to what is being learned: every hard edge that leads to that hub, numbered from the start of the tree.
+const { now, next } = studyNow(sections);
+const here = next[0]?.id;
+const route = new Set<(typeof EDGES)[number]>();
+const climb = (id: string) => {
+  for (const e of EDGES) if (e.to === id && !e.soft && !route.has(e) && hubs[e.from].started) { route.add(e); climb(e.from); }
+};
+if (now) climb(now.id);
+const depth = (id: string): number => Math.max(0, ...[...route].filter((e) => e.to === id).map((e) => depth(e.from) + 1));
 const Tag = link ? 'a' : 'div';
 ---
 <Tag class:list={['tree-wrap', { interactive }]} href={link} data-status={JSON.stringify(t.status)} data-read={t.readPost} data-nopost={t.noPost}>
@@ -54,6 +64,7 @@ const Tag = link ? 'a' : 'div';
                 <path class="glow" d={d} filter={`url(#glow-${kind})`} />
                 <path class="line" d={d} />
                 {cls === 'lit' && <path class="flow" d={d} />}
+                {route.has(e) && <path class="route" d={d} pathLength="1" style={`--step: ${depth(e.from)}`} />}
               </g>
             );
           })}
@@ -82,15 +93,22 @@ const Tag = link ? 'a' : 'div';
                     const [gx, gy] = onRing(ring, i, ls.length);
                     const shape = `#${l.core ? 'gemc' : 'gem'}-${kind}`;
                     const label = `${l[lang]}${l.core ? ' ★' : ''}`;
+                    const mark = l.id === here && <circle class="here" cx={gx} cy={gy} r={gh * 1.15} />;
                     if (l.url && interactive) return (
                       <a class="gem-link" href={l.url} aria-label={l[lang]} tabindex="-1" data-label={label} data-s={v}>
                         <circle class="gem-hit" cx={gx} cy={gy} r={hit.toFixed(1)} />
                         <use href={shape} x={gx} y={gy} class={`gem ${v}`} />
+                        {mark}
                       </a>
                     );
-                    return kind === 'wide'
-                      ? <use href={shape} x={gx} y={gy} class={`gem ${v}`} data-label={label} data-s={v} />
-                      : <use href={shape} x={gx} y={gy} class={`gem ${v}`} />;
+                    return (
+                      <>
+                        {kind === 'wide'
+                          ? <use href={shape} x={gx} y={gy} class={`gem ${v}`} data-label={label} data-s={v} />
+                          : <use href={shape} x={gx} y={gy} class={`gem ${v}`} />}
+                        {mark}
+                      </>
+                    );
                   })}
                 </g>
                 <path class="hex" d={hexPath(g.hub)} />
@@ -128,6 +146,8 @@ const Tag = link ? 'a' : 'div';
       const target = e.target as Element;
       const gem = target.closest<SVGElement>('[data-label]');
       const hub = target.closest<SVGElement>('.hub');
+      // A diamond with a post has the larger preview card (Preview.astro).
+      if (gem?.classList.contains('gem-link') && matchMedia('(hover: hover)').matches) { tip.hidden = true; return; }
       if (gem) {
         const s = gem.dataset.s ?? '';
         const extra = gem.classList.contains('gem-link') ? wrap.dataset.read : s === 'done' ? wrap.dataset.nopost : '';

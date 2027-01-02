@@ -1,4 +1,4 @@
-import { sections as raw, type Lesson, type Section } from '../data/tree';
+import { sections as raw, allLessons, stats, type Lesson, type Section } from '../data/tree';
 import { posts, slugOf } from './blog';
 
 /** One diamond: a lesson of the roadmap, or a published post together with every lesson it covers. */
@@ -41,4 +41,11 @@ export async function treeWithPosts(): Promise<ItemSection[]> {
     }));
     return { ...s, groups: groups.filter((g) => g.lessons.length) };
   });
+}
+
+/** The branch being learned (the last one started and not finished) and its next core lessons. */
+export function studyNow(sections: ItemSection[]) {
+  const now = sections.filter((s) => { const x = stats(allLessons([s])); return x.done > 0 && x.done < x.total; }).at(-1);
+  const next = now ? allLessons([now]).filter((l) => l.core && l.status !== 'done').slice(0, 2) : [];
+  return { now, next };
 }

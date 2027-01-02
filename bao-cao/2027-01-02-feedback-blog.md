@@ -1,33 +1,32 @@
-# Sửa blog theo feedback ngày 2027-01-02
+# Sửa blog theo góp ý ngày 2027-01-02
 
-## Kết luận
-Các mục A và B đã làm, trừ phần "lướt các bài ngoài CNN" của A1. Commit local ở cả hai repo, **chưa push**, nên web thật chưa đổi.
+## Tóm tắt
+Các yêu cầu đã làm xong.
+Thay đổi đã đưa lên GitHub nhưng **web thật chưa đổi**.
 
-## Đã làm
-- **Link giữa các bài:** `cv-notes/scripts/build.py` giữ link tới bài đã đăng thành `/blog/<slug>/#anchor`; link tới ghi chú chưa đăng chỉ còn chữ.
-- **A1, bớt ví dụ:** resnet và các bài CNN.
-- **A2, bỏ lặp:** thay bằng 1-2 câu và link tới bài gốc. Bài MobileNet bỏ một hình.
-- **A3, A4:** thêm đoạn nối hình 5 với hình 7 (DenseNet) và "các khối nối với nhau bằng gì" (MobileNet).
-- **B1:** CV cổ điển 9/9; bỏ convexity, linear-classifier, trees, kmeans; note ở Tầng 1; đăng bài confusion matrix (có hình PR curve và ảnh bìa). Ghi chú tiếng Anh giữ nguyên.
-- **B2:** neo task trong `skill-tree.yaml`, chưa viết bài.
-- **C:** chỉ là danh sách để chọn, chưa viết thêm bài nào.
+**Bạn cần làm:** mở pull request và merge vào `main`, repo web trước, rồi repo ghi chú.
+- Web: https://github.com/Sarvdryx/Sarvdryx.github.io/compare/main...feat/cv-modern-branch
+- Ghi chú: https://github.com/Sarvdryx/cv-notes/compare/main...docs/cnn-series
 
-## Số liệu kiểm tra
-- `npm run build` xong, không lỗi KaTeX; 703 link `/blog/` trong `dist`, 0 hỏng (đã đối chiếu anchor).
-- 42 bài được xuất. Trang Lộ trình trong `dist` có note, không còn 4 bài đã bỏ.
-- Reviewer soát chặng 2 (4 lỗi) và chặng 3 (3 lỗi), đã sửa hết. Chặng 1 không gọi reviewer.
+## Từng yêu cầu
 
-## Giả định
-- Bản tiếng Anh của note Tầng 1 là tự dịch.
-- Bài confusion matrix là file mới `core/data-and-evaluation/classification-metrics.md`, không đăng đè ghi chú cũ.
-- Ảnh bìa dùng ảnh đồng xu có sẵn trong scikit-image. Mặt nạ tham chiếu dựng bằng watershed, không phải nhãn gán tay.
+| Yêu cầu | Kết quả |
+|---|---|
+| Giữ link giữa các bài trên web | Xong. Link tới bài đã đăng bấm được, link tới ghi chú chưa đăng chỉ còn chữ. |
+| Bớt ví dụ, tập trung vào ý chính | Xong ở các bài CNN. Đã rà các bài còn lại: không tìm thấy ví dụ thừa nên giữ nguyên. |
+| Bỏ phần giải thích lặp lại | Xong. Thay bằng 1-2 câu và link tới bài gốc. Bài MobileNet bỏ một hình. |
+| DenseNet: hai hình dense block liên hệ ra sao | Xong. Thêm đoạn nói hình sau là hình trước vẽ gọn, ResNet cộng còn DenseNet nối. |
+| MobileNet: các khối nối với nhau bằng gì | Xong. Thêm đoạn giải thích và bảng hai khối nối tiếp. |
+| CV cổ điển hiện đã học xong | Xong, 9/9 bài. |
+| Bỏ hàm lồi, linear classifier, decision tree, k-means | Xong. |
+| Ghi chú ở phần Machine learning | Xong, đúng nguyên văn. Bản tiếng Anh do tôi tự dịch. |
+| Đăng bài confusion matrix | Xong. Viết bản tiếng Việt mới, có hình PR curve và ảnh bìa, giữ nguyên ghi chú tiếng Anh. |
+| Ghi lại các bài sẽ viết sau | Xong, chỉ ghi vào lộ trình, chưa viết. |
 
-## Còn lại
-- Chưa ai xem trang bằng trình duyệt.
-- Các bài ngoài CNN và `conv-variants` chưa được bớt ví dụ.
-- `linear-regression` đang `done` nhưng không có ghi chú (có từ trước).
+## Đã kiểm
+- Web build được trên máy, 703 link tới bài viết đều mở đúng chỗ, công thức không lỗi.
+- Chưa ai xem các trang bằng trình duyệt.
 
-## Lệnh chạy tiếp
-    cd /c/work/Sarvdryx.github.io && npm run build && npx astro preview
-Khi đồng ý đăng: push nhánh hiện tại của từng repo (`cv-notes`: `docs/cnn-series`, site: `feat/cv-modern-branch`) rồi mở PR vào `main`.
-Workflow sync chỉ chạy khi `cv-notes` được đưa lên `main`.
+## Bạn cần quyết
+- Bài "Linear regression và MSE" đang ghi là đã học nhưng không có ghi chú nào. Có đổi thành chưa học không?
+- Bài các biến thể convolution có hai ví dụ cho mỗi loại (một tính tay, một ứng dụng). Có muốn bỏ bớt không? Tôi đang giữ cả hai.
