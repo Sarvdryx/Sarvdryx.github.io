@@ -38,6 +38,7 @@ export const COVER_NOTES: Record<string, Note> = {
   'connected-components': { text: 'Mỗi đồng xu là một thành phần liên thông, tô một màu theo nhãn.', by: 'scikit-image' },
   'convolutional-networks': { text: 'Từ trái sang phải: ảnh gốc, feature map của nhân lọc tìm cạnh dọc, của nhân lọc tìm cạnh ngang, và feature map cạnh ngang sau 5 lần max pooling 2x2.', by: un('Benjamin Voros') },
   'conv-variants': { text: 'Cùng một nhân lọc 3x3 tìm cạnh dọc với độ giãn 1, 4, 8 và 16, từ trái sang phải. Giãn càng rộng thì các mép bắt được càng dày.', by: un('Tony Webster') },
+  'classification-metrics': { text: 'Tìm đồng xu bằng một ngưỡng chung, so từng pixel với mặt nạ watershed. Xanh lá là TP, đỏ là FP (nền bị nhận nhầm), xanh dương là FN (đồng xu bị bỏ sót).', by: 'scikit-image, ảnh của Brooklyn Museum' },
   'image-datasets': { text: 'Hai bounding box cho cái tách và cái muỗng, dạng nhãn dùng trong bài toán phát hiện vật thể.', by: 'scikit-image' },
   benchmarks: { text: 'Năm vị trí cắt ảnh của cách test 10-crop: bốn góc và ở giữa, sau đó lật ngang để có thêm năm ảnh.', by: 'Pexels' },
   'lenet-alexnet': { text: 'Chữ số viết tay, loại dữ liệu mà LeNet đọc. Nửa phải là các chữ số đó sau một nhân lọc tìm cạnh ngang và ReLU.', by: 'dữ liệu Digits, scikit-learn' },
