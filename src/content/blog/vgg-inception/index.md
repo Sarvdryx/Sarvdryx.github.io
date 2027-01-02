@@ -41,31 +41,18 @@ Hai cách nhìn cùng một vùng, nên cái lợi của ba lớp nhỏ nằm �
 
 ### Cách tính C²
 
-$C$ là **số kênh**, tức là số feature map đi vào và đi ra của một lớp conv. Nó không phải ba kênh màu. Ba kênh R, G, B chỉ có ở ảnh đầu vào, còn từ lớp conv đầu tiên trở đi, mỗi kênh là kết quả của một nhân lọc: một kênh có thể phản ứng với cạnh dọc, kênh khác phản ứng với một kiểu hoa văn. Ở giữa VGG, $C$ là 64, 128, 256 hoặc 512.
-
-Bài [Convolution](/blog/convolutional-networks/), mục 2.4, có công thức số tham số của một lớp conv: $(F \cdot F \cdot D_{in} + 1) \cdot K$, với $F$ là kích thước nhân lọc, $D_{in}$ là số kênh vào, $K$ là số nhân lọc, $+1$ là bias. Xét một lớp nằm giữa mạng, có $C$ kênh vào và $C$ kênh ra:
-
-- **$C$ thứ nhất là $D_{in}$.** Nhân lọc phải trải hết các kênh vào, nên một nhân lọc $3 \times 3$ thật ra là một khối $3 \times 3 \times C$, có $9C$ trọng số.
-- **$C$ thứ hai là $K$.** Mỗi nhân lọc chỉ cho ra một kênh. Muốn có $C$ kênh ra thì cần $C$ nhân lọc.
-
-Bỏ qua bias, lớp này có $C \cdot 9C = 9C^2$ trọng số.
+$C$ là **số kênh** đi vào và đi ra của lớp conv, không phải ba kênh màu. Ở giữa VGG, $C$ là 64, 128, 256 hoặc 512. Bỏ qua bias, một lớp $3 \times 3$ như vậy có $3 \cdot 3 \cdot C \cdot C = 9C^2$ trọng số và cần $H \cdot W \cdot 9C^2$ phép nhân cộng ([cách đếm](/blog/conv-variants/#convolution-thường)).
 
 ![Hình 2: một lớp conv 3x3 với C = 4. Mỗi nhân lọc có 4 lát, mỗi lát ứng với một kênh vào. Nhân lọc màu nào tạo ra kênh đầu ra màu đó.](figures/conv-channels.png)
-
-**Ý nghĩa của con số.** $9C^2$ là số trọng số mà lớp đó phải học và lưu. Nó cũng cho biết khối lượng tính toán. Tại mỗi vị trí, mỗi trọng số được nhân với một giá trị đầu vào rồi cộng vào tổng. Một lần nhân kèm một lần cộng như vậy gọi là một **phép nhân cộng** (multiply-add), xem thêm bài [Các biến thể của convolution](/blog/conv-variants/#convolution-thường). Nhân lọc trượt qua $H \cdot W$ vị trí nên lớp conv cần $H \cdot W \cdot 9C^2$ phép nhân cộng.
 
 **Ví dụ với $C = 64$:**
 
 | Cách làm | Cách tính | Số trọng số |
 |---|---|---|
-| 1 nhân lọc $3 \times 3$ | $3 \cdot 3 \cdot 64$ | 576 |
-| 1 lớp conv $3 \times 3$ | $576 \cdot 64 = 9 \cdot 64^2$ | 36 864 |
-| 3 lớp conv $3 \times 3$ | $3 \cdot 36\,864 = 27 \cdot 64^2$ | 110 592 |
-| 1 lớp conv $7 \times 7$ | $(7 \cdot 7 \cdot 64) \cdot 64 = 49 \cdot 64^2$ | 200 704 |
+| 3 lớp conv $3 \times 3$ | $27 \cdot 64^2$ | 110 592 |
+| 1 lớp conv $7 \times 7$ | $49 \cdot 64^2$ | 200 704 |
 
-Hai dòng cuối nhìn cùng một vùng $7 \times 7$, nhưng cách của VGG chỉ cần 110 592 trọng số thay vì 200 704. Đây cũng là bảng ở mục 6.2 của bài [Convolution](/blog/convolutional-networks/), thay $C$ bằng số cụ thể. Trên feature map $224 \times 224$, một lớp $3 \times 3$ với 64 kênh cần $224^2 \cdot 36\,864 \approx 1{,}85$ tỉ phép nhân cộng.
-
-Nếu số kênh vào khác số kênh ra thì thay $C^2$ bằng tích của hai số. Lớp đầu tiên của VGG nhận ảnh RGB và cho ra 64 kênh, nên có $9 \cdot 3 \cdot 64 = 1728$ trọng số.
+Hai cách nhìn cùng một vùng $7 \times 7$, nhưng cách của VGG tốn ít trọng số hơn, và số phép nhân cộng cũng ít hơn theo đúng tỉ lệ đó.
 
 ### Kiến trúc mạng
 
@@ -157,18 +144,11 @@ Train xong thì trọng số cố định, nhưng giá trị trong các kênh v�
 
 ### Conv 1×1
 
-[Conv $1 \times 1$](/blog/conv-variants/#convolution-1x1) không nhìn các pixel xung quanh. Tại mỗi vị trí, nó lấy tổng có trọng số của các kênh để tạo ra kênh mới. Ví dụ tại một vị trí, ba kênh vào có giá trị $(2, 4, 1)$ và nhân lọc có trọng số $(0{,}5;\ 1;\ -1)$. Kênh ra tại vị trí đó là $2 \cdot 0{,}5 + 4 \cdot 1 + 1 \cdot (-1) = 4$. Có bao nhiêu nhân lọc thì có bấy nhiêu kênh ra, nên dùng ít nhân lọc hơn số kênh vào là nén được.
+[Conv $1 \times 1$](/blog/conv-variants/#convolution-1x1) không nhìn các pixel xung quanh, tại mỗi vị trí nó lấy tổng có trọng số của các kênh. Dùng ít nhân lọc hơn số kênh vào là nén được.
 
 ![Hình 4: conv 1x1 với 3 kênh vào và 2 nhân lọc, cho ra 2 kênh. Chiều cao và chiều rộng giữ nguyên. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/conv-1x1-d2l.png)
 
-**Ví dụ về chi phí.** Khối Inception đầu tiên của GoogLeNet có tên (3a). Nhánh $5 \times 5$ của nó nhận $28 \times 28 \times 192$ và cho ra 32 kênh:
-
-| Cách làm | Số phép nhân cộng |
-|---|---|
-| conv $5 \times 5$ trực tiếp | $28^2 \cdot 5^2 \cdot 192 \cdot 32 \approx 120$ triệu |
-| conv $1 \times 1$ xuống 16 kênh, rồi conv $5 \times 5$ | $28^2 \cdot 192 \cdot 16 + 28^2 \cdot 5^2 \cdot 16 \cdot 32 \approx 12$ triệu |
-
-Số phép tính giảm khoảng 10 lần mà kích thước đầu ra không đổi. Tính cho cả bốn nhánh thì bản đơn giản cần khoảng 304 triệu, bản có conv $1 \times 1$ cần khoảng 128 triệu.
+**Ví dụ về chi phí.** Nhánh $5 \times 5$ của khối Inception (3a) nhận $28 \times 28 \times 192$ và cho ra 32 kênh. Nén xuống 16 kênh bằng conv $1 \times 1$ trước thì số phép nhân cộng giảm từ khoảng 120 triệu còn 12 triệu ([cách tính](/blog/conv-variants/#convolution-1x1)). Cả bốn nhánh: từ khoảng 304 triệu còn 128 triệu.
 
 ### Kiến trúc mạng
 
@@ -260,7 +240,7 @@ BatchNorm (Ioffe và Szegedy, 2015) là một lớp thêm vào mạng, không ph
 
 ### Bối cảnh ra đời
 
-Trong mạng nhiều lớp, đầu ra của lớp trước là đầu vào của lớp sau. Nếu mỗi lớp làm giá trị nhỏ đi một nửa thì sau 16 lớp chỉ còn $0{,}5^{16} \approx 0{,}000015$ lần. Nếu mỗi lớp làm giá trị lớn gấp đôi thì sau 16 lớp gấp 65 536 lần. Gradient đi ngược qua các lớp cũng bị thu nhỏ hoặc phóng to tương tự. Mạng càng sâu, sai lệch nhỏ ở mỗi lớp càng tích lũy.
+Trong mạng nhiều lớp, sai lệch độ lớn giá trị và gradient ở mỗi lớp nhân dồn qua các lớp, nên mạng càng sâu càng khó train.
 
 Trước khi có BatchNorm, người ta xoay xở bằng các cách sau:
 
@@ -277,10 +257,7 @@ Sau khi nộp bài, nhóm VGG nhận thấy dùng khởi tạo Xavier thì khôn
 
 ### Ý tưởng chính
 
-Với mỗi kênh, BatchNorm làm hai bước:
-
-1. Đưa các giá trị về trung bình 0 và phương sai 1: $\hat{x} = \dfrac{x - \mu}{\sqrt{\sigma^2 + \epsilon}}$, với $\epsilon$ rất nhỏ để tránh chia cho 0.
-2. Nhân $\gamma$ và cộng $\beta$, là hai số học được, để mạng tự đổi thang đo nếu cần.
+BatchNorm chuẩn hóa mỗi kênh về trung bình 0, phương sai 1, rồi nhân $\gamma$ và cộng $\beta$ là hai số học được ([công thức](/blog/normalization/#công-thức-chuẩn-hóa)).
 
 Trong CNN, $\mu$ và $\sigma^2$ của một kênh được tính trên **mọi ảnh trong batch và mọi vị trí không gian**. Nghĩa là lấy kênh đó của tất cả các ảnh, gom hết các ô lại thành một danh sách số, rồi tính một trung bình và một phương sai chung.
 
@@ -302,17 +279,7 @@ $$
 \sigma^2 = \frac{9 + 4 + 0 + 1 + 1 + 16 + 0 + 1}{8} = \frac{32}{8} = 4, \qquad \sigma = 2.
 $$
 
-**Bước 3, chuẩn hóa** từng ô, bỏ qua $\epsilon$:
-
-| | A | A | A | A | B | B | B | B |
-|---|---|---|---|---|---|---|---|---|
-| $x$ | 1 | 2 | 4 | 3 | 5 | 8 | 4 | 5 |
-| $x - 4$ | −3 | −2 | 0 | −1 | 1 | 4 | 0 | 1 |
-| $\hat{x} = (x - 4) / 2$ | −1,5 | −1 | 0 | −0,5 | 0,5 | 2 | 0 | 0,5 |
-
-**Kiểm tra lại.** Tổng hàng cuối là $-3 + 3 = 0$, nên trung bình bằng 0. Tổng bình phương là $2{,}25 + 1 + 0 + 0{,}25 + 0{,}25 + 4 + 0 + 0{,}25 = 8$, chia 8 được phương sai bằng 1.
-
-Kết quả này đúng với mọi bộ số không bằng nhau hết. Trừ $\mu$ dời cả nhóm để trung bình rơi vào 0. Chia cho $\sigma$ làm mọi khoảng cách co lại $\sigma$ lần, nên phương sai giảm $\sigma^2$ lần và còn 1.
+**Bước 3, chuẩn hóa** từng ô: $\hat{x} = (x - 4) / 2$, bỏ qua $\epsilon$. Ví dụ ô $x = 8$ thành 2, ô $x = 1$ thành $-1{,}5$.
 
 Hai điểm cần để ý:
 
@@ -327,8 +294,7 @@ Thứ tự thường dùng là **Conv → BatchNorm → ReLU**. Lớp conv đặ
 
 ### Cách tính khi train và khi dự đoán
 
-- **Khi train**, $\mu$ và $\sigma^2$ lấy từ batch hiện tại. Đồng thời lớp này lưu lại trung bình trượt của chúng qua các batch, gọi là **running statistics**: mỗi batch, giá trị lưu được cập nhật thành 90% giá trị cũ cộng 10% giá trị của batch mới.
-- **Khi dự đoán**, kết quả của một ảnh không nên phụ thuộc vào ảnh khác. Vì vậy BatchNorm dùng running statistics đã lưu, là các số cố định.
+Khi train, $\mu$ và $\sigma^2$ lấy từ batch hiện tại. Khi dự đoán, BatchNorm dùng trung bình và phương sai trượt đã lưu lúc train, gọi là **running statistics**, để kết quả của một ảnh không phụ thuộc ảnh khác ([chi tiết](/blog/normalization/#batchnorm)).
 
 Trong PyTorch, `model.train()` và `model.eval()` chuyển giữa hai cách này.
 

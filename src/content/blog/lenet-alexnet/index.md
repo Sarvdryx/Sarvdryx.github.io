@@ -166,28 +166,11 @@ AlexNet giữ khuôn của LeNet và thêm bốn thứ giúp train được mạ
 
 ### ReLU thay cho tanh
 
-Khi lan truyền ngược, gradient đi qua mỗi lớp đều bị **nhân với đạo hàm của hàm kích hoạt**. Trọng số được cập nhật nhanh hay chậm phụ thuộc vào gradient đó, nên đạo hàm nhỏ thì học chậm.
-
 ![Hình 3: tanh và ReLU. Bên phải là đạo hàm, vùng tô màu là nơi tanh bão hòa.](figures/tanh-relu.png)
 
-- **tanh** chỉ có đạo hàm lớn khi $z$ gần 0. Khi $|z| > 2$, đường cong gần như nằm ngang và đạo hàm gần bằng 0. Neuron lúc đó gọi là bị **bão hòa**: dù dự đoán sai nhiều, trọng số của nó hầu như không đổi.
-- **ReLU** có đạo hàm đúng bằng 1 với mọi $z > 0$, lớn bao nhiêu cũng vậy. Gradient đi qua mà không bị thu nhỏ.
+tanh có đạo hàm gần bằng 0 khi $|z| > 2$, gọi là **bão hòa**. Gradient bị nhân với các số nhỏ này qua từng lớp nên gây vanishing gradient ([Hàm kích hoạt](/blog/activations/#vanishing-gradient)). ReLU có đạo hàm đúng bằng 1 với mọi $z > 0$, và chỉ cần so sánh với 0 nên tính cũng rẻ hơn.
 
-Ví dụ một neuron ở mỗi lớp có $z = 2$, và gradient đi ngược qua 5 lớp. Chỉ tính phần do hàm kích hoạt:
-
-| Hàm | Đạo hàm tại $z = 2$ | Sau 5 lớp |
-|---|---|---|
-| sigmoid | 0,105 | $0{,}105^5 \approx 0{,}000013$ |
-| tanh | 0,071 | $0{,}071^5 \approx 0{,}0000018$ |
-| ReLU | 1 | $1^5 = 1$ |
-
-Với tanh, lớp đầu tiên nhận gradient nhỏ hơn khoảng 570 000 lần nên gần như đứng yên. Hiện tượng này gọi là **vanishing gradient**, bài [Hàm kích hoạt](/blog/activations/) giải thích kỹ hơn.
-
-ReLU còn rẻ hơn khi tính: chỉ so sánh $z$ với 0, trong khi tanh cần hàm mũ.
-
-Trong thử nghiệm của paper trên CIFAR-10, mạng 4 lớp dùng ReLU đạt 25% training error **nhanh hơn 6 lần** so với dùng tanh. Với một mạng phải train gần một tuần, đây là khác biệt giữa làm được và không làm được.
-
-ReLU cũng có điểm yếu: $z < 0$ thì đạo hàm bằng 0, nên neuron nào luôn nhận $z$ âm sẽ ngừng học.
+Trong thử nghiệm của paper trên CIFAR-10, mạng 4 lớp dùng ReLU đạt 25% training error **nhanh hơn 6 lần** so với dùng tanh. Đổi lại, neuron nào luôn nhận $z$ âm thì đạo hàm bằng 0 và ngừng học.
 
 ### Kiến trúc mạng
 
@@ -213,7 +196,7 @@ Các điểm đáng chú ý:
 
 - **Kích thước đầu vào.** Paper ghi $224 \times 224$, nhưng với nhân lọc 11, stride 4 và không padding thì $(224 - 11)/4 + 1$ không ra số nguyên. Dùng 227 thì ra đúng 55, nên nhiều tài liệu ghi 227.
 - **conv1 giảm kích thước rất mạnh** bằng nhân lọc lớn và stride 4, để các lớp sau đỡ tốn tính toán.
-- **conv2, conv4, conv5 chia làm hai nhóm.** Mỗi nhóm nằm trên một GPU và chỉ nhìn các kênh trên GPU đó. Cách chia này gọi là **grouped convolution**. Ở đây nó chỉ để mạng vừa bộ nhớ, bài [ResNeXt](/blog/resnext-densenet-senet/) sẽ giải thích kỹ vì mạng đó dùng nó làm ý tưởng chính.
+- **conv2, conv4, conv5 chia làm hai nhóm.** Mỗi nhóm nằm trên một GPU và chỉ nhìn các kênh trên GPU đó. Cách chia này gọi là **grouped convolution**. Ở đây nó chỉ để mạng vừa bộ nhớ, còn [ResNeXt](/blog/resnext-densenet-senet/) dùng nó làm ý tưởng chính ([cách hoạt động](/blog/conv-variants/#grouped-convolution)).
 - **Overlapping pooling:** cửa sổ 3, stride 2 nên các vùng chồng lên nhau. Paper ghi nhận top-1 error giảm 0,4 điểm phần trăm.
 - **Local response normalization (LRN)** chuẩn hóa giữa các kênh cạnh nhau. Các mạng sau bỏ lớp này.
 

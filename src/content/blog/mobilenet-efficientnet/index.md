@@ -29,59 +29,52 @@ Các mạng trước nhắm tới độ chính xác và chạy trên GPU mạnh.
 Độ nặng của một mạng thường đo bằng hai con số:
 
 - **Số tham số:** số trọng số phải lưu.
-- **Số phép nhân cộng** (multiply-add, viết tắt MAdds): một phép nhân cộng là nhân một trọng số với một giá trị đầu vào rồi cộng vào tổng đang tính. Ví dụ nhân lọc $3 \times 3$ trên ảnh 3 kênh cần $3 \cdot 3 \cdot 3 = 27$ phép nhân cộng cho **một** số ở đầu ra.
+- **Số phép nhân cộng** (multiply-add, viết tắt MAdds): khối lượng tính toán, [cách đếm](/blog/conv-variants/#convolution-thường).
 
 ResNet-50 cần khoảng 4 tỉ phép nhân cộng cho một ảnh. MobileNet tìm cách giảm mạnh con số này mà độ chính xác chỉ giảm ít.
 
 ### Ý tưởng chính
 
-**Tích chập thường** làm hai việc cùng lúc: nhìn các pixel xung quanh và trộn các kênh. Lấy ví dụ 3 kênh vào, 4 kênh ra, nhân lọc $3 \times 3$. Mỗi kênh ra cần một nhân lọc $3 \times 3 \times 3$ riêng:
+**Tích chập thường** làm hai việc cùng lúc: nhìn các pixel xung quanh và trộn các kênh. **Depthwise separable convolution** tách hai việc đó thành hai bước:
 
-![Hình 1: tích chập thường với 3 kênh vào và 4 kênh ra. Mỗi hàng ở giữa là một nhân lọc, gồm 3 lớp ứng với 3 kênh vào.](figures/standard-conv.png)
+1. **Depthwise convolution:** mỗi kênh vào có một nhân lọc $3 \times 3$ riêng, chỉ nhìn trong kênh đó.
+2. **Pointwise convolution:** tích chập $1 \times 1$ trộn các kênh vừa có tại từng vị trí, mỗi nhân lọc cho một kênh ra.
 
-**Depthwise separable convolution** tách hai việc đó thành hai bước:
+![Hình 1: depthwise separable convolution với 3 kênh vào và 4 kênh ra. Bước 1 xử lý từng kênh riêng, bước 2 trộn các kênh.](figures/depthwise-separable.png)
 
-1. **Depthwise convolution:** mỗi kênh vào có một nhân lọc $3 \times 3$ riêng, chỉ nhìn trong kênh đó. Có 3 kênh vào thì ra 3 kênh.
-2. **Pointwise convolution:** tích chập $1 \times 1$ trên 3 kênh vừa có. Mỗi nhân lọc lấy 3 số ở cùng một vị trí, nhân với 3 trọng số rồi cộng lại. Có 4 nhân lọc thì ra 4 kênh.
-
-![Hình 2: depthwise separable convolution với cùng 3 kênh vào và 4 kênh ra. Bước 1 xử lý từng kênh riêng, bước 2 trộn các kênh.](figures/depthwise-separable.png)
-
-Hai cách cho đầu ra cùng kích thước. Giả sử feature map cỡ $8 \times 8$, tức là mỗi nhân lọc được áp ở 64 vị trí:
-
-| Cách làm | Trọng số | Phép nhân cộng |
-|---|---|---|
-| Tích chập thường | $4 \cdot 27 = 108$ | $108 \cdot 64 = 6912$ |
-| Bước 1, depthwise | $3 \cdot 9 = 27$ | $27 \cdot 64 = 1728$ |
-| Bước 2, pointwise | $4 \cdot 3 = 12$ | $12 \cdot 64 = 768$ |
-| Tổng hai bước | 39 | 2496 |
-
-Cách tách cần $2496 / 6912 \approx 36\%$ số phép tính.
-
-**Công thức tổng quát.** Gọi $M$ là số kênh vào, $N$ là số kênh ra, $K$ là cạnh nhân lọc và $D$ là cạnh của feature map đầu ra. Số phép nhân cộng là:
+Gọi $N$ là số kênh ra, $K$ là cạnh nhân lọc. Chi phí của cách tách so với tích chập thường là
 
 $$
-\text{thường: } K^2 M N D^2, \qquad \text{tách: } \underbrace{K^2 M D^2}_{\text{depthwise}} + \underbrace{M N D^2}_{\text{pointwise}}.
+\frac{1}{N} + \frac{1}{K^2}.
 $$
 
-Chia cách tách cho cách thường:
-
-$$
-\frac{K^2 M D^2 + M N D^2}{K^2 M N D^2} = \frac{1}{N} + \frac{1}{K^2}.
-$$
-
-Thử lại với ví dụ trên: $\frac{1}{4} + \frac{1}{9} \approx 0{,}36$, đúng bằng 36%. Trong mạng thật $N$ thường từ 64 trở lên, nên $1/N$ rất nhỏ và tỉ số gần $1/9$. Với nhân lọc $3 \times 3$, số phép tính giảm khoảng 8 đến 9 lần.
-
-Depthwise convolution chính là grouped convolution của [ResNeXt](/blog/resnext-densenet-senet/) khi số nhóm bằng số kênh. Bài [Các biến thể của convolution](/blog/conv-variants/#depthwise-và-depthwise-separable-convolution) có thêm ví dụ tính tay cho từng bước.
+Trong mạng thật $N$ thường từ 64 trở lên, nên với nhân lọc $3 \times 3$ số phép tính giảm khoảng 8 đến 9 lần. Cách đếm và ví dụ tính tay ở bài [Các biến thể của convolution](/blog/conv-variants/#depthwise-và-depthwise-separable-convolution). Depthwise chính là grouped convolution của [ResNeXt](/blog/resnext-densenet-senet/) khi số nhóm bằng số kênh.
 
 ### Kiến trúc mạng
 
 **Khối depthwise separable** của V1 gồm hai bước ở trên, sau mỗi bước có BatchNorm (BN) và ReLU:
 
-![Hình 3: khối depthwise separable của MobileNetV1. Khi cần giảm kích thước ảnh, stride 2 đặt ở lớp depthwise.](figures/mobilenetv1-block.png)
+![Hình 2: khối depthwise separable của MobileNetV1. Khi cần giảm kích thước ảnh, stride 2 đặt ở lớp depthwise.](figures/mobilenetv1-block.png)
 
 **Cả mạng** xếp thẳng 13 khối như vậy sau một lớp tích chập thường. V1 giống VGG ở chỗ không có shortcut:
 
-![Hình 4: kiến trúc MobileNetV1. Mỗi lát tím là một khối depthwise separable. Cạnh của khối hộp ứng với kích thước không gian, bề dày ứng với số kênh, tỉ lệ chỉ để minh họa. Stride 2 nằm ở khối đầu của nhóm.](figures/mobilenetv1-architecture.png)
+![Hình 3: kiến trúc MobileNetV1. Mỗi lát tím là một khối depthwise separable. Cạnh của khối hộp ứng với kích thước không gian, bề dày ứng với số kênh, tỉ lệ chỉ để minh họa. Stride 2 nằm ở khối đầu của nhóm.](figures/mobilenetv1-architecture.png)
+
+**Các khối nối với nhau bằng gì?** Không có lớp nối riêng: đầu ra của khối trước **chính là** đầu vào của khối sau.
+
+- Số kênh ra do số nhân lọc của bước pointwise $1 \times 1$ quyết định. Depthwise của khối sau có số nhân lọc bằng đúng số kênh đó.
+- Cỡ không gian chỉ đổi khi depthwise có stride 2. Stride 1, padding 1 thì giữ nguyên.
+
+Ví dụ hai khối nối tiếp:
+
+| Khối | Bước | Đầu vào | Đầu ra |
+|---|---|---|---|
+| Khối trước | depthwise, stride 1 | $56 \times 56 \times 128$ | $56 \times 56 \times 128$ |
+| | pointwise, 128 nhân lọc | $56 \times 56 \times 128$ | $56 \times 56 \times 128$ |
+| Khối sau | depthwise, stride 2 | $56 \times 56 \times 128$ | $28 \times 28 \times 128$ |
+| | pointwise, 256 nhân lọc | $28 \times 28 \times 128$ | $28 \times 28 \times 256$ |
+
+V2 ở phần sau cũng nối trực tiếp như vậy, với conv $1 \times 1$ thu hẹp quyết định số kênh ra. Shortcut của V2 là đường cộng **trong** một khối, chỉ có khi stride 1 và số kênh vào bằng số kênh ra. Nó không phải thứ nối hai khối.
 
 Khi kích thước giảm một nửa, số kênh tăng gấp đôi. Mạng không có max pooling, việc giảm kích thước do stride 2 đảm nhận. Trước lớp fully connected là average pooling toàn ảnh: mỗi kênh $7 \times 7$ còn một số, nên lớp fc chỉ cần khoảng 1 triệu tham số.
 
@@ -137,12 +130,7 @@ $$
 
 Phần $\max(0, x)$ là ReLU, còn $\min(\cdot, 6)$ cắt mọi giá trị lớn hơn 6.
 
-| $x$ | $-2$ | $0$ | $3$ | $6$ | $10$ |
-|---|---|---|---|---|---|
-| ReLU | 0 | 0 | 3 | 6 | 10 |
-| ReLU6 | 0 | 0 | 3 | 6 | 6 |
-
-![Hình 5: ReLU và ReLU6. Hai đường trùng nhau khi x nhỏ hơn 6.](figures/relu6.png)
+![Hình 4: ReLU và ReLU6. Hai đường trùng nhau khi x nhỏ hơn 6.](figures/relu6.png)
 
 **Lý do dùng.** Trên điện thoại, mạng thường được **lượng tử hóa** (quantization): thay số thực 32 bit bằng số nguyên 8 bit để nhẹ và nhanh hơn. 8 bit chỉ có 256 mức, phải chia đều cho cả khoảng giá trị:
 
@@ -166,7 +154,7 @@ Tổng cộng 8208 trọng số, chưa tính BatchNorm. Số lần tăng kênh �
 
 **So với bottleneck của ResNet.** Khối này đi ngược [bottleneck block](/blog/resnet/#bottleneck-block):
 
-![Hình 6: bottleneck của ResNet và inverted residual của MobileNetV2. Bề dày khối ứng với số kênh, mỗi hàng dùng một tỉ lệ riêng. Hình lược bớt BatchNorm và lớp ReLU sau phép cộng của ResNet.](figures/inverted-residual.png)
+![Hình 5: bottleneck của ResNet và inverted residual của MobileNetV2. Bề dày khối ứng với số kênh, mỗi hàng dùng một tỉ lệ riêng. Hình lược bớt BatchNorm và lớp ReLU sau phép cộng của ResNet.](figures/inverted-residual.png)
 
 | | Bottleneck của ResNet | Inverted residual |
 |---|---|---|
@@ -196,17 +184,17 @@ Hai đầu hẹp đã chứa đủ thông tin cần truyền đi. 144 kênh ở 
 
 Hai vị trí vốn khác nhau, sau ReLU thì giống hệt. Các lớp sau không có cách nào phân biệt lại.
 
-Ở phần giữa có nhiều kênh nên ReLU6 ít gây hại hơn. 144 kênh được tính từ 24 kênh, nên một thông tin thường nằm ở nhiều kênh. Ví dụ giá trị $-3$ có thể xuất hiện ở một kênh là $-3$ và ở kênh khác là $3$. Kênh thứ nhất bị xóa thành 0 nhưng kênh thứ hai vẫn giữ. Vì vậy hàm kích hoạt đặt ở phần rộng, còn phần hẹp thì bỏ. Paper ghi nhận thêm hàm phi tuyến vào phần hẹp làm accuracy giảm vài phần trăm.
+Ở phần giữa có nhiều kênh nên ReLU6 ít gây hại hơn: 144 kênh được tính từ 24 kênh, nên một thông tin thường nằm ở nhiều kênh, kênh này bị xóa thì kênh khác vẫn giữ. Vì vậy hàm kích hoạt đặt ở phần rộng, còn phần hẹp thì bỏ. Paper ghi nhận thêm hàm phi tuyến vào phần hẹp làm accuracy giảm vài phần trăm.
 
 ### Kiến trúc mạng
 
 Khối trong mạng có hai dạng. Phép cộng cần hai tensor cùng kích thước, nên shortcut chỉ có khi stride bằng 1 và số kênh không đổi:
 
-![Hình 7: hai dạng khối của MobileNetV2. Dạng dưới dùng khi chuyển sang nhóm kế tiếp, lấy ví dụ từ 24 lên 32 kênh.](figures/mobilenetv2-block.png)
+![Hình 6: hai dạng khối của MobileNetV2. Dạng dưới dùng khi chuyển sang nhóm kế tiếp, lấy ví dụ từ 24 lên 32 kênh.](figures/mobilenetv2-block.png)
 
 Cả mạng có 17 khối, chia thành 7 nhóm:
 
-![Hình 8: kiến trúc MobileNetV2. Mỗi lát tím là một khối inverted residual, t là expansion factor, số kênh ghi dưới hình là số kênh ở đầu ra hẹp. Stride 2 chỉ nằm ở khối đầu của nhóm.](figures/mobilenetv2-architecture.png)
+![Hình 7: kiến trúc MobileNetV2. Mỗi lát tím là một khối inverted residual, t là expansion factor, số kênh ghi dưới hình là số kênh ở đầu ra hẹp. Stride 2 chỉ nằm ở khối đầu của nhóm.](figures/mobilenetv2-architecture.png)
 
 - **Số kênh truyền giữa các khối rất nhỏ:** chỉ từ 16 tới 320, trong khi V1 lên tới 1024.
 - **Khối đầu tiên có $t = 1$:** không mở rộng, nên bỏ luôn lớp $1 \times 1$ mở đầu.
@@ -253,7 +241,7 @@ Khi có thêm tài nguyên, ta muốn mạng lớn hơn để chính xác hơn. 
 - **Độ rộng:** thêm kênh ở mỗi lớp.
 - **Cỡ ảnh:** đưa ảnh lớn hơn vào, nên mọi feature map đều lớn hơn.
 
-![Hình 9: các cách phóng to một mạng. Mỗi lát là một khối, bề dày ứng với số kênh, cạnh ứng với kích thước feature map.](figures/scaling-dimensions.png)
+![Hình 8: các cách phóng to một mạng. Mỗi lát là một khối, bề dày ứng với số kênh, cạnh ứng với kích thước feature map.](figures/scaling-dimensions.png)
 
 Trước đó người ta thường chỉ tăng một chiều và chọn mức tăng bằng thử nghiệm. Càng tăng một chiều thì accuracy càng tăng chậm. Ba chiều lại phụ thuộc nhau: ảnh lớn hơn thì cần thêm lớp để vùng nhìn đủ rộng, và thêm kênh để bắt được nhiều chi tiết hơn.
 
@@ -276,13 +264,7 @@ $$
 
 $\sigma(x)$ là sigmoid, luôn nằm giữa 0 và 1. Có thể đọc công thức là "giữ lại bao nhiêu phần của $x$". Khi $x$ rất lớn thì $\sigma(x) \approx 1$, đầu ra gần bằng $x$. Khi $x$ rất âm thì $\sigma(x) \approx 0$, đầu ra gần bằng 0.
 
-| $x$ | $-4$ | $-1$ | $0$ | $1$ | $4$ |
-|---|---|---|---|---|---|
-| $\sigma(x)$ | 0,02 | 0,27 | 0,50 | 0,73 | 0,98 |
-| ReLU | 0 | 0 | 0 | 1 | 4 |
-| SiLU | $-0{,}07$ | $-0{,}27$ | 0 | 0,73 | 3,93 |
-
-![Hình 10: ReLU và SiLU. Hai hàm gần trùng nhau ở hai đầu, khác nhau ở vùng quanh 0.](figures/silu.png)
+![Hình 9: ReLU và SiLU. Hai hàm gần trùng nhau ở hai đầu, khác nhau ở vùng quanh 0.](figures/silu.png)
 
 **Lý do dùng.** SiLU trơn, không gãy góc tại 0. Phía âm nó vẫn có đạo hàm khác 0, nên neuron nhận $x$ âm vẫn còn được cập nhật, khác với ReLU. Trong paper giới thiệu Swish, đổi ReLU sang Swish làm top-1 trên ImageNet tăng 0,6 và 0,9 điểm phần trăm ở hai mạng được thử. Đổi lại, SiLU phải tính hàm mũ nên tốn hơn, và đầu ra không bị chặn trên như ReLU6.
 
@@ -294,7 +276,7 @@ $\sigma(x)$ là sigmoid, luôn nằm giữa 0 và 1. Có thể đọc công th�
 2. **SiLU thay cho ReLU6.** Lớp thu hẹp vẫn không có hàm kích hoạt.
 3. **Lớp depthwise dùng nhân lọc $3 \times 3$ hoặc $5 \times 5$**, tùy stage.
 
-![Hình 11: khối MBConv6 với nhân lọc 5x5, 40 kênh vào và 40 kênh ra. Hàng dưới là chi tiết khối SE.](figures/mbconv-block.png)
+![Hình 10: khối MBConv6 với nhân lọc 5x5, 40 kênh vào và 40 kênh ra. Hàng dưới là chi tiết khối SE.](figures/mbconv-block.png)
 
 **Con số sau tên** là expansion factor $t$:
 
@@ -311,7 +293,7 @@ Trong khối SE, 240 kênh được nén còn 10 rồi tăng lại 240. Số 10 
 
 Kết quả là mạng 9 **stage**. Mỗi stage gồm các khối cùng loại, cùng số kênh ra:
 
-![Hình 12: kiến trúc EfficientNet-B0. Số in đậm là thứ tự stage, mỗi lát tím là một khối MBConv. MB6 5x5 là MBConv6 với nhân lọc 5x5. Pooling và fc thuộc stage 9. Kích thước ghi dưới hình là kích thước ra.](figures/efficientnet-b0.png)
+![Hình 11: kiến trúc EfficientNet-B0. Số in đậm là thứ tự stage, mỗi lát tím là một khối MBConv. MB6 5x5 là MBConv6 với nhân lọc 5x5. Pooling và fc thuộc stage 9. Kích thước ghi dưới hình là kích thước ra.](figures/efficientnet-b0.png)
 
 | Stage | Khối | Cỡ ảnh vào | Cỡ ảnh ra | Kênh ra | Số khối |
 |---|---|---|---|---|---|
@@ -325,7 +307,7 @@ Kết quả là mạng 9 **stage**. Mỗi stage gồm các khối cùng loại, 
 | 8 | MBConv6, $3 \times 3$ | 7 | 7 | 320 | 1 |
 | 9 | conv $1 \times 1$, pooling, fc | 7 | 1 | 1280 | 1 |
 
-Khung này rất giống MobileNetV2 ở hình 8. Khác biệt là loại khối, vài stage dùng nhân lọc $5 \times 5$, và số khối, số kênh do NAS chọn.
+Khung này rất giống MobileNetV2 ở hình 7. Khác biệt là loại khối, vài stage dùng nhân lọc $5 \times 5$, và số khối, số kênh do NAS chọn.
 
 ### Compound scaling
 
@@ -399,7 +381,7 @@ Cả ba cột cùng tăng dần. Đó là compound scaling.
 
 **So với tăng một chiều.** Paper phóng to B0 bằng bốn cách có số phép tính gần bằng nhau:
 
-![Hình 13: phóng to B0 theo từng chiều và theo cả ba chiều. Cột cuối nhân độ sâu 1,4, độ rộng 1,2 và cỡ ảnh 1,3. Trục tung bắt đầu từ 75%.](figures/compound-scaling.png)
+![Hình 12: phóng to B0 theo từng chiều và theo cả ba chiều. Cột cuối nhân độ sâu 1,4, độ rộng 1,2 và cỡ ảnh 1,3. Trục tung bắt đầu từ 75%.](figures/compound-scaling.png)
 
 Tăng một chiều chỉ đạt khoảng 79%, tăng cả ba đạt 81,1%. Cột cuối có hệ số ứng với $\phi = 2$. B0 trong thí nghiệm này là 77,3%, lệch nhẹ so với 77,1% ở bảng dưới vì paper ghi hai số khác nhau ở hai bảng.
 
