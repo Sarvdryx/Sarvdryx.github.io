@@ -69,15 +69,6 @@
        "status": "done",
        "hasNote": true,
        "temp": false
-      },
-      {
-       "id": "convexity",
-       "en": "Convexity, saddle points, loss landscapes",
-       "vi": "Hàm lồi, điểm yên ngựa, mặt loss của mạng sâu",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
       }
      ]
     },
@@ -121,6 +112,10 @@
    "track": "core",
    "en": "Tier 1: Machine learning basics and evaluation",
    "vi": "Tầng 1: Machine learning cơ bản và đánh giá",
+   "notice": {
+    "vi": "Vì blog này chủ yếu phục vụ cho việc học kiến thức cv của mình nên deep learning sẽ được chú trọng hơn, trong tương lai nếu có thời gian thì mình sẽ đi kĩ phần machine learning này.",
+    "en": "This blog mainly serves my own computer vision study, so deep learning gets more attention. If I have time in the future, I will go through this machine learning part in depth."
+   },
    "groups": [
     {
      "en": "Learning from data",
@@ -128,8 +123,8 @@
      "lessons": [
       {
        "id": "learning-types",
-       "en": "Supervised, unsupervised, self-supervised",
-       "vi": "Supervised, unsupervised, self-supervised",
+       "en": "Kinds of learning: supervised, unsupervised, semi-supervised, self-supervised, reinforcement, continual, zero-shot, few-shot",
+       "vi": "Các kiểu học: supervised, unsupervised, semi-supervised, self-supervised, reinforcement, continual, zero-shot, few-shot",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -137,8 +132,8 @@
       },
       {
        "id": "knn",
-       "en": "kNN, train/val/test and cross-validation",
-       "vi": "kNN, train/val/test và cross-validation",
+       "en": "kNN and train/val/test",
+       "vi": "kNN và train/val/test",
        "core": true,
        "status": "done",
        "hasNote": true,
@@ -163,21 +158,21 @@
        "temp": false
       },
       {
-       "id": "linear-classifier",
-       "en": "Linear classifier: SVM, softmax and L2 regularization",
-       "vi": "Linear classifier: SVM, softmax và regularization L2",
-       "core": true,
-       "status": "done",
-       "hasNote": true,
-       "temp": false
-      },
-      {
        "id": "hyperparameters",
        "en": "Choosing hyperparameters on validation",
        "vi": "Chọn hyperparameter trên validation",
        "core": true,
        "status": "done",
        "hasNote": true,
+       "temp": false
+      },
+      {
+       "id": "cross-validation",
+       "en": "Cross-validation",
+       "vi": "Cross-validation",
+       "core": false,
+       "status": "todo",
+       "hasNote": false,
        "temp": false
       },
       {
@@ -190,18 +185,9 @@
        "temp": false
       },
       {
-       "id": "trees",
-       "en": "Decision trees, random forests, gradient boosting",
-       "vi": "Decision tree, random forest, gradient boosting",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "kmeans",
-       "en": "Unsupervised learning: k-means, t-SNE, UMAP",
-       "vi": "Học không giám sát: k-means, t-SNE, UMAP",
+       "id": "l1-l2-elastic-net",
+       "en": "L1, L2 and elastic net against overfitting",
+       "vi": "L1, L2 và elastic net chống overfitting",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -236,16 +222,16 @@
        "en": "Splitting data and data leakage",
        "vi": "Chia dữ liệu và data leakage",
        "core": true,
-       "status": "done",
+       "status": "todo",
        "hasNote": true,
        "temp": false
       },
       {
        "id": "reproducible-pipeline",
-       "en": "Reproducible data pipeline: seeds, hashes, data cards",
-       "vi": "Pipeline dữ liệu tái lập được: seed, hash, data card",
+       "en": "Reproducible runs: seeds, data hashes, data cards, variance across seeds and confidence intervals",
+       "vi": "Chạy lại có ra cùng kết quả: seed, hash, data card, độ dao động giữa các seed và khoảng tin cậy",
        "core": true,
-       "status": "done",
+       "status": "todo",
        "hasNote": true,
        "temp": false
       },
@@ -253,15 +239,6 @@
        "id": "calibration",
        "en": "Calibration",
        "vi": "Calibration",
-       "core": false,
-       "status": "todo",
-       "hasNote": false,
-       "temp": false
-      },
-      {
-       "id": "seed-variance",
-       "en": "Variance across seeds and confidence intervals",
-       "vi": "Độ dao động giữa các seed và khoảng tin cậy",
        "core": false,
        "status": "todo",
        "hasNote": false,
@@ -394,8 +371,8 @@
       },
       {
        "id": "augmentation",
-       "en": "Data augmentation with Albumentations, label smoothing",
-       "vi": "Data augmentation với Albumentations, label smoothing",
+       "en": "Data augmentation, label smoothing",
+       "vi": "Data augmentation, label smoothing",
        "core": true,
        "status": "todo",
        "hasNote": false,
@@ -602,7 +579,7 @@
        "en": "Convolution variants: 1×1, grouped, depthwise, dilated, transposed",
        "vi": "Các biến thể của convolution: 1×1, grouped, depthwise, dilated, transposed",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       }
@@ -617,7 +594,7 @@
        "en": "Image datasets: ground truth, labelling and label formats",
        "vi": "Dataset ảnh: ground truth, cách đánh nhãn và định dạng nhãn",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -626,7 +603,7 @@
        "en": "Benchmarks: standard data, metrics and reading result tables",
        "vi": "Benchmark: dữ liệu chuẩn, độ đo và cách đọc bảng kết quả",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       }
@@ -641,7 +618,7 @@
        "en": "LeNet-5 and AlexNet",
        "vi": "LeNet-5 và AlexNet",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -650,7 +627,7 @@
        "en": "VGG and Inception, BatchNorm in CNNs",
        "vi": "VGG và Inception, BatchNorm trong CNN",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -659,7 +636,7 @@
        "en": "ResNet: residual and bottleneck blocks",
        "vi": "ResNet: residual block và bottleneck block",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -668,7 +645,7 @@
        "en": "After ResNet: ResNeXt, DenseNet, SE-Net",
        "vi": "Sau ResNet: ResNeXt, DenseNet, SE-Net",
        "core": false,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       },
@@ -677,7 +654,7 @@
        "en": "Lightweight CNNs: MobileNet, EfficientNet",
        "vi": "CNN nhẹ: MobileNet, EfficientNet",
        "core": true,
-       "status": "review",
+       "status": "done",
        "hasNote": true,
        "temp": false
       }

@@ -16,7 +16,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao để CNN đủ nhẹ để chạy trên điện thoại, và khi có thêm tài nguyên thì nên phóng to mạng theo hướng nào?
 >
-> **Nên đọc trước:** Các biến thể của convolution, ResNet, ResNeXt, DenseNet và SE-Net.
+> **Nên đọc trước:** [Các biến thể của convolution](/blog/conv-variants/), [ResNet](/blog/resnet/), [ResNeXt, DenseNet và SE-Net](/blog/resnext-densenet-senet/).
 
 ## MobileNetV1
 
@@ -71,7 +71,7 @@ $$
 
 Thử lại với ví dụ trên: $\frac{1}{4} + \frac{1}{9} \approx 0{,}36$, đúng bằng 36%. Trong mạng thật $N$ thường từ 64 trở lên, nên $1/N$ rất nhỏ và tỉ số gần $1/9$. Với nhân lọc $3 \times 3$, số phép tính giảm khoảng 8 đến 9 lần.
 
-Depthwise convolution chính là grouped convolution của ResNeXt khi số nhóm bằng số kênh. Bài Các biến thể của convolution có thêm ví dụ tính tay cho từng bước.
+Depthwise convolution chính là grouped convolution của [ResNeXt](/blog/resnext-densenet-senet/) khi số nhóm bằng số kênh. Bài [Các biến thể của convolution](/blog/conv-variants/#depthwise-và-depthwise-separable-convolution) có thêm ví dụ tính tay cho từng bước.
 
 ### Kiến trúc mạng
 
@@ -164,7 +164,7 @@ ReLU6 giữ khoảng giá trị nhỏ và biết trước, nên ít sai số hơ
 
 Tổng cộng 8208 trọng số, chưa tính BatchNorm. Số lần tăng kênh ở bước 1 gọi là **expansion factor**, ký hiệu $t$. Ở đây $t = 144 / 24 = 6$.
 
-**So với bottleneck của ResNet.** Khối này đi ngược bottleneck block:
+**So với bottleneck của ResNet.** Khối này đi ngược [bottleneck block](/blog/resnet/#bottleneck-block):
 
 ![Hình 6: bottleneck của ResNet và inverted residual của MobileNetV2. Bề dày khối ứng với số kênh, mỗi hàng dùng một tỉ lệ riêng. Hình lược bớt BatchNorm và lớp ReLU sau phép cộng của ResNet.](figures/inverted-residual.png)
 
@@ -225,7 +225,7 @@ Cả mạng có 17 khối, chia thành 7 nhóm:
 
 MobileNetV2 chính xác ngang VGG-16 mà cần ít phép tính hơn khoảng 50 lần. So với V1 theo số liệu của paper, V2 tăng top-1 từ 70,6% lên 72,0% và giảm phép tính từ 575 xuống 300 triệu (paper V2 ghi V1 là 575 triệu, paper V1 ghi 569 triệu).
 
-**Phát hiện vật thể trên COCO.** COCO (Common Objects in Context) là tập ảnh chuẩn cho bài toán phát hiện vật thể. Mỗi ảnh có thể chứa nhiều vật, và mỗi vật thuộc một trong 80 lớp, có một khung chữ nhật cho biết vị trí. Định dạng file nhãn của COCO nói ở bài Dataset ảnh.
+**Phát hiện vật thể trên COCO.** COCO (Common Objects in Context) là tập ảnh chuẩn cho bài toán phát hiện vật thể. Mỗi ảnh có thể chứa nhiều vật, và mỗi vật thuộc một trong 80 lớp, có một khung chữ nhật cho biết vị trí. Định dạng file nhãn của COCO nói ở bài [Dataset ảnh](/blog/image-datasets/#coco).
 
 Ở đây MobileNet chỉ làm phần trích đặc trưng, phía sau gắn thêm phần dự đoán khung. Độ đo là **mAP**, càng cao càng tốt, tính cả việc đoán đúng lớp lẫn đặt khung đúng chỗ. Với cùng phần dự đoán khung, V1 đạt mAP 22,2 với 1,3 tỉ phép nhân cộng, V2 đạt 22,1 với 0,8 tỉ. Hai mạng ngang nhau về độ chính xác, V2 nhẹ hơn.
 
@@ -290,7 +290,7 @@ $\sigma(x)$ là sigmoid, luôn nằm giữa 0 và 1. Có thể đọc công th�
 
 **MBConv là viết tắt của mobile inverted bottleneck convolution. Nó chính là khối [inverted residual](#inverted-residual) của MobileNetV2**, vẫn gồm ba lớp mở rộng, depthwise, thu hẹp và shortcut. EfficientNet sửa ba chỗ:
 
-1. **Thêm khối SE** vào giữa lớp depthwise và lớp thu hẹp. SE tính cho mỗi kênh một trọng số từ 0 đến 1 rồi nhân vào kênh đó, để tăng kênh có ích và giảm kênh không liên quan.
+1. **Thêm khối SE** vào giữa lớp depthwise và lớp thu hẹp. [SE](/blog/resnext-densenet-senet/#se-net) tính cho mỗi kênh một trọng số từ 0 đến 1 rồi nhân vào kênh đó, để tăng kênh có ích và giảm kênh không liên quan.
 2. **SiLU thay cho ReLU6.** Lớp thu hẹp vẫn không có hàm kích hoạt.
 3. **Lớp depthwise dùng nhân lọc $3 \times 3$ hoặc $5 \times 5$**, tùy stage.
 

@@ -16,7 +16,7 @@ lang: vi
 
 > **Bài này trả lời:** nhãn của một ảnh trông ra sao, do ai làm ra, lưu trong file thế nào, và COCO là gì?
 >
-> **Nên đọc trước:** Convolution, parameter sharing, pooling và receptive field.
+> **Nên đọc trước:** [Convolution, parameter sharing, pooling và receptive field](/blog/convolutional-networks/).
 
 ## Dataset, mẫu, nhãn và ground truth
 
@@ -294,7 +294,7 @@ Nhãn của tập test COCO không được công bố. Muốn có điểm phả
 
 Với MNIST, hình 6 cho thấy số ảnh giữa các lớp chênh nhau không nhiều, từ 5 421 ảnh số 5 tới 6 742 ảnh số 1. Accuracy ở đây dùng được.
 
-**Bài tiếp theo:** Benchmark: dữ liệu chuẩn, độ đo và cách đọc bảng kết quả. Bài đó nói về cách dùng dataset và ground truth để so sánh các mạng.
+**Bài tiếp theo:** [Benchmark: dữ liệu chuẩn, độ đo và cách đọc bảng kết quả](/blog/benchmarks/). Bài đó nói về cách dùng dataset và ground truth để so sánh các mạng.
 
 ## Tham khảo
 

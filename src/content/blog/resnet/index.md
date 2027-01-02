@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** vì sao xếp thêm lớp có thể làm mạng tệ đi, và làm sao train được mạng hơn 100 lớp?
 >
-> **Nên đọc trước:** VGG và Inception, BatchNorm trong CNN, Backpropagation.
+> **Nên đọc trước:** [VGG và Inception, BatchNorm trong CNN](/blog/vgg-inception/), [Backpropagation](/blog/backpropagation/).
 
 ## Kiến thức nhắc lại
 
@@ -55,10 +55,10 @@ Trong lan truyền ngược, gradient bắt đầu từ loss rồi đi về lớ
 
 Các bài trước đã có những cách xử lý:
 
-- Bài Hàm kích hoạt giải thích vì sao sigmoid dễ gây vanishing gradient hơn ReLU.
-- Bài Khởi tạo trọng số chọn độ lớn trọng số ban đầu để tín hiệu không nhỏ dần hay lớn dần qua các lớp.
-- Bài Learning rate scheduling, warmup và gradient clipping cắt gradient về một ngưỡng tối đa, dùng cho exploding.
-- BatchNorm chuẩn hóa tín hiệu sau từng lớp.
+- Bài [Hàm kích hoạt](/blog/activations/) giải thích vì sao sigmoid dễ gây vanishing gradient hơn ReLU.
+- Bài [Khởi tạo trọng số](/blog/weight-initialization/) chọn độ lớn trọng số ban đầu để tín hiệu không nhỏ dần hay lớn dần qua các lớp.
+- Bài [Learning rate scheduling, warmup và gradient clipping](/blog/lr-schedule-warmup-clipping/) cắt gradient về một ngưỡng tối đa, dùng cho exploding.
+- [BatchNorm](/blog/vgg-inception/) chuẩn hóa tín hiệu sau từng lớp.
 
 ## Bối cảnh ra đời
 
@@ -277,10 +277,10 @@ Mạng sâu thêm chủ yếu ở stage thứ ba, nơi feature map chỉ còn $1
 
 ## Dataset và benchmark
 
-- **ImageNet (ILSVRC-2015):** 1,28 triệu ảnh train, 50 000 ảnh validation, 1000 lớp. Độ đo là top-1 và top-5 error, đã giải thích ở bài Benchmark.
+- **ImageNet (ILSVRC-2015):** 1,28 triệu ảnh train, 50 000 ảnh validation, 1000 lớp. Độ đo là top-1 và top-5 error, đã giải thích ở bài [Benchmark](/blog/benchmarks/#độ-đo-cho-classification).
 - **CIFAR-10:** 50 000 ảnh train và 10 000 ảnh test cỡ $32 \times 32$, 10 lớp. Các tác giả dùng tập này để thử mạng rất sâu, vì ảnh nhỏ nên train nhanh.
 
-Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy trung bình dự đoán (10-crop). ResNet-50 trở lên dùng shortcut kiểu B:
+Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy trung bình dự đoán ([10-crop](/blog/benchmarks/#số-lần-cắt-mỗi-ảnh)). ResNet-50 trở lên dùng shortcut kiểu B:
 
 | Mạng | Top-1 error | Top-5 error | Phép nhân cộng |
 |---|---|---|---|
@@ -291,7 +291,7 @@ Kết quả trên ImageNet validation, mỗi ảnh cắt 10 vùng rồi lấy tr
 | ResNet-101 | 21,75% | 6,05% | 7,6 tỉ |
 | ResNet-152 | 21,43% | 5,71% | 11,3 tỉ |
 
-Số phép nhân cộng lấy từ paper, lệch một chút so với hai bài trước. Bài Benchmark ghi ResNet-50 là 4,1 tỉ vì bản của `torchvision` đặt stride 2 ở lớp $3 \times 3$ thay vì lớp $1 \times 1$. Bài VGG ghi VGG-16 là 15,5 tỉ vì tính cả các lớp fully connected.
+Số phép nhân cộng lấy từ paper, lệch một chút so với hai bài trước. Bài [Benchmark](/blog/benchmarks/#macs-và-flops) ghi ResNet-50 là 4,1 tỉ vì bản của `torchvision` đặt stride 2 ở lớp $3 \times 3$ thay vì lớp $1 \times 1$. Bài [VGG](/blog/vgg-inception/) ghi VGG-16 là 15,5 tỉ vì tính cả các lớp fully connected.
 
 Đọc bảng theo ba cặp:
 
@@ -309,13 +309,13 @@ Gộp 6 mạng, ResNet đạt top-5 error 3,57% trên tập test và thắng ILS
 - **Shortcut gần như miễn phí.** Khối giữ nguyên kích thước không thêm tham số nào, chỉ thêm một phép cộng.
 - **Nhẹ hơn VGG nhiều.** ResNet-50 có 25,6 triệu tham số, VGG-16 có 138 triệu, vì ResNet bỏ các lớp fully connected lớn.
 - **Dùng lại được cho bài toán khác.** Bỏ lớp cuối của ResNet đã train trên ImageNet, phần còn lại dùng làm bộ trích đặc trưng, ví dụ cho bài toán tìm vị trí của vật trong ảnh. Phần dùng lại này gọi là **backbone**.
-- **Shortcut được các mạng sau giữ lại.** ResNeXt, MobileNetV2 và ConvNeXt đều có phép cộng $x$.
+- **Shortcut được các mạng sau giữ lại.** [ResNeXt](/blog/resnext-densenet-senet/), [MobileNetV2](/blog/mobilenet-efficientnet/) và ConvNeXt đều có phép cộng $x$.
 
 ## Hạn chế
 
 - **Sâu mãi cũng không lợi.** Trên CIFAR-10, mạng 110 lớp có test error 6,43%, còn mạng 1202 lớp là 7,93%, dù training error của cả hai đều rất thấp. Lần này là overfitting: mạng 1202 lớp quá lớn so với 50 000 ảnh.
-- **Tốn bộ nhớ khi train**, vì phải giữ activation của nhiều lớp để lan truyền ngược. Bài Gradient accumulation và gradient checkpointing nói về cách giảm.
-- **Phụ thuộc vào BatchNorm**, nên kém ổn định khi batch rất nhỏ. Lý do ở bài Normalization.
+- **Tốn bộ nhớ khi train**, vì phải giữ activation của nhiều lớp để lan truyền ngược. Bài [Gradient accumulation và gradient checkpointing](/blog/gradient-accumulation-checkpointing/) nói về cách giảm.
+- **Phụ thuộc vào BatchNorm**, nên kém ổn định khi batch rất nhỏ. Lý do ở bài [Normalization](/blog/normalization/).
 - **Mở rộng vùng nhìn chậm.** Mỗi lớp conv $3 \times 3$ chỉ thêm một pixel ở mỗi phía của receptive field (tính trên feature map của lớp đó), nên muốn nhìn toàn ảnh phải qua nhiều lớp.
 
 ## Thí nghiệm về degradation
@@ -334,7 +334,7 @@ Không có shortcut, mạng 56 lớp có training loss cao hơn mạng 20 lớp,
 
 Dữ liệu và mạng ở đây rất nhỏ, và gradient chỉ đo lúc khởi tạo. Thí nghiệm loại được vanishing gradient, nhưng chưa đủ để kết luận gradient lớn là nguyên nhân.
 
-**Bài tiếp theo:** ResNeXt, DenseNet và SE-Net, ba hướng cải tiến từ residual block.
+**Bài tiếp theo:** [ResNeXt, DenseNet và SE-Net](/blog/resnext-densenet-senet/), ba hướng cải tiến từ residual block.
 
 ## Tham khảo
 

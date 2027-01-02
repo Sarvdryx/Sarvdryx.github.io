@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** đã có gradient, nên bước đi thế nào để tới nơi nhanh và ít lạc?
 >
-> **Nên đọc trước:** Đạo hàm riêng và vector gradient, Loss function.
+> **Nên đọc trước:** [Đạo hàm riêng và vector gradient](/blog/gradient/), [Loss function](/blog/loss-functions/).
 
 Có loss, có gradient, việc còn lại là cập nhật trọng số. Bản thân gradient chỉ cho biết hướng, còn bước dài bao nhiêu và có nên nhớ các bước trước không là việc của optimizer. Các optimizer ra đời nối tiếp nhau, cái sau vá khuyết điểm của cái trước, nên đọc theo đúng thứ tự đó là dễ nhớ nhất.
 
@@ -152,7 +152,7 @@ Tóm lại, Adam **chắc chắn thì đi đủ một bước, phân vân thì �
 
 ## Bài tiếp theo
 
-Dù chọn optimizer nào thì learning rate vẫn là con số quan trọng nhất, và nó không nên cố định: schedule, warmup và gradient clipping.
+Dù chọn optimizer nào thì learning rate vẫn là con số quan trọng nhất, và nó không nên cố định: [schedule, warmup và gradient clipping](/blog/lr-schedule-warmup-clipping/).
 
 ## Tham khảo
 

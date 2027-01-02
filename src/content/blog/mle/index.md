@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** có dữ liệu trong tay, chọn tham số nào cho mô hình là hợp lý nhất? Và MSE, cross-entropy từ đâu mà ra?
 >
-> **Nên đọc trước:** Xác suất căn bản, Đạo hàm riêng và vector gradient.
+> **Nên đọc trước:** [Xác suất căn bản](/blog/probability-basics/), [Đạo hàm riêng và vector gradient](/blog/gradient/).
 
 ## Định nghĩa
 
@@ -151,7 +151,7 @@ Với prior $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \tau^2 I)$ thì $-\log p(\m
 
 ## Bài tiếp theo
 
-Cái tên "cross-entropy" đến từ lý thuyết thông tin. Bài sau đi đến cùng công thức này từ một hướng khác.
+Cái tên "cross-entropy" đến từ lý thuyết thông tin. [Bài sau](/blog/entropy-cross-entropy-kl/) đi đến cùng công thức này từ một hướng khác.
 
 ## Tham khảo
 

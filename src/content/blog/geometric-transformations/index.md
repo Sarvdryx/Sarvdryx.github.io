@@ -13,11 +13,11 @@ lang: vi
 
 > **Bài này trả lời:** xoay, co giãn hay nắn một bức ảnh được tính thế nào, và giá trị pixel ở vị trí mới lấy từ đâu?
 >
-> **Nên đọc trước:** Biến đổi mức xám và cân bằng histogram, phép nhân ma trận.
+> **Nên đọc trước:** [Biến đổi mức xám và cân bằng histogram](/blog/color-transformations/), phép nhân ma trận.
 
 ## Biến đổi hình học
 
-**Biến đổi hình học** (geometric transformation) đổi vị trí của các pixel và giữ nguyên giá trị của chúng. Nó ngược với phép biến đổi mức xám ở bài trước, vốn đổi giá trị và giữ nguyên vị trí.
+**Biến đổi hình học** (geometric transformation) đổi vị trí của các pixel và giữ nguyên giá trị của chúng. Nó ngược với phép biến đổi mức xám ở [bài trước](/blog/color-transformations/), vốn đổi giá trị và giữ nguyên vị trí.
 
 Phép này dùng để xoay thẳng một ảnh chụp nghiêng, đổi kích thước ảnh cho vừa với input của mô hình, hoặc làm khớp hai ảnh chụp từ hai góc.
 
@@ -174,7 +174,7 @@ Khi **thu nhỏ** nhiều lần, song tuyến tính vẫn chỉ đọc bốn pix
 
 **Ví dụ.** Hàng pixel $0, 255, 0, 255, \dots$ thu nhỏ 2 lần bằng cách lấy một bỏ một sẽ thành toàn $0$. Giá trị hợp lý là trung bình, khoảng $128$.
 
-Để tránh aliasing, mỗi pixel ra phải tính từ mọi pixel vào mà nó bao phủ. `cv2.INTER_AREA` lấy trung bình các pixel đó. Cách khác là làm trơn ảnh trước khi thu nhỏ.
+Để tránh aliasing, mỗi pixel ra phải tính từ mọi pixel vào mà nó bao phủ. `cv2.INTER_AREA` lấy trung bình các pixel đó. Cách khác là [làm trơn ảnh](/blog/image-smoothing/) trước khi thu nhỏ.
 
 ![Hình 7: ảnh các vòng tròn đồng tâm được thu nhỏ 4 lần. Láng giềng gần nhất và song tuyến tính sinh ra nhiều tâm vòng tròn giả, INTER_AREA giảm hiện tượng này rõ rệt.](figures/gt-aliasing.png)
 
@@ -193,7 +193,7 @@ Khi **thu nhỏ** nhiều lần, song tuyến tính vẫn chỉ đọc bốn pix
 
 ## Bài tiếp theo
 
-Aliasing cho thấy có lúc cần làm mờ ảnh trước khi xử lý tiếp. Lọc không gian và làm trơn ảnh tính mỗi pixel ra từ cả một vùng lân cận của pixel vào.
+Aliasing cho thấy có lúc cần làm mờ ảnh trước khi xử lý tiếp. [Lọc không gian và làm trơn ảnh](/blog/image-smoothing/) tính mỗi pixel ra từ cả một vùng lân cận của pixel vào.
 
 ## Tham khảo
 

@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** learning rate nên thay đổi thế nào trong quá trình train, và làm gì khi gradient quá lớn?
 >
-> **Nên đọc trước:** Gradient descent và mini-batch SGD, Các optimizer.
+> **Nên đọc trước:** [Gradient descent và mini-batch SGD](/blog/gradient-descent/), [Các optimizer](/blog/optimizers/).
 
 Trong quá trình học, các bạn chắc hẳn đã nghe qua về thuật toán tối ưu như AdamW để mô hình hội tụ một cách mượt mà. Tuy nhiên, learning rate cũng là một ẩn số quan trọng không kém mà chúng ta sẽ bàn qua trong bài viết này.
 
@@ -136,7 +136,7 @@ Hệ số $\frac{c}{\|\mathbf{g}\|_2}$ là một số dương nên hướng gi�
 
 ## Bài tiếp theo
 
-Kiểm soát được bước đi rồi thì lo chuyện khác: loss trên tập train cứ giảm, còn tập val lại tăng. Weight decay, early stopping và dropout chống lại điều đó.
+Kiểm soát được bước đi rồi thì lo chuyện khác: loss trên tập train cứ giảm, còn tập val lại tăng. [Weight decay, early stopping và dropout](/blog/regularization/) chống lại điều đó.
 
 ## Tham khảo
 

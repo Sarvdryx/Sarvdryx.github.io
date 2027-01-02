@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao quyết định pixel nào thuộc đối tượng, pixel nào thuộc nền?
 >
-> **Nên đọc trước:** Ảnh số, Biến đổi mức xám và histogram, Lọc không gian.
+> **Nên đọc trước:** [Ảnh số](/blog/digital-image/), [Biến đổi mức xám và histogram](/blog/color-transformations/), [Lọc không gian](/blog/image-smoothing/).
 
 ## Phân ngưỡng
 
@@ -37,7 +37,7 @@ Bài này và hai bài sau dùng chung ảnh `coins` gồm 24 đồng xu sáng t
 
 ## Phương pháp Otsu
 
-**Phương pháp Otsu** tự động chọn ngưỡng sao cho hai nhóm pixel tạo ra tách xa nhau nhất. Nó dùng khi histogram của ảnh có hai đỉnh, một của nền và một của đối tượng. Ngưỡng tìm được nằm giữa hai đỉnh.
+**Phương pháp Otsu** tự động chọn ngưỡng sao cho hai nhóm pixel tạo ra tách xa nhau nhất. Nó dùng khi [histogram](/blog/color-transformations/#histogram) của ảnh có hai đỉnh, một của nền và một của đối tượng. Ngưỡng tìm được nằm giữa hai đỉnh.
 
 ### Công thức Otsu
 
@@ -148,7 +148,7 @@ Pixel ở tâm có $150 > 91$ nên thành trắng. Nếu cả vùng sáng thêm 
 
 **Chuẩn hóa ánh sáng** sửa cho độ sáng của nền đều trên cả ảnh, sau đó dùng Otsu như bình thường. Nó cùng mục đích với ngưỡng thích nghi, và cho thêm một ảnh xám đã được sửa để dùng cho việc khác.
 
-Theo mô hình tạo ảnh, mức xám bằng tích của cường độ chiếu sáng và độ phản xạ của bề mặt. Nếu biết độ sáng nền $B(x, y)$ thì chia cho nó sẽ khử được ảnh hưởng của chiếu sáng:
+Theo [mô hình tạo ảnh](/blog/digital-image/#sự-tạo-ảnh), mức xám bằng tích của cường độ chiếu sáng và độ phản xạ của bề mặt. Nếu biết độ sáng nền $B(x, y)$ thì chia cho nó sẽ khử được ảnh hưởng của chiếu sáng:
 
 $$
 f_n(x, y) = \frac{f(x, y)}{B(x, y)}\cdot \bar{B},
@@ -158,7 +158,7 @@ với $\bar{B}$ là trung bình của $B$, nhân vào để đưa kết quả v�
 
 ### Thuật toán chuẩn hóa ánh sáng
 
-1. Lọc ảnh bằng bộ lọc Gaussian có $\sigma$ lớn. Các chi tiết bị xóa đi, phần còn lại thay đổi chậm và được dùng làm $B$.
+1. Lọc ảnh bằng [bộ lọc Gaussian](/blog/image-smoothing/#lọc-gaussian) có $\sigma$ lớn. Các chi tiết bị xóa đi, phần còn lại thay đổi chậm và được dùng làm $B$.
 2. Chia ảnh cho $B$ rồi nhân với $\bar{B}$.
 3. Dùng Otsu trên ảnh vừa nhận được.
 
@@ -192,7 +192,7 @@ Cách tốt nhất vẫn cho 32 vùng thay vì 24, do còn vài đốm nhỏ tr�
 
 ## Bài tiếp theo
 
-Phép toán hình thái: xóa các đốm nhỏ và lấp các lỗ còn lại trong ảnh nhị phân.
+[Phép toán hình thái](/blog/morphology/): xóa các đốm nhỏ và lấp các lỗ còn lại trong ảnh nhị phân.
 
 ## Tham khảo
 

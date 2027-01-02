@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao để một ảnh quá tối, quá sáng hoặc nhạt nhòa trở nên rõ hơn, và chọn phép biến đổi dựa vào đâu?
 >
-> **Nên đọc trước:** Ảnh số: cấu tạo, định dạng file, hệ màu và các đặc trưng cơ bản.
+> **Nên đọc trước:** [Ảnh số: cấu tạo, định dạng file, hệ màu và các đặc trưng cơ bản](/blog/digital-image/).
 
 ## Biến đổi điểm
 
@@ -316,12 +316,12 @@ Trong OpenCV, tham số `clipLimit` là ngưỡng tính theo bội số của ch
 - Tính `img + 50` trên `uint8` làm vùng sáng quay về tối. Đổi sang số thực, tính, cắt, rồi mới đổi về `uint8`.
 - `cv2.convertScaleAbs(img, alpha=a, beta=b)` lấy trị tuyệt đối trước khi cắt, nên $a f + b = -30$ thành 30 thay vì 0.
 - Áp gamma thẳng lên giá trị 0 tới 255 mà không chia 255 thì gần như mọi pixel bị bão hòa khi $\gamma > 1$.
-- Các phép trong bài dành cho ảnh xám. Với ảnh màu, cân bằng riêng từng kênh R, G, B sẽ làm lệch màu. Cách thường dùng là đổi sang HSV, cân bằng kênh $V$, rồi đổi về RGB.
+- Các phép trong bài dành cho ảnh xám. Với ảnh màu, cân bằng riêng từng kênh R, G, B sẽ làm lệch màu. Cách thường dùng là đổi sang [HSV](/blog/digital-image/#hsv), cân bằng kênh $V$, rồi đổi về RGB.
 - Cân bằng histogram không thêm thông tin vào ảnh. Số mức xám khác nhau ở ảnh ra không thể nhiều hơn ảnh vào.
 
 ## Bài tiếp theo
 
-Các phép trong bài này đổi giá trị pixel và giữ nguyên vị trí. Biến đổi hình học và nội suy làm việc còn lại: di chuyển pixel tới vị trí mới.
+Các phép trong bài này đổi giá trị pixel và giữ nguyên vị trí. [Biến đổi hình học và nội suy](/blog/geometric-transformations/) làm việc còn lại: di chuyển pixel tới vị trí mới.
 
 ## Tham khảo
 

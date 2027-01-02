@@ -301,7 +301,7 @@ $$
 
 ![Hình 10: hình vuông và hình tam giác đều cùng với EDH của chúng.](figures/di-feature-shape.png)
 
-Cách tìm pixel cạnh và tính $\alpha$ nằm trong bài Phát hiện cạnh.
+Cách tìm pixel cạnh và tính $\alpha$ nằm trong bài [Phát hiện cạnh](/blog/edge-detection/).
 
 ## Dễ nhầm
 
@@ -312,7 +312,7 @@ Cách tìm pixel cạnh và tính $\alpha$ nằm trong bài Phát hiện cạnh.
 
 ## Bài tiếp theo
 
-Ảnh chụp thường quá tối, quá sáng hoặc chỉ dùng một dải hẹp mức xám. Biến đổi mức xám và cân bằng histogram trình bày cách sửa bằng các hàm áp lên từng pixel.
+Ảnh chụp thường quá tối, quá sáng hoặc chỉ dùng một dải hẹp mức xám. [Biến đổi mức xám và cân bằng histogram](/blog/color-transformations/) trình bày cách sửa bằng các hàm áp lên từng pixel.
 
 ## Tham khảo
 

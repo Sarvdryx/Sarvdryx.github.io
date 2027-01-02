@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** khi một ma trận biến đổi cả không gian, có hướng nào không bị xoay đi không, và tìm chúng bằng cách nào?
 >
-> **Nên đọc trước:** Vector, ma trận (cần định thức), Tích vô hướng (cần khái niệm vuông góc).
+> **Nên đọc trước:** [Vector, ma trận](/blog/vectors-and-matrices/) (cần định thức), [Tích vô hướng](/blog/norms-dot-cosine/) (cần khái niệm vuông góc).
 
 Trị riêng và vector riêng là một nội dung không còn quá xa lạ gì với các bạn khi học đại số tuyến tính. Điển hình nhất là chúng ta hay gặp trong bài toán chéo hóa ma trận. Tuy nhiên, lúc đó chúng ta thường không biết vector riêng hay trị riêng thật sự có tác dụng gì. Trong PCA, chúng chính là công cụ tạo nên các tính chất điển hình của phép giảm chiều dữ liệu này. Sau đây chúng ta sẽ cùng ôn lại các điểm lý thuyết quan trọng.
 
@@ -117,7 +117,7 @@ $$
 A = Q \Lambda Q^\top, \qquad Q^\top Q = I.
 $$
 
-Đây vẫn là phép chéo hóa $A = PDP^{-1}$ ở trên, nhưng $P = Q$ là ma trận trực giao nên $Q^{-1} = Q^\top$, khỏi phải tính nghịch đảo. Ma trận đối xứng luôn chéo hóa được.
+Đây vẫn là phép chéo hóa $A = PDP^{-1}$ ở trên, nhưng $P = Q$ là [ma trận trực giao](/blog/vectors-and-matrices/#ma-trận-trực-giao) nên $Q^{-1} = Q^\top$, khỏi phải tính nghịch đảo. Ma trận đối xứng luôn chéo hóa được.
 
 Đọc từ phải sang trái: xoay sang hệ trục của các vector riêng ($Q^\top$), kéo giãn từng trục theo $\lambda_i$ ($\Lambda$), rồi xoay về ($Q$). **Mọi ma trận đối xứng đều chỉ là kéo giãn dọc theo các trục vuông góc.** Ma trận hiệp phương sai luôn đối xứng, nên PCA dựa hoàn toàn vào định lý này.
 
@@ -139,11 +139,11 @@ $$
 \sigma_i = \sqrt{\lambda_i(AA^\top)}, \qquad \sigma_1 \ge \sigma_2 \ge \dots \ge 0.
 $$
 
-Dùng $A^\top A$ cũng ra cùng các giá trị khác $0$, hai bên chỉ khác nhau ở số lượng số $0$. Số singular values khác $0$ đúng bằng hạng của $A$.
+Dùng $A^\top A$ cũng ra cùng các giá trị khác $0$, hai bên chỉ khác nhau ở số lượng số $0$. Số singular values khác $0$ đúng bằng [hạng](/blog/vectors-and-matrices/#hạng-của-ma-trận) của $A$.
 
 **Ví dụ.** $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$ cho $AA^\top = \begin{pmatrix} 9 & 12 \\ 12 & 41 \end{pmatrix}$. Đa thức đặc trưng là $\lambda^2 - 50\lambda + 225 = 0$, nên $\lambda = 45$ hoặc $5$. Vậy $\sigma_1 = \sqrt{45} \approx 6{,}71$ và $\sigma_2 = \sqrt5 \approx 2{,}24$. Để ý trị riêng của chính $A$ là $3$ và $5$, khác hẳn.
 
-Đây là các số nằm trên đường chéo của $\Sigma$ trong SVD.
+Đây là các số nằm trên đường chéo của $\Sigma$ trong [SVD](/blog/svd/).
 
 ## Chú ý
 
@@ -155,7 +155,7 @@ Dùng $A^\top A$ cũng ra cùng các giá trị khác $0$, hai bên chỉ khác 
 
 ## Bài tiếp theo
 
-Nếu ma trận đối xứng đó mô tả độ phân tán của dữ liệu thì vector riêng chỉ ra hướng dữ liệu trải rộng nhất. Đó chính là PCA.
+Nếu ma trận đối xứng đó mô tả độ phân tán của dữ liệu thì vector riêng chỉ ra hướng dữ liệu trải rộng nhất. Đó chính là [PCA](/blog/pca/).
 
 ## Tham khảo
 

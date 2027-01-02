@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao tách một ma trận bất kỳ thành các mảnh từ quan trọng nhất đến ít quan trọng nhất, rồi bỏ bớt mảnh nhỏ đi?
 >
-> **Nên đọc trước:** Ma trận trực giao và hạng, Chuẩn của ma trận, Chéo hóa và singular values, PCA.
+> **Nên đọc trước:** [Ma trận trực giao và hạng](/blog/vectors-and-matrices/#hạng-của-ma-trận), [Chuẩn của ma trận](/blog/norms-dot-cosine/#chuẩn-của-ma-trận), [Chéo hóa và singular values](/blog/eigenvalues/#chéo-hóa-ma-trận), [PCA](/blog/pca/).
 
 Ở bài PCA, chúng ta đã bỏ bớt chiều của dữ liệu mà vẫn giữ được phần lớn thông tin. Lần này mình thử làm điều tương tự với một tấm ảnh. Các bạn kéo xuống Hình 1 mà xem: ảnh ứng với $k = 20$ chỉ cần lưu lượng số bằng khoảng 8% so với ảnh gốc, vậy mà nhìn vào vẫn nhận ra ngay một người đang đứng chụp hình. Vậy làm sao biết phần nào quan trọng để giữ lại, phần nào bỏ đi được? Đó chính là việc của SVD.
 
@@ -26,7 +26,7 @@ $$
 A_{m \times n} = U_{m \times m}\, \Sigma_{m \times n}\, (V_{n \times n})^\top \tag{1}
 $$
 
-Trong đó $U$ và $V$ là các ma trận trực giao, $\Sigma$ là ma trận đường chéo không vuông với các phần tử trên đường chéo $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0 = 0 = \dots = 0$ và $r$ là rank của ma trận $A$.
+Trong đó $U$ và $V$ là các [ma trận trực giao](/blog/vectors-and-matrices/#ma-trận-trực-giao), $\Sigma$ là ma trận đường chéo không vuông với các phần tử trên đường chéo $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0 = 0 = \dots = 0$ và $r$ là [rank](/blog/vectors-and-matrices/#hạng-của-ma-trận) của ma trận $A$.
 
 ## Lý giải cái tên Singular Value Decomposition
 
@@ -36,7 +36,7 @@ $$
 \begin{aligned} AA^\top &= U\Sigma V^\top (U\Sigma V^\top)^\top \\ &= U\Sigma V^\top V \Sigma^\top U^\top \\ &= U\Sigma\Sigma^\top U^\top = U\Sigma\Sigma^\top U^{-1} \end{aligned} \tag{2}
 $$
 
-Để ý thấy rằng $\Sigma\Sigma^\top$ là một ma trận với các phần tử nằm trên đường chéo là $\sigma_1^2, \sigma_2^2, \dots$ Vậy biến đổi ở trên chính là chéo hóa của ma trận $AA^\top$ với $\sigma_1^2, \sigma_2^2, \dots$ là các trị riêng của $AA^\top$. Căn bậc hai của các trị riêng $\lambda_i$ của $AA^\top$ là $\sigma_i$, hay còn được gọi là singular values. Cái tên SVD xuất phát từ đây.
+Để ý thấy rằng $\Sigma\Sigma^\top$ là một ma trận với các phần tử nằm trên đường chéo là $\sigma_1^2, \sigma_2^2, \dots$ Vậy biến đổi ở trên chính là [chéo hóa](/blog/eigenvalues/#chéo-hóa-ma-trận) của ma trận $AA^\top$ với $\sigma_1^2, \sigma_2^2, \dots$ là các trị riêng của $AA^\top$. Căn bậc hai của các trị riêng $\lambda_i$ của $AA^\top$ là $\sigma_i$, hay còn được gọi là [singular values](/blog/eigenvalues/#singular-values). Cái tên SVD xuất phát từ đây.
 
 ## Thuật toán SVD
 
@@ -104,9 +104,9 @@ $$
 A \approx A_k = U_k \Sigma_k (V_k)^\top = \sigma_1 \mathbf{u}_1\mathbf{v}_1^\top + \sigma_2 \mathbf{u}_2\mathbf{v}_2^\top + \dots + \sigma_k \mathbf{u}_k\mathbf{v}_k^\top
 $$
 
-Đến đây các bạn thấy nó na ná phép PCA đúng không, cũng là ý tưởng giữ lại $k$ phần tử mang giá trị lớn, loại bỏ các giá trị nhỏ để cho ra phép xấp xỉ có lượng thông tin mất mát là nhỏ nhất. Đối với sai số của phép SVD này cũng cho ra công thức gần giống với hàm mất mát của PCA.
+Đến đây các bạn thấy nó na ná phép [PCA](/blog/pca/) đúng không, cũng là ý tưởng giữ lại $k$ phần tử mang giá trị lớn, loại bỏ các giá trị nhỏ để cho ra phép xấp xỉ có lượng thông tin mất mát là nhỏ nhất. Đối với sai số của phép SVD này cũng cho ra công thức gần giống với hàm mất mát của PCA.
 
-**Định lý:** Sai số của phép xấp xỉ truncated SVD chính là căn bậc 2 của tổng bình phương các singular values mà ta đã bỏ qua, được định nghĩa là chuẩn Frobenius của hiệu 2 ma trận:
+**Định lý:** Sai số của phép xấp xỉ truncated SVD chính là căn bậc 2 của tổng bình phương các singular values mà ta đã bỏ qua, được định nghĩa là [chuẩn Frobenius](/blog/norms-dot-cosine/#chuẩn-của-ma-trận) của hiệu 2 ma trận:
 
 $$
 \|A - A_k\|_F^2 = \sum_{i=k+1}^{r} \sigma_i^2
@@ -132,7 +132,7 @@ $$
 \|A - A_k\|_F^2 = \sum_{i=k+1}^{r} \sigma_i^2.
 $$
 
-Tương tự, $A_k$ cũng là nghiệm của bài toán tối ưu khi dùng norm 2:
+Tương tự, $A_k$ cũng là nghiệm của bài toán tối ưu khi dùng [norm 2](/blog/norms-dot-cosine/#chuẩn-của-ma-trận):
 
 $$
 \min_{B} \|A - B\|_2
@@ -191,7 +191,7 @@ Từ $k = 64$ trở lên thì bản "nén" còn nặng hơn ảnh gốc. Ảnh c
 
 ## Bài tiếp theo
 
-Hết cụm Đại số tuyến tính. Cụm sau là Xác suất thống kê, bắt đầu từ phân phối, kỳ vọng và định lý Bayes.
+Hết cụm Đại số tuyến tính. Cụm sau là Xác suất thống kê, bắt đầu từ [phân phối, kỳ vọng và định lý Bayes](/blog/probability-basics/).
 
 ## Tham khảo
 

@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** có loss rồi thì cập nhật trọng số thế nào để loss giảm, và vì sao không cần dùng hết dữ liệu cho mỗi lần cập nhật?
 >
-> **Nên đọc trước:** Đạo hàm riêng và vector gradient, Loss function.
+> **Nên đọc trước:** [Đạo hàm riêng và vector gradient](/blog/gradient/), [Loss function](/blog/loss-functions/).
 
 ## Bài toán
 
@@ -86,7 +86,7 @@ $$
 
 ![Hình 1: gradient descent trên cùng một hàm loss với bốn learning rate, xuất phát từ w = 0, 8 bước.](figures/gd-learning-rate.png)
 
-Số $5$ ở trên chính là $L''(w)$. Tổng quát, khi $L$ là hàm bậc hai có ma trận Hesse với mọi trị riêng dương, gradient descent hội tụ khi $0 < \eta < \frac{2}{\lambda_{\max}}$, với $\lambda_{\max}$ là trị riêng lớn nhất. Loss của neural network không phải hàm bậc hai nên không có công thức sẵn, thực tế người ta thử các giá trị cách nhau theo lũy thừa của 10 ($0{,}1$, $0{,}01$, $0{,}001$...).
+Số $5$ ở trên chính là $L''(w)$. Tổng quát, khi $L$ là hàm bậc hai có [ma trận Hesse](/blog/gradient/#ma-trận-hesse) với mọi trị riêng dương, gradient descent hội tụ khi $0 < \eta < \frac{2}{\lambda_{\max}}$, với $\lambda_{\max}$ là trị riêng lớn nhất. Loss của neural network không phải hàm bậc hai nên không có công thức sẵn, thực tế người ta thử các giá trị cách nhau theo lũy thừa của 10 ($0{,}1$, $0{,}01$, $0{,}001$...).
 
 ## Mini-batch SGD
 
@@ -148,7 +148,7 @@ Trên thực tế, đầu mỗi epoch người ta xáo trộn dữ liệu rồi 
 
 ## Bài tiếp theo
 
-Trong các ví dụ của bài, đạo hàm được tính tay vì mô hình chỉ có một lớp. Với mạng nhiều lớp thì cần một cách tính có hệ thống: backpropagation.
+Trong các ví dụ của bài, đạo hàm được tính tay vì mô hình chỉ có một lớp. Với mạng nhiều lớp thì cần một cách tính có hệ thống: [backpropagation](/blog/backpropagation/).
 
 ## Tham khảo
 

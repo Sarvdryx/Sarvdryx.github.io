@@ -54,6 +54,7 @@ const first = sections[0].id;
           <span class="meta num">{st.done}/{st.total} · {st.pct}%</span>
         </header>
         <div class="bar"><span style={`width:${st.pct}%; background: var(--c)`}></span></div>
+        {s.notice && <p class="hint-line">{s.notice[lang]}</p>}
         <div class="twigs">
           {s.groups.map((g) => {
             const gs = stats(g.lessons);

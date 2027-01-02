@@ -16,7 +16,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao để mạng sâu hơn AlexNet mà vẫn train được và không tốn quá nhiều phép tính?
 >
-> **Nên đọc trước:** Convolution, parameter sharing, pooling và receptive field, Các biến thể của convolution, LeNet-5 và AlexNet, Normalization.
+> **Nên đọc trước:** [Convolution, parameter sharing, pooling và receptive field](/blog/convolutional-networks/), [Các biến thể của convolution](/blog/conv-variants/), [LeNet-5 và AlexNet](/blog/lenet-alexnet/), [Normalization](/blog/normalization/).
 
 ## VGG
 
@@ -43,7 +43,7 @@ Hai cách nhìn cùng một vùng, nên cái lợi của ba lớp nhỏ nằm �
 
 $C$ là **số kênh**, tức là số feature map đi vào và đi ra của một lớp conv. Nó không phải ba kênh màu. Ba kênh R, G, B chỉ có ở ảnh đầu vào, còn từ lớp conv đầu tiên trở đi, mỗi kênh là kết quả của một nhân lọc: một kênh có thể phản ứng với cạnh dọc, kênh khác phản ứng với một kiểu hoa văn. Ở giữa VGG, $C$ là 64, 128, 256 hoặc 512.
 
-Bài Convolution, mục 2.4, có công thức số tham số của một lớp conv: $(F \cdot F \cdot D_{in} + 1) \cdot K$, với $F$ là kích thước nhân lọc, $D_{in}$ là số kênh vào, $K$ là số nhân lọc, $+1$ là bias. Xét một lớp nằm giữa mạng, có $C$ kênh vào và $C$ kênh ra:
+Bài [Convolution](/blog/convolutional-networks/), mục 2.4, có công thức số tham số của một lớp conv: $(F \cdot F \cdot D_{in} + 1) \cdot K$, với $F$ là kích thước nhân lọc, $D_{in}$ là số kênh vào, $K$ là số nhân lọc, $+1$ là bias. Xét một lớp nằm giữa mạng, có $C$ kênh vào và $C$ kênh ra:
 
 - **$C$ thứ nhất là $D_{in}$.** Nhân lọc phải trải hết các kênh vào, nên một nhân lọc $3 \times 3$ thật ra là một khối $3 \times 3 \times C$, có $9C$ trọng số.
 - **$C$ thứ hai là $K$.** Mỗi nhân lọc chỉ cho ra một kênh. Muốn có $C$ kênh ra thì cần $C$ nhân lọc.
@@ -52,7 +52,7 @@ Bỏ qua bias, lớp này có $C \cdot 9C = 9C^2$ trọng số.
 
 ![Hình 2: một lớp conv 3x3 với C = 4. Mỗi nhân lọc có 4 lát, mỗi lát ứng với một kênh vào. Nhân lọc màu nào tạo ra kênh đầu ra màu đó.](figures/conv-channels.png)
 
-**Ý nghĩa của con số.** $9C^2$ là số trọng số mà lớp đó phải học và lưu. Nó cũng cho biết khối lượng tính toán. Tại mỗi vị trí, mỗi trọng số được nhân với một giá trị đầu vào rồi cộng vào tổng. Một lần nhân kèm một lần cộng như vậy gọi là một **phép nhân cộng** (multiply-add), xem thêm bài Các biến thể của convolution. Nhân lọc trượt qua $H \cdot W$ vị trí nên lớp conv cần $H \cdot W \cdot 9C^2$ phép nhân cộng.
+**Ý nghĩa của con số.** $9C^2$ là số trọng số mà lớp đó phải học và lưu. Nó cũng cho biết khối lượng tính toán. Tại mỗi vị trí, mỗi trọng số được nhân với một giá trị đầu vào rồi cộng vào tổng. Một lần nhân kèm một lần cộng như vậy gọi là một **phép nhân cộng** (multiply-add), xem thêm bài [Các biến thể của convolution](/blog/conv-variants/#convolution-thường). Nhân lọc trượt qua $H \cdot W$ vị trí nên lớp conv cần $H \cdot W \cdot 9C^2$ phép nhân cộng.
 
 **Ví dụ với $C = 64$:**
 
@@ -63,7 +63,7 @@ Bỏ qua bias, lớp này có $C \cdot 9C = 9C^2$ trọng số.
 | 3 lớp conv $3 \times 3$ | $3 \cdot 36\,864 = 27 \cdot 64^2$ | 110 592 |
 | 1 lớp conv $7 \times 7$ | $(7 \cdot 7 \cdot 64) \cdot 64 = 49 \cdot 64^2$ | 200 704 |
 
-Hai dòng cuối nhìn cùng một vùng $7 \times 7$, nhưng cách của VGG chỉ cần 110 592 trọng số thay vì 200 704. Đây cũng là bảng ở mục 6.2 của bài Convolution, thay $C$ bằng số cụ thể. Trên feature map $224 \times 224$, một lớp $3 \times 3$ với 64 kênh cần $224^2 \cdot 36\,864 \approx 1{,}85$ tỉ phép nhân cộng.
+Hai dòng cuối nhìn cùng một vùng $7 \times 7$, nhưng cách của VGG chỉ cần 110 592 trọng số thay vì 200 704. Đây cũng là bảng ở mục 6.2 của bài [Convolution](/blog/convolutional-networks/), thay $C$ bằng số cụ thể. Trên feature map $224 \times 224$, một lớp $3 \times 3$ với 64 kênh cần $224^2 \cdot 36\,864 \approx 1{,}85$ tỉ phép nhân cộng.
 
 Nếu số kênh vào khác số kênh ra thì thay $C^2$ bằng tích của hai số. Lớp đầu tiên của VGG nhận ảnh RGB và cho ra 64 kênh, nên có $9 \cdot 3 \cdot 64 = 1728$ trọng số.
 
@@ -87,7 +87,7 @@ Mạng gồm 5 khối. Trong mỗi khối, các lớp conv $3 \times 3$ (stride 
 ### Dataset và benchmark
 
 - **Tập dữ liệu:** ImageNet (ILSVRC), 1000 lớp, giống AlexNet.
-- **Độ đo:** top-1 và top-5 error, đã giải thích ở bài trước.
+- **Độ đo:** top-1 và top-5 error, đã giải thích ở [bài trước](/blog/lenet-alexnet/).
 
 Paper thử nhiều cấu hình, đặt tên bằng chữ cái. Kết quả của một mạng trên tập validation, một tỉ lệ ảnh khi test:
 
@@ -122,7 +122,7 @@ Lý do không so từng pixel: lấy một ảnh có sọc đen trắng xen kẽ
 
 - **Rất nặng:** VGG-16 có 138 triệu tham số và cần khoảng 15,5 tỉ phép nhân cộng cho một ảnh. Riêng lớp fc đầu tiên đã hơn 100 triệu tham số.
 - **Khó train.** Các tác giả phải train mạng 11 lớp trước rồi mới train được mạng sâu hơn. Phần [BatchNorm](#batchnorm-trong-cnn) nói kỹ chuyện này.
-- **Không sâu thêm được:** từ 16 lên 19 lớp gần như không cải thiện. Bài ResNet giải quyết vấn đề này.
+- **Không sâu thêm được:** từ 16 lên 19 lớp gần như không cải thiện. Bài [ResNet](/blog/resnet/) giải quyết vấn đề này.
 
 ## Inception (GoogLeNet)
 
@@ -157,7 +157,7 @@ Train xong thì trọng số cố định, nhưng giá trị trong các kênh v�
 
 ### Conv 1×1
 
-Conv $1 \times 1$ không nhìn các pixel xung quanh. Tại mỗi vị trí, nó lấy tổng có trọng số của các kênh để tạo ra kênh mới. Ví dụ tại một vị trí, ba kênh vào có giá trị $(2, 4, 1)$ và nhân lọc có trọng số $(0{,}5;\ 1;\ -1)$. Kênh ra tại vị trí đó là $2 \cdot 0{,}5 + 4 \cdot 1 + 1 \cdot (-1) = 4$. Có bao nhiêu nhân lọc thì có bấy nhiêu kênh ra, nên dùng ít nhân lọc hơn số kênh vào là nén được.
+[Conv $1 \times 1$](/blog/conv-variants/#convolution-1x1) không nhìn các pixel xung quanh. Tại mỗi vị trí, nó lấy tổng có trọng số của các kênh để tạo ra kênh mới. Ví dụ tại một vị trí, ba kênh vào có giá trị $(2, 4, 1)$ và nhân lọc có trọng số $(0{,}5;\ 1;\ -1)$. Kênh ra tại vị trí đó là $2 \cdot 0{,}5 + 4 \cdot 1 + 1 \cdot (-1) = 4$. Có bao nhiêu nhân lọc thì có bấy nhiêu kênh ra, nên dùng ít nhân lọc hơn số kênh vào là nén được.
 
 ![Hình 4: conv 1x1 với 3 kênh vào và 2 nhân lọc, cho ra 2 kênh. Chiều cao và chiều rộng giữ nguyên. Nguồn: Dive into Deep Learning (d2l.ai), CC BY-SA 4.0.](figures/conv-1x1-d2l.png)
 
@@ -256,7 +256,7 @@ Cột "Một mạng" lấy từ bảng so sánh trong paper VGG. Khi so một m�
 
 ## BatchNorm trong CNN
 
-BatchNorm (Ioffe và Szegedy, 2015) là một lớp thêm vào mạng, không phải một mạng riêng. Bài Normalization đã nói về công thức, phần này nói về cách dùng trong CNN.
+BatchNorm (Ioffe và Szegedy, 2015) là một lớp thêm vào mạng, không phải một mạng riêng. Bài [Normalization](/blog/normalization/) đã nói về công thức, phần này nói về cách dùng trong CNN.
 
 ### Bối cảnh ra đời
 
@@ -267,7 +267,7 @@ Trước khi có BatchNorm, người ta xoay xở bằng các cách sau:
 | Cách làm | Nội dung | Điểm yếu |
 |---|---|---|
 | Train mạng nông trước (VGG) | Train mạng 11 lớp. Lấy trọng số của 4 lớp conv đầu và 3 lớp fc làm điểm bắt đầu cho mạng sâu hơn | Phải train nhiều lượt |
-| Khởi tạo Xavier, sau đó là He | Chọn phương sai của trọng số để giá trị giữ nguyên độ lớn qua mỗi lớp, xem bài Khởi tạo trọng số | Chỉ bảo đảm ở lúc bắt đầu |
+| Khởi tạo Xavier, sau đó là He | Chọn phương sai của trọng số để giá trị giữ nguyên độ lớn qua mỗi lớp, xem bài [Khởi tạo trọng số](/blog/weight-initialization/) | Chỉ bảo đảm ở lúc bắt đầu |
 | Nhánh phân loại phụ (GoogLeNet) | Đưa thêm gradient vào giữa mạng | Thêm lớp, thêm hệ số phải chọn |
 | Learning rate nhỏ | Trọng số đổi ít mỗi bước nên giá trị khó tăng vọt | Train lâu |
 
@@ -389,7 +389,7 @@ Thử trên một mạng nhỏ có BatchNorm cho thấy: batch lớn và xáo tr
 
 VGG dễ dùng nhưng nặng, GoogLeNet nhẹ nhưng phức tạp. ResNet ở bài sau lấy sự đồng đều của VGG, conv $1 \times 1$ và global average pooling của Inception, và dùng BatchNorm sau mỗi lớp conv.
 
-**Bài tiếp theo:** ResNet, cách train mạng hơn 100 lớp.
+**Bài tiếp theo:** [ResNet](/blog/resnet/), cách train mạng hơn 100 lớp.
 
 ## Tham khảo
 

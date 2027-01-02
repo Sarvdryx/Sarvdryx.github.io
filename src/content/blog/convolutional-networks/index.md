@@ -78,7 +78,7 @@ Trong đó $I_c$ là kênh $c$ của ảnh, $W_c$ là lớp của nhân lọc �
 - **Kênh** (channel): một lớp 2D trong khối dữ liệu. Ảnh màu có 3 kênh R, G, B. Số kênh cũng gọi là depth.
 - **Feature map** (bản đồ đặc trưng): kênh đầu ra do một nhân lọc tạo ra. Giá trị lớn ở đâu nghĩa là đặc trưng mà nhân lọc tìm xuất hiện ở đó.
 
-Cả ảnh vào, feature map và trọng số đều là tensor, tức mảng số nhiều chiều. Kích thước một khối trong bài viết theo thứ tự **cao × rộng × kênh**, ví dụ $32 \times 32 \times 3$.
+Cả ảnh vào, feature map và trọng số đều là [tensor](/blog/mlp-forward-pass/#thuật-ngữ), tức mảng số nhiều chiều. Kích thước một khối trong bài viết theo thứ tự **cao × rộng × kênh**, ví dụ $32 \times 32 \times 3$.
 
 ---
 
@@ -122,7 +122,7 @@ $$
 
 **Lớp "conv" trong CNN thật ra tính tương quan chéo.** PyTorch, TensorFlow đều không xoay nhân lọc. Điều này không ảnh hưởng gì vì trọng số là do mạng học: nếu dùng tích chập thật, mạng chỉ việc học ra nhân lọc đã xoay sẵn và cho cùng kết quả. Vì vậy theo thói quen người ta vẫn gọi là tích chập, và các bài sau cũng vậy.
 
-Khi nhân lọc đặc chế bằng tay (như Sobel trong xử lý ảnh) thì phải phân biệt, vì xoay nhân lọc có thể đổi dấu kết quả. Xem thêm tương quan và tích chập khi lọc ảnh.
+Khi nhân lọc đặc chế bằng tay (như Sobel trong xử lý ảnh) thì phải phân biệt, vì xoay nhân lọc có thể đổi dấu kết quả. Xem thêm [tương quan và tích chập khi lọc ảnh](/blog/image-smoothing/#tương-quan-và-tích-chập).
 
 ### 2.2. Kết nối cục bộ
 
@@ -226,7 +226,7 @@ d = 1:  w[0]*x[0] + w[1]*x[1] + w[2]*x[2]
 d = 2:  w[0]*x[0] + w[1]*x[2] + w[2]*x[4]
 ```
 
-Số trọng số không đổi nhưng vùng nhìn rộng hơn, từ 3 ô thành 5 ô. Ghi chú CS231n đếm số ô trống ở giữa nên gọi conv thường là độ giãn 0. Bài này và PyTorch đếm từ 1. Chi tiết và hình minh họa ở bài Các biến thể của convolution.
+Số trọng số không đổi nhưng vùng nhìn rộng hơn, từ 3 ô thành 5 ô. Ghi chú CS231n đếm số ô trống ở giữa nên gọi conv thường là độ giãn 0. Bài này và PyTorch đếm từ 1. Chi tiết và hình minh họa ở bài [Các biến thể của convolution](/blog/conv-variants/#dilated-convolution).
 
 ---
 

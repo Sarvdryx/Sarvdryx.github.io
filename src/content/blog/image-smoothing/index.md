@@ -13,7 +13,7 @@ lang: vi
 
 > **Bài này trả lời:** làm sao giảm nhiễu trên ảnh bằng các pixel lân cận, và mỗi loại bộ lọc hợp với loại nhiễu nào?
 >
-> **Nên đọc trước:** Biến đổi mức xám và cân bằng histogram, Biến đổi hình học và nội suy.
+> **Nên đọc trước:** [Biến đổi mức xám và cân bằng histogram](/blog/color-transformations/), [Biến đổi hình học và nội suy](/blog/geometric-transformations/).
 
 ## Lọc không gian
 
@@ -72,7 +72,7 @@ $$
 
 Tương quan cho $1 \cdot 10 + 2 \cdot 20 - 1 \cdot 90 = -40$. Tích chập dùng $h_{\text{xoay}}$, cho $-1 \cdot 10 + 2 \cdot 80 + 1 \cdot 90 = 240$.
 
-Khi kernel đối xứng qua tâm, xoay $180°$ không làm nó thay đổi nên hai phép cho cùng kết quả. Mọi kernel làm trơn trong bài này đều như vậy. Hàm `cv2.filter2D` và các lớp tích chập trong deep learning thật ra tính tương quan. Tích chập được dùng khi cần các tính chất toán học của nó, chẳng hạn định lý chập trong biến đổi Fourier.
+Khi kernel đối xứng qua tâm, xoay $180°$ không làm nó thay đổi nên hai phép cho cùng kết quả. Mọi kernel làm trơn trong bài này đều như vậy. Hàm `cv2.filter2D` và các lớp tích chập trong deep learning thật ra tính tương quan. Tích chập được dùng khi cần các tính chất toán học của nó, chẳng hạn [định lý chập](/blog/fourier/#3-định-lý-chập) trong biến đổi Fourier.
 
 ### Xử lý biên
 
@@ -266,7 +266,7 @@ Các số trong bảng đo trên ảnh `camera`. Với ảnh hoặc mức nhiễ
 
 ## Bài tiếp theo
 
-Phát hiện cạnh: gradient, Laplace và Canny: làm trơn làm giảm sự thay đổi giữa các pixel, bài sau đo chính sự thay đổi đó.
+[Phát hiện cạnh: gradient, Laplace và Canny](/blog/edge-detection/): làm trơn làm giảm sự thay đổi giữa các pixel, bài sau đo chính sự thay đổi đó.
 
 ## Tham khảo
 

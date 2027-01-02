@@ -13,11 +13,11 @@ lang: vi
 
 > **Bài này trả lời:** khi GPU không đủ bộ nhớ cho batch size mong muốn thì có những cách nào để train?
 >
-> **Nên đọc trước:** Gradient descent và mini-batch SGD, Backpropagation, Normalization.
+> **Nên đọc trước:** [Gradient descent và mini-batch SGD](/blog/gradient-descent/), [Backpropagation](/blog/backpropagation/), [Normalization](/blog/normalization/).
 
 ## Bộ nhớ GPU khi train
 
-Ở bài Backpropagation ta đã thấy chiều về cần dùng lại các giá trị trung gian của chiều đi. Các giá trị này, gọi là **activation**, phải nằm trong bộ nhớ từ lúc forward cho tới khi backward xong. Với mô hình có $P$ tham số, GPU cần lưu:
+Ở bài [Backpropagation](/blog/backpropagation/) ta đã thấy chiều về cần dùng lại các giá trị trung gian của chiều đi. Các giá trị này, gọi là **activation**, phải nằm trong bộ nhớ từ lúc forward cho tới khi backward xong. Với mô hình có $P$ tham số, GPU cần lưu:
 
 | Thành phần | Số giá trị cần lưu | Phụ thuộc batch size |
 |---|---|---|
@@ -38,7 +38,7 @@ Muốn train với batch 32 thì cần 32 GB, còn GPU trong ví dụ này chỉ
 
 ## Gradient accumulation
 
-Cách đơn giản nhất là giảm batch size xuống 8, khi đó activation chỉ còn 8 GB. Tuy nhiên, theo bài Gradient descent và mini-batch SGD, độ lệch chuẩn của gradient tỉ lệ với $1/\sqrt{B}$, nên batch 8 cho gradient nhiễu gấp đôi so với batch 32. Ta muốn giữ gradient của batch 32 mà mỗi lần chỉ đưa 8 ảnh vào GPU.
+Cách đơn giản nhất là giảm batch size xuống 8, khi đó activation chỉ còn 8 GB. Tuy nhiên, theo bài [Gradient descent và mini-batch SGD](/blog/gradient-descent/), độ lệch chuẩn của gradient tỉ lệ với $1/\sqrt{B}$, nên batch 8 cho gradient nhiễu gấp đôi so với batch 32. Ta muốn giữ gradient của batch 32 mà mỗi lần chỉ đưa 8 ảnh vào GPU.
 
 Gradient của batch $\mathcal{B}$ gồm $B$ mẫu là trung bình gradient của từng mẫu. Chia $\mathcal{B}$ thành $K$ phần bằng nhau $\mathcal{B}_1, \dots, \mathcal{B}_K$, mỗi phần có $B/K$ mẫu và gọi là một **micro-batch**:
 
@@ -109,7 +109,7 @@ Khi thiếu bộ nhớ, thường thử mixed precision trước. Kỹ thuật n
 
 ## Bài tiếp theo
 
-Các bài vừa rồi dùng mạng fully connected cho gọn. Với ảnh, người ta dùng mạng tích chập (CNN), là loại mạng trong ví dụ về bộ nhớ ở đầu bài.
+Các bài vừa rồi dùng mạng fully connected cho gọn. Với ảnh, người ta dùng [mạng tích chập (CNN)](/blog/convolutional-networks/), là loại mạng trong ví dụ về bộ nhớ ở đầu bài.
 
 ## Tham khảo
 

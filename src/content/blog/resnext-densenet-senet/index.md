@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** khi đã có residual block, còn cách nào làm mạng tốt hơn ngoài việc thêm lớp và thêm kênh?
 >
-> **Nên đọc trước:** Các biến thể của convolution, ResNet: residual block và bottleneck block.
+> **Nên đọc trước:** [Các biến thể của convolution](/blog/conv-variants/), [ResNet: residual block và bottleneck block](/blog/resnet/).
 
 ## Phép nhân cộng
 
@@ -41,7 +41,7 @@ Cộng mọi lớp lại, ResNet-50 cần khoảng 4,1 tỉ phép nhân cộng c
 
 Muốn ResNet chính xác hơn, ta có thể làm nó sâu hơn (thêm lớp) hoặc rộng hơn (thêm kênh). Cả hai đều tăng số phép nhân cộng, mà lợi ích giảm dần.
 
-Inception đạt độ chính xác tốt với ít phép tính hơn nhờ chia một khối thành nhiều nhánh. Nhưng mỗi nhánh có kích thước nhân lọc và số kênh riêng, nên phải chọn rất nhiều con số khi thiết kế.
+[Inception](/blog/vgg-inception/) đạt độ chính xác tốt với ít phép tính hơn nhờ chia một khối thành nhiều nhánh. Nhưng mỗi nhánh có kích thước nhân lọc và số kênh riêng, nên phải chọn rất nhiều con số khi thiết kế.
 
 ResNeXt giữ cách chia nhánh của Inception, nhưng cho mọi nhánh giống hệt nhau để khối vẫn đơn giản như của ResNet.
 
@@ -60,7 +60,7 @@ Chia $g$ nhóm thì số trọng số và số phép nhân cộng đều giảm 
 
 Sau khi tính xong, 4 kênh ra của từng nhóm được xếp cạnh nhau thành 12 kênh. Lúc này các nhóm vẫn chưa trao đổi gì: kênh ra số 1 không biết gì về kênh vào số 5 tới 12. Vì vậy sau grouped convolution thường có một lớp conv $1 \times 1$ không chia nhóm, trong đó mỗi kênh ra lấy tổng có trọng số của cả 12 kênh và trộn các nhóm lại.
 
-AlexNet đã dùng `groups=2` để chia mạng lên hai GPU. Grouped convolution và conv $1 \times 1$ cũng có trong bài Các biến thể của convolution.
+AlexNet đã dùng `groups=2` để chia mạng lên hai GPU. Grouped convolution và conv $1 \times 1$ cũng có trong bài [Các biến thể của convolution](/blog/conv-variants/#grouped-convolution).
 
 ### Ý tưởng chính
 
@@ -370,7 +370,7 @@ Bài dự thi dựa trên SE-Net thắng ILSVRC-2017 với top-5 error 2,251% tr
 
 Các ý này có thể kết hợp với nhau, như mạng ResNeXt có gắn SE.
 
-**Bài tiếp theo:** MobileNet và EfficientNet, hai mạng có rất ít tham số và phép nhân cộng để chạy được trên điện thoại.
+**Bài tiếp theo:** [MobileNet và EfficientNet](/blog/mobilenet-efficientnet/), hai mạng có rất ít tham số và phép nhân cộng để chạy được trên điện thoại.
 
 ## Tham khảo
 

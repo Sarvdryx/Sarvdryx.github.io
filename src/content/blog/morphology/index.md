@@ -13,19 +13,19 @@ lang: vi
 
 > **Bài này trả lời:** làm sao xóa đốm, lấp lỗ trong ảnh nhị phân mà giữ được hình dạng đối tượng?
 >
-> **Nên đọc trước:** Phân ngưỡng ảnh.
+> **Nên đọc trước:** [Phân ngưỡng ảnh](/blog/thresholding/).
 
 ## Phép toán hình thái
 
 **Phép toán hình thái** (morphological operation) thay đổi hình dạng của các vùng trắng trong ảnh nhị phân, bằng cách xét mỗi pixel cùng các pixel xung quanh nó.
 
-Nó dùng để sửa ảnh sau khi phân ngưỡng: xóa đốm nhỏ, lấp lỗ, tách hai vật dính nhau hoặc nối các đoạn bị đứt. Ảnh đồng xu ở bài trước còn đúng hai lỗi loại này, vài đốm trắng trên nền và nhiều lỗ đen trong đồng xu.
+Nó dùng để sửa ảnh sau khi phân ngưỡng: xóa đốm nhỏ, lấp lỗ, tách hai vật dính nhau hoặc nối các đoạn bị đứt. Ảnh đồng xu ở [bài trước](/blog/thresholding/) còn đúng hai lỗi loại này, vài đốm trắng trên nền và nhiều lỗ đen trong đồng xu.
 
 Cả bài dựa trên hai phép cơ bản là co và giãn. Phép mở và phép đóng là hai cách ghép chúng lại.
 
 ### Phần tử cấu trúc
 
-**Phần tử cấu trúc** (structuring element) $B$ quy định những pixel nào được coi là xung quanh. Nó giống cửa sổ trong lọc không gian, nhưng có hình dạng tùy chọn và không có trọng số: mỗi vị trí chỉ thuộc hoặc không thuộc $B$.
+**Phần tử cấu trúc** (structuring element) $B$ quy định những pixel nào được coi là xung quanh. Nó giống cửa sổ trong [lọc không gian](/blog/image-smoothing/), nhưng có hình dạng tùy chọn và không có trọng số: mỗi vị trí chỉ thuộc hoặc không thuộc $B$.
 
 ![Hình 1: ba phần tử cấu trúc cỡ 5×5 hay dùng. Ô màu thuộc B, ô có viền đậm là tâm.](figures/morphology-elements.png)
 
@@ -148,7 +148,7 @@ $$
 (f \oplus B) - (f \ominus B).
 $$
 
-Khác với gradient trong bài Phát hiện cạnh, nó không cho biết hướng của cạnh.
+Khác với gradient trong bài [Phát hiện cạnh](/blog/edge-detection/), nó không cho biết hướng của cạnh.
 
 ### Top-hat và black-hat
 
@@ -174,7 +174,7 @@ Khi $B$ lớn hơn mọi vật, phép mở xóa hết vật và chỉ còn nền
 
 ## Bài tiếp theo
 
-Ảnh đã sạch nhưng mới chỉ là các pixel trắng và đen. Để biết mỗi pixel thuộc đồng xu nào, ta cần thành phần liên thông.
+Ảnh đã sạch nhưng mới chỉ là các pixel trắng và đen. Để biết mỗi pixel thuộc đồng xu nào, ta cần [thành phần liên thông](/blog/connected-components/).
 
 ## Tham khảo
 

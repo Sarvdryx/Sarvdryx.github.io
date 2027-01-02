@@ -14,7 +14,7 @@ lang: vi
 
 > **Bài này trả lời:** mô hình thuộc lòng tập train mà đoán sai dữ liệu mới thì làm gì?
 >
-> **Nên đọc trước:** Các optimizer (phần AdamW), MLE (phần MAP).
+> **Nên đọc trước:** [Các optimizer](/blog/optimizers/) (phần AdamW), [MLE](/blog/mle/) (phần MAP).
 
 **Regularization** là mọi kỹ thuật làm mô hình khó học thuộc tập train hơn, chấp nhận loss train cao hơn một chút để đổi lấy loss trên dữ liệu mới thấp hơn.
 
@@ -89,7 +89,7 @@ Cách này gọi là *inverted dropout*: phần bù làm sẵn lúc train nên l
 
 ## Bài tiếp theo
 
-Các loại normalization: giữ cho tín hiệu giữa các lớp luôn ở thang đo dễ học, dù trọng số liên tục thay đổi.
+[Các loại normalization](/blog/normalization/): giữ cho tín hiệu giữa các lớp luôn ở thang đo dễ học, dù trọng số liên tục thay đổi.
 
 ## Tham khảo
 
